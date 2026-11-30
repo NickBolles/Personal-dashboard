@@ -1655,3 +1655,19 @@
     gap: 10px;
   }
 }
+
+/* Insights on the brief (docs/insights.md): Archive and Later under each card, and the way to the page. */
+@layer components {
+  .insight-acts {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .insight-see-all {
+    margin: 6px 2px 0;
+    font: 500 13px/1.3 var(--sans);
+  }
+  .insight-see-all a {
+    color: var(--ac);
+  }
+}

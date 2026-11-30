@@ -19,6 +19,7 @@ import { updatePreferences } from "@/server/settings";
 import { refreshSource } from "@/server/sources";
 import { insertBrief } from "@/server/brief/store";
 import { skyFor } from "@/server/brief/sky";
+import { decideInsight, listInsights } from "@/server/insights/store";
 import * as skyRoute from "@/app/api/home/sky/route";
 import { countsLine, hashId, newIds, placeMarks } from "@/lib/sky";
 import { clusterArc } from "@/components/brief/sky";
@@ -108,6 +109,7 @@ beforeEach(() => {
   const db = getDb();
   db.delete(schema.decisions).run();
   db.delete(schema.workItems).run();
+  db.delete(schema.insights).run();
   db.delete(schema.briefs).run();
   db.delete(schema.sourceCompletions).run();
   snapshot("skylight", []);
@@ -158,7 +160,7 @@ describe("sky marks", () => {
     ]);
   });
 
-  it("gives a glow for each insight on today's brief", () => {
+  it("gives a glow for each insight still waiting, and archiving one puts its glow out", () => {
     insertBrief({
       userId: owner,
       date: "2026-06-15",
@@ -174,11 +176,19 @@ describe("sky marks", () => {
         ],
       },
     } as never);
-    const glows = skyFor(me(), { now: NOW }).marks.filter((m) => m.kind === "insight");
-    expect(glows.map((g) => [g.title, g.detail, g.href])).toEqual([
-      ["Mornings go to email", "Noticed", "#brief-insights-h"],
-      ["Batch the errands", "Idea", "#brief-insights-h"],
+    // The brief's cards become insights when the list is first read (or when a build saves them).
+    const { insights } = listInsights(me(), { now: NOW });
+    const glows = () =>
+      skyFor(me(), { now: NOW })
+        .marks.filter((m) => m.kind === "insight")
+        .map((g) => [g.title, g.detail, g.href])
+        .sort();
+    expect(glows()).toEqual([
+      ["Batch the errands", "Idea", "/insights"],
+      ["Mornings go to email", "Noticed", "/insights"],
     ]);
+    decideInsight(me(), insights.find((i) => i.title === "Batch the errands")!.id, { action: "archive" }, "t", NOW);
+    expect(glows()).toEqual([["Mornings go to email", "Noticed", "/insights"]]);
   });
 
   it("gives a star for Skylight chores and Google Tasks checked off today, timed by the first sync that saw them", () => {

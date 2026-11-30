@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, Checkbox, Input } from "@/components/ui";
 import { useAccess } from "@/components/access";
 import { ChatIcon, ChevronIcon, ThumbDownIcon, ThumbUpIcon } from "@/components/icons";
@@ -233,6 +233,7 @@ export function BriefBlock({
   send,
   tick,
   fold = false,
+  footer,
 }: {
   block: BriefBlockView;
   briefId: string | null;
@@ -241,6 +242,8 @@ export function BriefBlock({
   tick: BriefActions["tick"];
   /** in a carousel: the small steps sit behind a toggle, so one long card does not stretch the others */
   fold?: boolean;
+  /** actions under the card (an insight's Archive and Later) */
+  footer?: ReactNode;
 }) {
   const label = BRIEF_KIND_LABEL[block.kind];
   const titleId = `brief-${block.id}`;
@@ -334,6 +337,7 @@ export function BriefBlock({
           <b>From</b> {block.basis.map((b) => (b.kind === "note" ? `your note “${b.label}”` : b.label.charAt(0).toLowerCase() + b.label.slice(1))).join(" · ")}
         </p>
       ) : null}
+      {footer}
     </article>
   );
 }

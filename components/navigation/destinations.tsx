@@ -10,6 +10,7 @@ import {
   FlagIcon,
   HomeIcon,
   HouseIcon,
+  SparkleIcon,
   SunIcon,
   TodoIcon,
   ToolIcon,
@@ -56,6 +57,7 @@ const CHIEF: Dest = { key: "chief", href: "/chief", label: "Chief of staff", ico
 
 export const DESTINATIONS: Dest[] = [
   { key: "brief", href: "/brief", label: "Brief", icon: SunIcon, match: (p) => p === "/brief", caps: ["brief.use"] },
+  { key: "insights", href: "/insights", label: "Insights", icon: SparkleIcon, match: (p) => p === "/insights", caps: ["brief.use"] },
   RESUME,
   CHIEF,
   {

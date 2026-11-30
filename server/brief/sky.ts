@@ -6,8 +6,8 @@ import type { CurrentUser } from "@/server/auth";
 import { getPreferences } from "@/server/settings";
 import { cachedSource, homeScopedSkylight, scopeResult, sourceVisible } from "@/server/sources";
 import { listItems } from "@/server/work/store";
-import { latestBrief, parseDoc } from "@/server/brief/store";
-import { BRIEF_KIND_LABEL } from "@/lib/brief";
+import { waitingInsights } from "@/server/insights/store";
+import { INSIGHT_KIND_LABEL } from "@/lib/insights";
 import { iso, localDate } from "@/lib/time";
 import type { WorkItem } from "@/lib/work";
 import { countMarks, type SkyMark, type SkyView } from "@/lib/sky";
@@ -79,7 +79,7 @@ function sourceStars(user: CurrentUser, date: string, timezone: string, now: Dat
 /**
  * Today's sky for one person: a star for each task finished today (settled work,
  * Skylight chores, Google Tasks), a dot for each question answered today, and a
- * glow for each insight the day's brief has waiting. Everything is read from
+ * glow for each insight still waiting (open, or put off until a day that has come). Everything is read from
  * Jarvis' own tables and the cached source snapshots: no upstream, no model.
  * The day is the household's local day; a task done and then reopened the same
  * day is no longer done, so it leaves no star.
@@ -141,22 +141,16 @@ export function skyFor(user: CurrentUser, opts: { date?: string; now?: Date } = 
 
   marks.push(...sourceStars(user, date, timezone, now));
 
-  // Insights waiting: what today's brief noticed about the person.
-  const brief = latestBrief(user.id, date);
-  if (brief) {
-    for (const b of parseDoc(brief).blocks ?? []) {
-      if (b.kind !== "insight" && b.kind !== "idea" && b.kind !== "callout") continue;
-      const title = b.title?.trim() || b.text?.trim();
-      if (!title) continue;
-      marks.push({
-        kind: "insight",
-        id: `insight:${brief.id}:${b.id}`,
-        title: clip(title, 120),
-        detail: BRIEF_KIND_LABEL[b.kind],
-        at: brief.createdAt,
-        href: "#brief-insights-h",
-      });
-    }
+  // Insights waiting: what the brief noticed and the person hasn't archived, acted on or put off.
+  for (const i of waitingInsights(user.id, date)) {
+    marks.push({
+      kind: "insight",
+      id: `insight:${i.id}`,
+      title: clip(i.title, 120),
+      detail: INSIGHT_KIND_LABEL[i.kind],
+      at: i.createdAt,
+      href: "/insights",
+    });
   }
 
   marks.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1));

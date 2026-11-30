@@ -13,6 +13,7 @@ import { BriefBlock, Feedback } from "./BriefBlocks";
 import { BriefDeck } from "./BriefDeck";
 import { ImproveDialog, InTheWorks } from "./BriefImprove";
 import { ABOUT_YOU, BriefInsights } from "./BriefInsights";
+import { useInsightActions } from "@/components/insights/useInsights";
 import { HomeSources } from "./HomeSources";
 import { BriefSky } from "./BriefSky";
 import { allPicks, currentPick, useSky } from "./sky";
@@ -211,6 +212,7 @@ export function BriefView({ home = false }: { home?: boolean }) {
   const canWork = useAccess().can("work.use");
   const q = useBrief();
   const actions = useBriefActions();
+  const insightActions = useInsightActions();
   const view = q.data;
   const { undo, setUndo, error, setError } = actions;
   const [improving, setImproving] = useState(false);
@@ -221,6 +223,12 @@ export function BriefView({ home = false }: { home?: boolean }) {
     const t = window.setTimeout(() => setUndo(null), 8000);
     return () => window.clearTimeout(t);
   }, [undo, setUndo]);
+  const { undo: insightUndo, setUndo: setInsightUndo, error: insightError, setError: setInsightError } = insightActions;
+  useEffect(() => {
+    if (!insightUndo) return;
+    const t = window.setTimeout(() => setInsightUndo(null), 8000);
+    return () => window.clearTimeout(t);
+  }, [insightUndo, setInsightUndo]);
 
   const fb = (key: string) => view?.feedback.find((f) => f.targetKey === key);
   const canBuild = Boolean(view && view.ai.on && view.ai.available && online);
@@ -253,7 +261,7 @@ export function BriefView({ home = false }: { home?: boolean }) {
             <Alerts alerts={view.brief.alerts ?? []} />
             <Path view={view} actions={actions} fb={fb} />
             <BriefDeck deck={view.deck ?? []} only={["next"]} actions={actions} />
-            <BriefInsights view={view} actions={actions} fb={fb} />
+            <BriefInsights view={view} actions={actions} insightActions={insightActions} fb={fb} />
             <BriefDeck deck={view.deck ?? []} only={["initiatives", "coming"]} actions={actions} />
             {view.improve ? <InTheWorks improve={view.improve} /> : null}
             <Shelf id="brief-day-h" title="Your day" blocks={dayBlocks} view={view} actions={actions} fb={fb} />
@@ -280,10 +288,14 @@ export function BriefView({ home = false }: { home?: boolean }) {
 
         {improving && view?.improve ? <ImproveDialog improve={view.improve} actions={actions} onClose={() => setImproving(false)} /> : null}
 
-        {error || undo ? (
+        {error || undo || insightError || insightUndo ? (
           <div className="brief-undo">
             {error ? (
               <Toast tone="bad" message={error} action={{ label: "Dismiss", onClick: () => setError(null) }} />
+            ) : insightError ? (
+              <Toast tone="bad" message={insightError} action={{ label: "Dismiss", onClick: () => setInsightError(null) }} />
+            ) : insightUndo ? (
+              <Toast tone="ok" message={insightUndo.message} action={{ label: "Undo", onClick: () => void insightActions.reopen(insightUndo.id) }} />
             ) : undo ? (
               <Toast tone="ok" message={undo.message} action={{ label: "Undo", onClick: () => void actions.runUndo(undo.op) }} />
             ) : null}

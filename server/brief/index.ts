@@ -35,6 +35,7 @@ import { briefContext, eventDay, feedbackRef, noteRef, renderContext, type Brief
 import { resolveOutput, rulesBrief } from "./compose";
 import { briefDeck } from "./deck";
 import { improveView } from "./improve";
+import { insightsFromBrief } from "@/server/insights/store";
 import {
   feedbackFor,
   getBriefSettings,
@@ -407,6 +408,7 @@ export async function saveBuiltBrief(
   if (!doc.first && !doc.then.length && !doc.blocks.length && !doc.lead) return "empty";
   const row = insertBrief({ userId: user.id, date: job.subjectId, jobId: job.id, model: job.model, doc, basedOn: c.basedOn });
   proposeNotes(user.id, row.id, learned);
+  insightsFromBrief(user.id, row, doc);
   return "saved";
 }
 
