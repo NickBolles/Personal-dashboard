@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Button, ButtonLink, Hotspot, KSpinner } from "@/components/ui";
 import { GearIcon, RetryIcon, WandIcon } from "@/components/icons";
 import { localMinutes } from "@/lib/time";
 import type { BriefScheduleEvent, BriefView as View } from "@/lib/brief";
-import { allPicks, arcT, arcY, DAY_END, DAY_START, greetingOf, nextEvent, nowLine, useSky } from "./sky";
+import { allPicks, arcT, arcY, clusterArc, DAY_END, DAY_START, greetingOf, nextEvent, nowLine, useSky } from "./sky";
 import { SkyKey, SkyMarks, useSkyMarks } from "./SkyMarks";
 import type { BriefActions } from "./useBrief";
 
@@ -18,70 +18,118 @@ const at = (t: number): CSSProperties => ({ left: `${(t * 100).toFixed(2)}%`, to
  * calendar sits on it. Each calendar dot and the sun open their details on
  * hover, tap or Tab; the same facts are in the "right now" line.
  */
+function useSize(ref: RefObject<HTMLElement | null>) {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      setSize((s) => (s && Math.abs(s.w - w) < 1 && Math.abs(s.h - h) < 1 ? s : { w, h }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return size;
+}
+
+const SUN = "sun";
+
 function Arc({ minutes, now, events, timezone, live }: { minutes: number; now: number; events: BriefScheduleEvent[]; timezone: string; live: string[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const size = useSize(ref);
   const t = arcT(minutes);
   const up = minutes >= DAY_START && minutes <= DAY_END;
   const next = nextEvent(events, now)?.id;
+  const timed = events
+    .filter((e) => !e.allDay)
+    .map((e) => ({ e, m: localMinutes(new Date(e.startsAt), timezone) }))
+    .filter(({ m }) => m >= DAY_START && m <= DAY_END)
+    .map(({ e, m }) => ({
+      e,
+      t: arcT(m),
+      when: `${clock(e.startsAt, timezone)}${e.endsAt ? ` to ${clock(e.endsAt, timezone)}` : ""}`,
+      state: e.past ? "Earlier today" : e.id === next ? "Next" : "Later today",
+    }));
+  const byId = new Map(timed.map((x) => [x.e.id, x]));
+  // Dots too close to tap apart (and the sun) share one hotspot whose details list them all.
+  const groups = clusterArc([...timed.map((x) => ({ key: x.e.id, t: x.t })), { key: SUN, t }], size);
+  const dot = (x: (typeof timed)[number]) => <i className="brief-arc-ev" data-past={x.e.past || undefined} data-next={x.e.id === next || undefined} />;
+  const eventPop = (x: (typeof timed)[number]) => (
+    <div className="sky-pop" key={x.e.id}>
+      <p className="sky-pop-kind">
+        <span>{x.state}</span>
+        <span>{x.when}</span>
+      </p>
+      <p className="sky-pop-t">{x.e.title}</p>
+      {x.e.calendar ? <p className="sky-pop-d">{x.e.calendar}</p> : null}
+    </div>
+  );
+  const nowPop = (
+    <div className="sky-pop" key={SUN}>
+      <p className="sky-pop-kind">
+        <span>Now</span>
+        <span>{clock(now, timezone)}</span>
+      </p>
+      {live.length ? (
+        live.map((l) => (
+          <p key={l} className="sky-pop-d">
+            {l}
+          </p>
+        ))
+      ) : (
+        <p className="sky-pop-d">Nothing else on the calendar today</p>
+      )}
+    </div>
+  );
   return (
-    <div className="brief-arc" data-up={up || undefined}>
+    <div className="brief-arc" data-up={up || undefined} ref={ref}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path className="brief-arc-track" d="M0 100 Q50 -90 100 100" />
       </svg>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ clipPath: `inset(-20% ${(100 - t * 100).toFixed(2)}% -20% -5%)` }}>
         <path className="brief-arc-done" d="M0 100 Q50 -90 100 100" />
       </svg>
-      {events
-        .filter((e) => !e.allDay)
-        .map((e) => {
-          const m = localMinutes(new Date(e.startsAt), timezone);
-          if (m < DAY_START || m > DAY_END) return null;
-          const when = `${clock(e.startsAt, timezone)}${e.endsAt ? ` to ${clock(e.endsAt, timezone)}` : ""}`;
-          const state = e.past ? "Earlier today" : e.id === next ? "Next" : "Later today";
-          return (
-            <Hotspot
-              key={e.id}
-              className="brief-arc-h"
-              style={at(arcT(m))}
-              label={`${when}: ${e.title}`}
-              details={
-                <div className="sky-pop">
-                  <p className="sky-pop-kind">
-                    <span>{state}</span>
-                    <span>{when}</span>
-                  </p>
-                  <p className="sky-pop-t">{e.title}</p>
-                  {e.calendar ? <p className="sky-pop-d">{e.calendar}</p> : null}
-                </div>
-              }
-            >
-              <i className="brief-arc-ev" data-past={e.past || undefined} data-next={e.id === next || undefined} />
-            </Hotspot>
-          );
-        })}
-      <Hotspot
-        className="brief-arc-h brief-arc-sun-h"
-        style={at(t)}
-        label={`Now, ${clock(now, timezone)}`}
-        details={
-          <div className="sky-pop">
-            <p className="sky-pop-kind">
-              <span>Now</span>
-              <span>{clock(now, timezone)}</span>
-            </p>
-            {live.length ? (
-              live.map((l) => (
-                <p key={l} className="sky-pop-d">
-                  {l}
-                </p>
-              ))
-            ) : (
-              <p className="sky-pop-d">Nothing else on the calendar today</p>
-            )}
-          </div>
-        }
-      >
-        <i className="brief-arc-sun" />
-      </Hotspot>
+      {groups.map((keys) => {
+        const sun = keys.includes(SUN);
+        const evs = keys.filter((k) => k !== SUN).map((k) => byId.get(k)!);
+        const anchor = evs[0];
+        // The other dots in a group are drawn where they belong, without a hit area of their own.
+        const rest = (sun ? evs : evs.slice(1)).map((x) => (
+          <i
+            key={`dot-${x.e.id}`}
+            className="brief-arc-ev"
+            aria-hidden="true"
+            style={at(x.t)}
+            data-past={x.e.past || undefined}
+            data-next={x.e.id === next || undefined}
+          />
+        ));
+        const more = sun ? evs.length : evs.length - 1;
+        const label = sun
+          ? `Now, ${clock(now, timezone)}${evs.length ? `, and ${evs.length === 1 ? "1 event" : `${evs.length} events`} around now` : ""}`
+          : `${anchor!.when}: ${anchor!.e.title}${more ? `, and ${more} more` : ""}`;
+        return [
+          ...rest,
+          <Hotspot
+            key={sun ? SUN : anchor!.e.id}
+            className={sun ? "brief-arc-h brief-arc-sun-h" : "brief-arc-h"}
+            style={at(sun ? t : anchor!.t)}
+            label={label}
+            details={
+              <div className="sky-pops">
+                {sun ? nowPop : null}
+                {evs.map(eventPop)}
+              </div>
+            }
+          >
+            {sun ? <i className="brief-arc-sun" /> : dot(anchor!)}
+          </Hotspot>,
+        ];
+      })}
     </div>
   );
 }

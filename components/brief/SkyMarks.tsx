@@ -23,6 +23,9 @@ export function useSkyMarks(enabled = true) {
 }
 
 /** Where the text sits in the top of the sky, in percent of the stage: marks keep clear of it. */
+/** Half a hit area plus a little: how far a mark's centre stays from anything else that takes a tap. */
+const CLEAR = 14;
+
 const AVOID: SkyRect[] = [
   // date and greeting
   { x0: 0, y0: 0, x1: 58, y1: 40 },
@@ -53,7 +56,7 @@ function write(key: string, value: unknown) {
 
 /** The arc's band in stage percent, so marks never sit on the day's line or its calendar dots. */
 function useArcBand(stage: RefObject<HTMLElement | null>) {
-  const [band, setBand] = useState<{ top: number; bottom: number } | null>(null);
+  const [band, setBand] = useState<{ top: number; bottom: number; w: number; h: number } | null>(null);
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -63,7 +66,10 @@ function useArcBand(stage: RefObject<HTMLElement | null>) {
       if (!arc || !h) return;
       const top = (arc.offsetTop / h) * 100;
       const bottom = ((arc.offsetTop + arc.offsetHeight) / h) * 100;
-      setBand((b) => (b && Math.abs(b.top - top) < 0.5 && Math.abs(b.bottom - bottom) < 0.5 ? b : { top, bottom }));
+      const w = el.offsetWidth;
+      setBand((b) =>
+        b && Math.abs(b.top - top) < 0.5 && Math.abs(b.bottom - bottom) < 0.5 && Math.abs(b.w - w) < 1 && Math.abs(b.h - h) < 1 ? b : { top, bottom, w, h },
+      );
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -108,15 +114,27 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
   const band = useArcBand(stage);
   const ids = useMemo(() => sky.marks.map((m) => m.id), [sky.marks]);
   const positions = useMemo(() => {
-    const arc = band ?? { top: 46, bottom: 90 };
-    // A point is on the arc when it is within a fifth of the arc's height of the curve.
+    if (!band) {
+      // Before the stage is measured (and where it can't be): the arc's usual band, spacing in percent.
+      const arc = { top: 46, bottom: 90 };
+      const blocked = (p: SkyPoint) => {
+        if (p.y < arc.top - 4 || p.y > arc.bottom + 4) return false;
+        const curve = arc.top + arcY(Math.min(1, Math.max(0, p.x / 100))) * (arc.bottom - arc.top);
+        return Math.abs(p.y - curve) < (arc.bottom - arc.top) * 0.22;
+      };
+      return placeMarks(sky.marks, { avoid: AVOID, blocked });
+    }
+    // Measured: every hit area (24px) keeps clear of the others, of the text and buttons, and of the arc's calendar dots and sun.
+    const { w, h } = band;
+    const mx = (CLEAR / w) * 100;
+    const my = (CLEAR / h) * 100;
+    const avoid = AVOID.map((r) => ({ x0: r.x0 - mx, y0: r.y0 - my, x1: r.x1 + mx, y1: r.y1 + my }));
     const blocked = (p: SkyPoint) => {
-      if (p.y < arc.top - 4 || p.y > arc.bottom + 4) return false;
-      const t = Math.min(1, Math.max(0, p.x / 100));
-      const curve = arc.top + arcY(t) * (arc.bottom - arc.top);
-      return Math.abs(p.y - curve) < (arc.bottom - arc.top) * 0.22;
+      if (p.y < band.top - my * 2 || p.y > band.bottom + my * 2) return false;
+      const curve = band.top + arcY(Math.min(1, Math.max(0, p.x / 100))) * (band.bottom - band.top);
+      return (Math.abs(p.y - curve) * h) / 100 < CLEAR * 2;
     };
-    return placeMarks(sky.marks, { avoid: AVOID, blocked });
+    return placeMarks(sky.marks, { avoid, blocked, size: { w, h }, minPx: CLEAR * 2 });
   }, [sky.marks, band]);
 
   // Pop only what this device hadn't shown today when the page opened (and anything that arrives after).
@@ -134,7 +152,9 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
     if (picksDone) write(shotKey, ["1"]);
   }, [picksDone, shotKey]);
 
-  const stars = sky.marks.filter((m) => m.kind === "star").map((m) => positions.get(m.id)!);
+  // A crowded sky leaves out what has no room of its own; the counts and the key still include it.
+  const shown = sky.marks.filter((m) => positions.has(m.id));
+  const stars = shown.filter((m) => m.kind === "star").map((m) => positions.get(m.id)!);
   return (
     <div className="sky-marks" role="group" aria-label="Today so far" data-busy={sky.marks.length > 12 || undefined}>
       {picksDone && stars.length > 1 ? (
@@ -143,7 +163,7 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
         </svg>
       ) : null}
       {shoot ? <i className="sky-shoot" aria-hidden="true" onAnimationEnd={() => setShotDone(true)} /> : null}
-      {sky.marks.map((m) => {
+      {shown.map((m) => {
         const p = positions.get(m.id)!;
         return (
           <Hotspot

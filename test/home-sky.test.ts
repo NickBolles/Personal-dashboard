@@ -21,6 +21,7 @@ import { insertBrief } from "@/server/brief/store";
 import { skyFor } from "@/server/brief/sky";
 import * as skyRoute from "@/app/api/home/sky/route";
 import { countsLine, hashId, newIds, placeMarks } from "@/lib/sky";
+import { clusterArc } from "@/components/brief/sky";
 import type { NextAction } from "@/lib/contracts";
 
 let server: Server;
@@ -232,6 +233,36 @@ describe("sky placement", () => {
     const before = placeMarks(marks.slice(0, 12), { avoid });
     const after = placeMarks(marks, { avoid });
     for (const [k, p] of before) expect(after.get(k)).toEqual(p);
+  });
+
+  it("with the size known, keeps every pair of marks a tap apart and leaves out what has no room", () => {
+    const size = { w: 320, h: 180 };
+    const many = Array.from({ length: 80 }, (_, i) => ({
+      id: `star:work:many_${i}`,
+      at: `2026-06-15T${String(10 + Math.floor(i / 60)).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}:00Z`,
+    }));
+    const placed = [...placeMarks(many, { avoid, size, minPx: 28 }).values()];
+    expect(placed.length).toBeGreaterThan(5);
+    expect(placed.length).toBeLessThan(many.length);
+    for (const [i, a] of placed.entries())
+      for (const b of placed.slice(i + 1)) expect(Math.hypot(((a.x - b.x) * size.w) / 100, ((a.y - b.y) * size.h) / 100)).toBeGreaterThanOrEqual(27.9);
+    // Still stable: the first twelve keep their places when more arrive.
+    const before = placeMarks(many.slice(0, 12), { avoid, size });
+    const after = placeMarks(many, { avoid, size });
+    for (const [k, p] of before) expect(after.get(k)).toEqual(p);
+  });
+
+  it("groups calendar dots and the sun that sit too close to tap apart", () => {
+    const points = [
+      { key: "a", t: 0.1 },
+      { key: "b", t: 0.12 },
+      { key: "sun", t: 0.5 },
+      { key: "c", t: 0.51 },
+      { key: "d", t: 0.9 },
+    ];
+    expect(clusterArc(points, { w: 360, h: 52 })).toEqual([["a", "b"], ["sun", "c"], ["d"]]);
+    expect(clusterArc(points, { w: 4000, h: 52 })).toEqual([["a"], ["b"], ["sun"], ["c"], ["d"]]);
+    expect(clusterArc(points, null)).toHaveLength(5);
   });
 
   it("pops only ids not shown before", () => {

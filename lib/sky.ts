@@ -92,11 +92,22 @@ const inside = (p: SkyPoint, r: SkyRect) => p.x >= r.x0 && p.x <= r.x1 && p.y >=
  */
 export function placeMarks(
   marks: Pick<SkyMark, "id" | "at">[],
-  opts: { bounds?: SkyRect; avoid?: SkyRect[]; blocked?: (p: SkyPoint) => boolean; gap?: number; tries?: number } = {},
+  opts: {
+    bounds?: SkyRect;
+    avoid?: SkyRect[];
+    blocked?: (p: SkyPoint) => boolean;
+    gap?: number;
+    tries?: number;
+    /** The layer's size in px. With it, marks keep `minPx` apart on screen and one with no room is left out. */
+    size?: { w: number; h: number };
+    minPx?: number;
+  } = {},
 ): Map<string, SkyPoint> {
   const bounds = opts.bounds ?? { x0: 4, y0: 8, x1: 96, y1: 92 };
   const avoid = opts.avoid ?? [];
-  const tries = opts.tries ?? 40;
+  const size = opts.size && opts.size.w > 0 && opts.size.h > 0 ? opts.size : null;
+  const tries = opts.tries ?? (size ? 120 : 40);
+  const minPx = opts.minPx ?? 28;
   const ordered = [...marks].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   // A fixed gap: a busier sky must not shift the marks already showing.
   const gap = opts.gap ?? 7;
@@ -107,13 +118,18 @@ export function placeMarks(
     const rand = seeded(hashId(m.id));
     let best: SkyPoint | null = null;
     let bestRoom = -1;
+    let roomy = false;
     for (let i = 0; i < tries; i++) {
       const p = { x: bounds.x0 + rand() * (bounds.x1 - bounds.x0), y: bounds.y0 + rand() * (bounds.y1 - bounds.y0) };
       if (avoid.some((r) => inside(p, r)) || opts.blocked?.(p)) continue;
-      // Distance in a squashed space: the layer is wider than it is tall.
-      const room = placed.reduce((d, q) => Math.min(d, Math.hypot((p.x - q.x) * 0.6, p.y - q.y)), Infinity);
-      if (room >= gap) {
+      // Distance on screen when the size is known (two hit areas never overlap), else in a squashed space: the layer is wider than it is tall.
+      const room = placed.reduce(
+        (d, q) => Math.min(d, size ? Math.hypot(((p.x - q.x) * size.w) / 100, ((p.y - q.y) * size.h) / 100) : Math.hypot((p.x - q.x) * 0.6, p.y - q.y)),
+        Infinity,
+      );
+      if (room >= (size ? minPx : gap)) {
         best = p;
+        roomy = true;
         break;
       }
       if (room > bestRoom) {
@@ -121,6 +137,8 @@ export function placeMarks(
         best = p;
       }
     }
+    // On a crowded screen a mark with no room of its own is left out (the counts still include it).
+    if (size && !roomy) continue;
     const p = best ?? { x: bounds.x1, y: bounds.y1 };
     const round = { x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 };
     out.set(m.id, round);

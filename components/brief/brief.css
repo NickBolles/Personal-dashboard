@@ -1646,3 +1646,12 @@
     transform: translate(260px, 84px) rotate(18deg);
   }
 }
+
+/* Arc dots that share a hotspot list one after the other in its details. */
+@layer components {
+  .sky-pops {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
