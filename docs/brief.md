@@ -30,6 +30,26 @@ As Home, the brief also does what Home did for its sources: the same live read r
 
 Rows are carousels: one card wide on the cover screen with the next one peeking in, two across when unfolded; swipe, use the arrow keys, or the arrows where there is a mouse. Pips and arrows show only when there is somewhere to go. Insights can move on by itself (Settings → Brief → Home → "Cycle through the cards", off by default): every seven seconds while it is on screen, paused under the pointer or focus, stopped for good once you touch it, and never under reduced motion.
 
+## The sky
+
+Owner plan 2026-11-29 ("Atlas build plan: Home sky and Insights", steps 1 and 2). The top of the sky fills up through the day with one mark per thing that happened today, read from `GET /api/home/sky` (`server/brief/sky.ts`, types in `lib/sky.ts`):
+
+| Mark     | What                                                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Star     | a task finished today: work settled today, a Skylight chore or a Google Task checked off today (Skylight's time is the first sync that saw it done) |
+| Dot      | a question answered (or defaulted) today on a task, in its area's colour                                                                            |
+| Glow     | an insight on today's brief (Noticed, Idea, Honest take), waiting in Insights                                                                       |
+| Arc dots | today's calendar, as before; the sun is now                                                                                                         |
+
+- **The day** is the household's local day (Settings time zone, Central by default). Only `settled` work counts: a task done and then reopened the same day leaves no star, and abandoned or superseded work never makes one. Work under an archived area stays out, as everywhere else.
+- **Details:** every mark, calendar dot and the sun is a `Hotspot` (`components/ui/Hotspot.tsx`): a real button (24px hit area, an accessible name like "Done: Fix the gate") whose details open on mouse hover, on a tap (pinned until a tap outside) or on Tab, and close on Escape. Each says what it is, when, which area, and links to the task or to Insights.
+- **Placement** is a seeded random over each mark's id (`placeMarks`), kept off the date, the greeting, the buttons and the arc. Marks are placed oldest first with a fixed spacing, so a new mark never moves one already showing, on any device.
+- **Pop:** the page remembers (per device, per day, in local storage) the marks it showed; only ones it hasn't shown pop in.
+- **Constellation:** when every one of Today's picks is done the stars join up, and one star shoots the first time on each device that day.
+- **Key:** the counts under the headline ("3 done · 1 decision · 2 insights") open a key to the marks.
+- Reading the sky never calls a model or an upstream; it polls each minute and refetches with any brief action. Motion is off under reduced motion (marks still show, at rest).
+- Not yet: the aurora for a habit reaching its weekly goal comes with commitments (plan step 6); glows move to the insights store (step 3).
+
 ## Improve
 
 Owner request 2026-11-21: "click a button on the brief to improve or refine it and kick off an agent to do it."
@@ -146,6 +166,7 @@ All routes need `brief.use` (the Improve and sparkle routes also `hermes.chat` a
 | Route                                                            | What                                                                                      |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `GET /api/brief`                                                 | today's brief (AI build or rules), today's calendar, the deck, build state, feedback      |
+| `GET /api/home/sky?date=`                                        | today's sky marks (stars, decision dots, insight glows) with counts; `date` = YYYY-MM-DD  |
 | `POST /api/brief/build`                                          | queue an AI build (`clientKey`, `budgetOverride?`); idempotent while one runs             |
 | `POST /api/brief/feedback`                                       | `{briefId, targetKey, verdict: up/down/null, note?}`; returns the previous value for Undo |
 | `POST /api/brief/steps`                                          | `{briefId, blockId, index, done}`: tick or untick a small step on a card                  |

@@ -1811,6 +1811,73 @@ button:active > .dock-orb {
       opacity: 0;
     }
   }
+  /* Hotspot (components/ui/Hotspot.tsx): a mark that is a real button, at least 24px whatever it looks like,
+     with its details in a card in the top layer (or fixed). Position comes from the caller. */
+  .k-hotspot {
+    position: absolute;
+    display: block;
+    width: 0;
+    height: 0;
+  }
+  .k-hotspot-b {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .k-hotspot-b:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 1px;
+  }
+  .k-hotspot-v {
+    display: grid;
+    place-items: center;
+    transition: transform var(--d1) var(--ease);
+  }
+  .k-hotspot-b:hover .k-hotspot-v,
+  .k-hotspot[data-open] .k-hotspot-v {
+    transform: scale(1.35);
+  }
+  .k-hotspot-card {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    z-index: 60;
+    width: max-content;
+    max-width: min(var(--k-menu-w), calc(100vw - 16px));
+    padding: 10px 12px;
+    border: 1px solid var(--bd);
+    border-radius: var(--r2);
+    background: var(--s2);
+    box-shadow: var(--sh2);
+    color: var(--t1);
+    font: 13px/1.4 var(--sans);
+    text-align: left;
+    overflow-wrap: anywhere;
+    animation: k-amenu-in var(--d2, 160ms) var(--ease) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-hotspot-v,
+    .k-hotspot-card {
+      transition: none;
+      animation: none;
+    }
+    .k-hotspot-b:hover .k-hotspot-v,
+    .k-hotspot[data-open] .k-hotspot-v {
+      transform: none;
+    }
+  }
   .k-pill {
     display: inline-flex;
     align-items: center;

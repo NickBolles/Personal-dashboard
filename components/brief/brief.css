@@ -254,6 +254,186 @@
   .brief-arc:not([data-up]) .brief-arc-sun {
     opacity: 0.75;
   }
+  /* Calendar dots and the sun are hotspots (components/ui/Hotspot.tsx): the hotspot sits on the point, the dot inside it. */
+  .brief-arc-h .brief-arc-ev,
+  .brief-arc-h .brief-arc-sun {
+    position: relative;
+    display: block;
+    margin: 0;
+    border-radius: 50%;
+  }
+  .brief-arc-sun-h {
+    z-index: 1;
+    transition:
+      left 600ms var(--ease),
+      top 600ms var(--ease);
+  }
+  .brief-arc-sun-h .brief-arc-sun {
+    transition: none;
+  }
+
+  /*
+   * The sky's marks (components/brief/SkyMarks.tsx): a layer over the date, the
+   * greeting and the arc. Only the marks take the pointer; placement keeps them
+   * off the text and the arc. Stars for work done, a dot in the area's colour for
+   * a question answered, a soft glow for an insight waiting.
+   */
+  .brief-sky-stage {
+    position: relative;
+  }
+  .sky-marks {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+  }
+  .sky-mark i {
+    display: block;
+    border-radius: 50%;
+  }
+  .sky-mark[data-kind="star"] i {
+    width: 5px;
+    height: 5px;
+    background: color-mix(in srgb, var(--sky-sun) 55%, var(--t1));
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--sky-sun) 45%, transparent);
+  }
+  .sky-mark[data-kind="decision"] i {
+    width: 7px;
+    height: 7px;
+    background: var(--mark, var(--ac));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark, var(--ac)) 25%, transparent);
+  }
+  .sky-mark[data-kind="insight"] i {
+    width: 12px;
+    height: 12px;
+    background: radial-gradient(closest-side, var(--ai), color-mix(in srgb, var(--ai) 35%, transparent) 55%, transparent);
+    animation: sky-glow 4.2s ease-in-out infinite alternate;
+  }
+  .sky-marks[data-busy] .sky-mark i {
+    scale: 0.8;
+  }
+  .sky-mark[data-new] .k-hotspot-v {
+    animation: sky-pop 720ms var(--ease) both;
+  }
+  .sky-constellation {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .sky-constellation polyline {
+    fill: none;
+    stroke: color-mix(in srgb, var(--sky-sun) 40%, var(--t2));
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.6;
+    animation: brief-rise 900ms var(--ease) both;
+  }
+  /* Resting state is gone: with motion off the shooting star never shows. */
+  .sky-shoot {
+    position: absolute;
+    left: 12%;
+    top: 14%;
+    width: 64px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--t1));
+    opacity: 0;
+    transform: rotate(18deg);
+    animation: sky-shoot 1.3s var(--ease) 400ms 1;
+  }
+
+  /* A mark's details (inside the hotspot card). */
+  .sky-pop {
+    display: grid;
+    gap: 2px;
+  }
+  .sky-pop-kind {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--t3);
+    font: 600 11px/1.3 var(--sans);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .sky-pop-t {
+    color: var(--t1);
+    font-weight: 600;
+  }
+  .sky-pop-d {
+    color: var(--t2);
+  }
+  .sky-pop-area {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--t2);
+  }
+  .sky-pop-area::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mark, var(--t3));
+  }
+  .sky-pop-a {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    margin-top: 4px;
+    color: var(--ac);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* The counts under the headline, and the key they open. */
+  .sky-key {
+    margin-top: 10px;
+  }
+  .sky-key-panel {
+    margin-top: 8px;
+    color: var(--t2);
+    font: 13px/1.4 var(--sans);
+  }
+  .sky-key-panel ul {
+    display: grid;
+    gap: 4px;
+  }
+  .sky-key-panel li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sky-key-panel li i {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .sky-key-panel li[data-kind="star"] i {
+    width: 5px;
+    height: 5px;
+    margin-inline: 1.5px;
+    background: color-mix(in srgb, var(--sky-sun) 55%, var(--t1));
+  }
+  .sky-key-panel li[data-kind="decision"] i {
+    background: var(--ac);
+  }
+  .sky-key-panel li[data-kind="insight"] i {
+    background: radial-gradient(closest-side, var(--ai), transparent);
+  }
+  .sky-key-panel li[data-kind="event"] i {
+    border: 1.5px solid var(--t2);
+  }
+  .sky-key-panel p {
+    margin-top: 6px;
+    color: var(--t3);
+  }
 
   .brief-byline {
     display: flex;
@@ -1435,5 +1615,34 @@
 @keyframes brief-stars {
   to {
     opacity: 0.25;
+  }
+}
+@keyframes sky-pop {
+  0% {
+    scale: 0;
+    opacity: 0;
+  }
+  60% {
+    scale: 1.8;
+    opacity: 1;
+  }
+}
+@keyframes sky-glow {
+  to {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}
+@keyframes sky-shoot {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(18deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(260px, 84px) rotate(18deg);
   }
 }

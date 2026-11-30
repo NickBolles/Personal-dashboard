@@ -5,6 +5,8 @@ import { ChevronIcon, LogIcon, RetryIcon, SteerIcon, StopIcon } from "@/componen
 import {
   AgentSurface,
   AnchoredMenu,
+  Dot,
+  Hotspot,
   MenuButton,
   useAnchoredMenu,
   useSheetDrag,
@@ -92,6 +94,22 @@ function MenuDemo() {
             { label: "Ask to stop…", icon: <StopIcon className="h-4 w-4" />, danger: true },
           ]}
         />
+      </div>
+    </Block>
+  );
+}
+
+/** Hotspot: a mark that is a real button; hover (mouse), tap (pins) or Tab opens its details. */
+function HotspotDemo() {
+  return (
+    <Block id="hotspots" title="Hotspot (hover, tap or Tab a mark for its details)">
+      <div className="relative h-24 rounded-lg border border-[var(--bd)]">
+        <Hotspot style={{ left: "22%", top: "40%" }} label="Done: Fix the gate" details="Finished in Home at 9:40 AM">
+          <Dot tone="ok" />
+        </Hotspot>
+        <Hotspot style={{ left: "64%", top: "60%" }} label="Decision: Which venue for the party?" details="You chose: the park">
+          <Dot tone="wn" />
+        </Hotspot>
       </div>
     </Block>
   );
@@ -472,6 +490,7 @@ export function LibraryGallery() {
           <Toast message="Saved" action={{ label: "Undo", onClick: () => undefined }} />
         </Block>
         <MenuDemo />
+        <HotspotDemo />
         <SheetDemo />
         <LayoutDemo />
         <ThingRowDemo />

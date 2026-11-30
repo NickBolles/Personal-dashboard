@@ -15,6 +15,7 @@ export * from "./kit";
 
 // Anchored menu: ⋯ trigger + right-click / long-press / Menu key, collision-aware, focus returns to the opener.
 export { AnchoredMenu, MenuButton, useAnchoredMenu, type AnchoredMenuState } from "./AnchoredMenu";
+export { Hotspot, type HotspotProps } from "./Hotspot";
 
 // Icon-only header/card actions with tooltip + live-state dot.
 export { IconAction, IconAction as IconButton, CoordinatorGlyph, FocusGlyph, type IconActionDot } from "./IconAction";
