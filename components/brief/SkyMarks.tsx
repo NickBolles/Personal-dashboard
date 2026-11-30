@@ -33,7 +33,7 @@ const AVOID: SkyRect[] = [
   { x0: 70, y0: 0, x1: 100, y1: 34 },
 ];
 
-const KIND_WORD: Record<SkyMark["kind"], string> = { star: "Done", decision: "Decision", insight: "Insight" };
+const KIND_WORD: Record<SkyMark["kind"], string> = { star: "Done", decision: "Decision", insight: "Insight", aurora: "Commitment kept" };
 
 const time = (iso: string, timeZone: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone });
 
@@ -80,12 +80,12 @@ function useArcBand(stage: RefObject<HTMLElement | null>) {
 }
 
 function Details({ mark, timezone }: { mark: SkyMark; timezone: string }) {
-  const open = mark.kind === "insight" ? "See it in Insights" : "Open the task";
+  const open = mark.kind === "insight" ? "See it in Insights" : mark.kind === "aurora" ? "See your commitments" : "Open the task";
   return (
     <div className="sky-pop">
       <p className="sky-pop-kind">
         <span>{KIND_WORD[mark.kind]}</span>
-        <span>{time(mark.at, timezone)}</span>
+        {mark.kind === "aurora" ? null : <span>{time(mark.at, timezone)}</span>}
       </p>
       <p className="sky-pop-t">{mark.title}</p>
       <p className="sky-pop-d">{mark.detail}</p>
@@ -162,6 +162,7 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
           <polyline points={stars.map((p) => `${p.x},${p.y}`).join(" ")} />
         </svg>
       ) : null}
+      {shown.some((m) => m.kind === "aurora") ? <i className="sky-aurora" aria-hidden="true" /> : null}
       {shoot ? <i className="sky-shoot" aria-hidden="true" onAnimationEnd={() => setShotDone(true)} /> : null}
       {shown.map((m) => {
         const p = positions.get(m.id)!;

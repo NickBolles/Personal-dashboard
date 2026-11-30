@@ -7,6 +7,7 @@ import { getPreferences } from "@/server/settings";
 import { cachedSource, homeScopedSkylight, scopeResult, sourceVisible } from "@/server/sources";
 import { listItems } from "@/server/work/store";
 import { waitingInsights } from "@/server/insights/store";
+import { commitmentReachedAt, listCommitments } from "@/server/values/store";
 import { INSIGHT_KIND_LABEL } from "@/lib/insights";
 import { iso, localDate } from "@/lib/time";
 import type { WorkItem } from "@/lib/work";
@@ -151,6 +152,22 @@ export function skyFor(user: CurrentUser, opts: { date?: string; now?: Date } = 
       at: i.createdAt,
       href: "/insights",
     });
+  }
+
+  // Aurora: a weekly commitment that reached its target today (only today's sky; the week is this week).
+  if (date === localDate(now, timezone)) {
+    for (const c of listCommitments(user, now).commitments) {
+      if (c.reachedOn !== date) continue;
+      marks.push({
+        kind: "aurora",
+        id: `aurora:${c.id}:${date}`,
+        title: clip(c.title, 120),
+        detail: `${c.targetPerWeek} of ${c.targetPerWeek} this week`,
+        ...(c.lifeArea ? { area: { title: c.lifeArea, color: null } } : {}),
+        at: commitmentReachedAt(user.id, c, timezone) ?? iso(now),
+        href: "/insights#ins-commitments-h",
+      });
+    }
   }
 
   marks.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1));

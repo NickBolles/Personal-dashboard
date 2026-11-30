@@ -12,7 +12,7 @@ import type { BriefActions } from "./useBrief";
 /** Cards about the person, in the order they read best: what was noticed, then an idea, then the honest take. */
 export const ABOUT_YOU: BriefBlockView["kind"][] = ["insight", "idea", "callout"];
 
-const BLOCK_KIND = { noticed: "insight", idea: "idea", take: "callout" } as const;
+const BLOCK_KIND = { noticed: "insight", idea: "idea", take: "callout", week: "insight" } as const;
 
 /** An insight as the brief's card: today's block when it is on today's brief (ticks and all), else rebuilt from the row. */
 export function insightBlock(i: InsightView, view: BriefView | undefined): BriefBlockView {

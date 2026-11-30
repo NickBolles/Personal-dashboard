@@ -6,6 +6,7 @@ import { Button, Checkbox, EmptyState, ErrorNote, Kpi, Page, Skeleton, Toast } f
 import { SparkleIcon } from "@/components/icons";
 import { INSIGHT_KIND_LABEL, type InsightView, type InsightWeek } from "@/lib/insights";
 import { useInsightActions, useInsightWeek, useInsights, type InsightActions } from "./useInsights";
+import { Commitments, LifeBalance } from "./LifeBalance";
 import "./insights.css";
 
 /** How far a card has to travel before letting go archives it (left) or puts it off (right). */
@@ -15,7 +16,8 @@ const day = (d: string, opts: Intl.DateTimeFormatOptions) => new Date(`${d}T12:0
 
 /**
  * The Insights page (docs/insights.md): this week in four numbers, the insights waiting as a stack to
- * archive, put off or act on, and the week's tasks, workouts and check-ins underneath.
+ * archive, put off or act on, life balance and commitments (docs/values.md), and the week's tasks, workouts
+ * and check-ins underneath.
  */
 export function InsightsView() {
   const list = useInsights();
@@ -49,10 +51,13 @@ export function InsightsView() {
           {list.data ? <InsightStack insights={list.data.insights} actions={actions} /> : list.error ? null : <Skeleton h={160} />}
         </section>
 
+        <LifeBalance />
+        <Commitments />
+
         {w ? <WeekCharts week={w} /> : null}
 
         <p className="ins-sources">
-          From your tasks, workouts, nightly check-ins and the brief. Weeks start on Monday. <Link href="/brief">Back to the brief</Link>
+          From your tasks, calendar, workouts, nightly check-ins and the brief. Weeks start on Monday. <Link href="/brief">Back to the brief</Link>
         </p>
 
         {error || undo ? (

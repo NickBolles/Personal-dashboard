@@ -88,6 +88,15 @@ export async function register() {
   } catch (err) {
     console.error("[jarvis] brief auto-build didn't start", (err as Error).message);
   }
+  // Values (docs/values.md): where time went, hourly; the Sunday 7 PM write-up of the week into Insights.
+  try {
+    const { registerDispatcherTask } = await import("./server/notifications/dispatcher");
+    const { recordTimeTick, weeklyTick } = await import("./server/values/weekly");
+    registerDispatcherTask("time_allocation", 60 * 60_000, (now) => recordTimeTick(now));
+    registerDispatcherTask("weekly_write_up", 10 * 60_000, (now) => weeklyTick(now));
+  } catch (err) {
+    console.error("[jarvis] values jobs didn't start", (err as Error).message);
+  }
   // Workflow reminders (W4, D6): opt-in, remind-only notifications; never start a model run.
   try {
     const { registerDispatcherTask } = await import("./server/notifications/dispatcher");

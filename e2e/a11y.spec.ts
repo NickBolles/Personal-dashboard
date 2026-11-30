@@ -56,6 +56,7 @@ const PAGES = [
   "/settings/ai",
   "/settings/agents",
   "/settings/places",
+  "/settings/values",
   "/dev/ui",
 ];
 

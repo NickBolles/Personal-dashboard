@@ -282,7 +282,8 @@ describe("sky placement", () => {
   });
 
   it("says the counts in words", () => {
-    expect(countsLine({ star: 3, decision: 1, insight: 2 })).toBe("3 done · 1 decision · 2 insights");
-    expect(countsLine({ star: 0, decision: 0, insight: 1 })).toBe("1 insight");
+    expect(countsLine({ star: 3, decision: 1, insight: 2, aurora: 0 })).toBe("3 done · 1 decision · 2 insights");
+    expect(countsLine({ star: 0, decision: 0, insight: 1, aurora: 0 })).toBe("1 insight");
+    expect(countsLine({ star: 1, decision: 0, insight: 0, aurora: 1 })).toBe("1 done · 1 commitment kept");
   });
 });
