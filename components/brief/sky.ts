@@ -87,3 +87,23 @@ export function nowLine(view: BriefView, now: number): string[] {
   else if (done) out.push(`${done} of ${picks.length} done`);
   return out;
 }
+
+/**
+ * Points on the arc that would sit closer than `minPx` on screen, grouped, so each group is one hotspot
+ * and two hit areas never overlap. Points are `t` along the arc (0 to 1); without a size each is its own group.
+ */
+export function clusterArc<K extends string>(points: { key: K; t: number }[], size: { w: number; h: number } | null, minPx = 28): K[][] {
+  const sorted = [...points].sort((a, b) => a.t - b.t);
+  if (!size || size.w <= 0) return sorted.map((p) => [p.key]);
+  const pos = (t: number) => ({ x: t * size.w, y: arcY(t) * size.h });
+  const groups: { keys: K[]; last: { x: number; y: number } }[] = [];
+  for (const p of sorted) {
+    const at = pos(p.t);
+    const g = groups.at(-1);
+    if (g && Math.hypot(at.x - g.last.x, at.y - g.last.y) < minPx) {
+      g.keys.push(p.key);
+      g.last = at;
+    } else groups.push({ keys: [p.key], last: at });
+  }
+  return groups.map((g) => g.keys);
+}
