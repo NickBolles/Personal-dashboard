@@ -282,6 +282,8 @@
   }
   .ins-sources a {
     color: var(--ac);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .ins-undo {
     position: sticky;
