@@ -159,7 +159,10 @@ export const MODULES: ModuleDef[] = [
     description: "One page that says what matters most today and what to start with. Written by AI when that is on; private to each person.",
     sources: [],
     viewCapability: "brief.use",
-    routes: [{ href: "/brief", label: "Brief" }],
+    routes: [
+      { href: "/brief", label: "Brief" },
+      { href: "/insights", label: "Insights" },
+    ],
     capabilities: [
       {
         id: "brief.use",

@@ -38,7 +38,7 @@ Owner plan 2026-11-29 ("Atlas build plan: Home sky and Insights", steps 1 and 2)
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Star     | a task finished today: work settled today, a Skylight chore or a Google Task checked off today (Skylight's time is the first sync that saw it done) |
 | Dot      | a question answered (or defaulted) today on a task, in its area's colour                                                                            |
-| Glow     | an insight on today's brief (Noticed, Idea, Honest take), waiting in Insights                                                                       |
+| Glow     | an insight waiting in Insights (Noticed, Idea, Honest take; docs/insights.md); archiving it takes the glow away                                     |
 | Arc dots | today's calendar, as before; the sun is now                                                                                                         |
 
 - **The day** is the household's local day (Settings time zone, Central by default). Only `settled` work counts: a task done and then reopened the same day leaves no star, and abandoned or superseded work never makes one. Work under an archived area stays out, as everywhere else.
@@ -48,7 +48,7 @@ Owner plan 2026-11-29 ("Atlas build plan: Home sky and Insights", steps 1 and 2)
 - **Constellation:** when every one of Today's picks is done the stars join up, and one star shoots the first time on each device that day.
 - **Key:** the counts under the headline ("3 done · 1 decision · 2 insights") open a key to the marks.
 - Reading the sky never calls a model or an upstream; it polls each minute and refetches with any brief action. Motion is off under reduced motion (marks still show, at rest).
-- Not yet: the aurora for a habit reaching its weekly goal comes with commitments (plan step 6); glows move to the insights store (step 3).
+- Not yet: the aurora for a habit reaching its weekly goal comes with commitments (plan step 6).
 
 ## Improve
 
@@ -183,7 +183,7 @@ All routes need `brief.use` (the Improve and sparkle routes also `hermes.chat` a
 - Android: the phone app does not show the brief yet (no Kotlin models or screen).
 - A "your brief is ready" notification after the scheduled build.
 - Briefs written for other times of day (midday, evening). One brief per day, rewritten on request; only the sky, the "right now" line, the open pick and the evening card order follow the clock.
-- Steps are ticks, not tasks: nothing turns a step into a todo.
+- Steps on the brief are ticks; an idea's steps become tasks from the Insights page (docs/insights.md).
 - Improve from a single card ("change this one"): the button is for the whole brief; name the card in your words.
 - The sparkle on a big rock or a calendar event: big rocks are free text from the check-in and events are not tasks, so neither can be looked up again on the server yet.
 - Choosing where a sparkle is filed: it goes to the portfolio coordinator's area (or where the task already lives); there is no picker.

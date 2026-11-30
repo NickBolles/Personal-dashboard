@@ -2270,3 +2270,45 @@ export const captureTriage = sqliteTable(
     index("capture_triage_decision_idx").on(t.decisionId),
   ],
 );
+
+/**
+ * Insights (docs/insights.md): what the brief noticed about the person, kept past the day it was written so
+ * it can be archived, put off until tomorrow or turned into tasks. One row per insight; `dedupe_key` (kind +
+ * normalised title) stops a rebuilt or later brief from raising an insight the person already archived or
+ * acted on. Thumbs stay on the brief's feedback table (`brief_id` + `block:<block_id>`).
+ */
+export const insights = sqliteTable(
+  "insights",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** noticed | idea | take (the brief's insight, idea and callout cards) */
+    kind: text("kind").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull().default(""),
+    /** JSON string[]: small things to do, which Act turns into tasks */
+    stepsJson: text("steps_json").notNull().default("[]"),
+    ask: text("ask"),
+    /** the area its tasks go to (null: Miscellaneous) */
+    areaId: text("area_id"),
+    /** brief: written by a brief build */
+    source: text("source").notNull().default("brief"),
+    briefId: text("brief_id"),
+    blockId: text("block_id"),
+    /** the local day it was first raised */
+    date: text("date").notNull(),
+    /** open | later | archived | acted */
+    status: text("status").notNull().default("open"),
+    /** Later: back on this local day (YYYY-MM-DD) */
+    snoozeUntil: text("snooze_until"),
+    /** JSON { itemId, opId }[]: the tasks Act made, and the work ops that undo them */
+    actedJson: text("acted_json").notNull().default("[]"),
+    dedupeKey: text("dedupe_key").notNull(),
+    decidedAt: text("decided_at"),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+  },
+  (t) => [uniqueIndex("insights_user_dedupe_idx").on(t.userId, t.dedupeKey), index("insights_user_status_idx").on(t.userId, t.status)],
+);
