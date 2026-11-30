@@ -7,8 +7,11 @@ import type { TagColor } from "@/lib/item-tags";
  * and is a pure function of the mark ids, so marks never jump between renders.
  */
 
-/** star: a task finished today. decision: a question answered today. insight: something the brief noticed, still waiting. */
-export type SkyMarkKind = "star" | "decision" | "insight";
+/**
+ * star: a task finished today. decision: a question answered today. insight: something the brief noticed,
+ * still waiting. aurora: a weekly commitment that reached its target today.
+ */
+export type SkyMarkKind = "star" | "decision" | "insight" | "aurora";
 
 export type SkyMark = {
   kind: SkyMarkKind;
@@ -36,12 +39,13 @@ export const SKY_KIND_LABEL: Record<SkyMarkKind, { one: string; many: string; ke
   star: { one: "done", many: "done", key: "A task you finished today" },
   decision: { one: "decision", many: "decisions", key: "A question you answered today, in its area’s colour" },
   insight: { one: "insight", many: "insights", key: "Something the brief noticed, waiting in Insights" },
+  aurora: { one: "commitment kept", many: "commitments kept", key: "A weekly commitment that reached its target today" },
 };
 
-export const SKY_KINDS: SkyMarkKind[] = ["star", "decision", "insight"];
+export const SKY_KINDS: SkyMarkKind[] = ["star", "decision", "insight", "aurora"];
 
 export function countMarks(marks: SkyMark[]): Record<SkyMarkKind, number> {
-  const out: Record<SkyMarkKind, number> = { star: 0, decision: 0, insight: 0 };
+  const out: Record<SkyMarkKind, number> = { star: 0, decision: 0, insight: 0, aurora: 0 };
   for (const m of marks) out[m.kind]++;
   return out;
 }

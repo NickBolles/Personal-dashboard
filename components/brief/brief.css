@@ -1671,3 +1671,36 @@
     color: var(--ac);
   }
 }
+
+/* Aurora (docs/values.md): a commitment that reached its weekly target today. A soft band over the sky's
+   top, and a mark with its details like the others. */
+@layer components {
+  .sky-mark[data-kind="aurora"] i {
+    width: 18px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--ok), color-mix(in srgb, var(--ok) 30%, transparent) 60%, transparent);
+    animation: sky-glow 5s ease-in-out infinite alternate;
+  }
+  .sky-aurora {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 38%;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 70% at 30% 0%, color-mix(in srgb, var(--ok) 22%, transparent), transparent 70%),
+      radial-gradient(50% 60% at 75% 0%, color-mix(in srgb, var(--ai) 16%, transparent), transparent 70%);
+    animation: sky-aurora 9s ease-in-out infinite alternate;
+  }
+  .sky-key-panel li[data-kind="aurora"] i {
+    width: 12px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--ok), transparent);
+  }
+}
+@keyframes sky-aurora {
+  to {
+    opacity: 0.6;
+    transform: translateX(3%);
+  }
+}

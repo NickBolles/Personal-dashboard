@@ -2312,3 +2312,96 @@ export const insights = sqliteTable(
   },
   (t) => [uniqueIndex("insights_user_dedupe_idx").on(t.userId, t.dedupeKey), index("insights_user_status_idx").on(t.userId, t.status)],
 );
+
+/**
+ * What the person values, one row per life area, with its weight (the weights add up to 100) and the rules
+ * that sort their time into it: calendars by name, then title keywords; workouts go to the area marked for
+ * them (docs/values.md).
+ */
+export const lifeValues = sqliteTable(
+  "life_values",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lifeArea: text("life_area").notNull(),
+    statement: text("statement").notNull().default(""),
+    /** 0–100; a person's weights add up to 100 */
+    weight: integer("weight").notNull(),
+    sort: integer("sort").notNull().default(0),
+    /** atlas: written here. import: from a Life Progress export */
+    source: text("source").notNull().default("atlas"),
+    /** JSON string[]: calendar names whose events count here */
+    calendarsJson: text("calendars_json").notNull().default("[]"),
+    /** JSON string[]: words in an event title that count it here */
+    keywordsJson: text("keywords_json").notNull().default("[]"),
+    countsWorkouts: integer("counts_workouts", { mode: "boolean" }).notNull().default(false),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+  },
+  (t) => [uniqueIndex("life_values_user_area_idx").on(t.userId, t.lifeArea)],
+);
+
+/**
+ * Where time went: one row per calendar event per local day it touched, and one per finished workout, filled
+ * by an hourly job. Rows keep the calendar and title, so the life area is worked out when read and a changed
+ * rule re-sorts past weeks too.
+ */
+export const timeAllocation = sqliteTable(
+  "time_allocation",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** calendar | workout */
+    source: text("source").notNull(),
+    /** the event or workout id */
+    ref: text("ref").notNull(),
+    /** the local day (YYYY-MM-DD) */
+    day: text("day").notNull(),
+    /** when it started (ISO) */
+    ts: text("ts").notNull(),
+    minutes: integer("minutes").notNull(),
+    title: text("title").notNull().default(""),
+    calendar: text("calendar"),
+    updatedAt: text("updated_at").notNull().default(now),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.source, t.ref, t.day] }), index("time_allocation_user_day_idx").on(t.userId, t.day)],
+);
+
+/** A weekly target tracked like a habit: ticked by hand, counted from workouts, or from calendar events whose title matches. */
+export const commitments = sqliteTable(
+  "commitments",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    lifeArea: text("life_area"),
+    targetPerWeek: integer("target_per_week").notNull(),
+    /** manual | workouts | calendar */
+    countedBy: text("counted_by").notNull().default("manual"),
+    /** calendar: the words an event title must contain */
+    match: text("match"),
+    sort: integer("sort").notNull().default(0),
+    archivedAt: text("archived_at"),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+  },
+  (t) => [index("commitments_user_idx").on(t.userId)],
+);
+
+/** A day a manual commitment was ticked. */
+export const commitmentChecks = sqliteTable(
+  "commitment_checks",
+  {
+    commitmentId: text("commitment_id")
+      .notNull()
+      .references(() => commitments.id, { onDelete: "cascade" }),
+    day: text("day").notNull(),
+    createdAt: text("created_at").notNull().default(now),
+  },
+  (t) => [primaryKey({ columns: [t.commitmentId, t.day] })],
+);

@@ -6,11 +6,14 @@
 import { z } from "zod";
 import type { BriefBlockKind } from "@/lib/brief";
 
-/** noticed: something it saw in what you do. idea: small things worth trying. take: where what you do and what you value drift apart. */
-export const INSIGHT_KINDS = ["noticed", "idea", "take"] as const;
+/**
+ * noticed: something it saw in what you do. idea: small things worth trying. take: where what you do and what
+ * you value drift apart. week: the Sunday write-up of the week (docs/values.md).
+ */
+export const INSIGHT_KINDS = ["noticed", "idea", "take", "week"] as const;
 export type InsightKind = (typeof INSIGHT_KINDS)[number];
 
-export const INSIGHT_KIND_LABEL: Record<InsightKind, string> = { noticed: "Noticed", idea: "Idea", take: "Honest take" };
+export const INSIGHT_KIND_LABEL: Record<InsightKind, string> = { noticed: "Noticed", idea: "Idea", take: "Honest take", week: "Your week" };
 
 /** The brief's card kinds that become insights. */
 export const INSIGHT_FROM_BLOCK: Partial<Record<BriefBlockKind, InsightKind>> = { insight: "noticed", idea: "idea", callout: "take" };
