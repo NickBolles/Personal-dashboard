@@ -36,7 +36,26 @@ export function useValueActions() {
     addCommitment: (body: CommitmentCreate) => api.post<CommitmentList>("/api/commitments", body).then(after<CommitmentList>(COMMITMENTS_KEY)),
     changeCommitment: (id: string, body: CommitmentPatch) =>
       api.patch<CommitmentList>(`/api/commitments/${encodeURIComponent(id)}`, body).then(after<CommitmentList>(COMMITMENTS_KEY)),
-    check: (id: string, body: CommitmentCheck) =>
-      api.post<CommitmentList>(`/api/commitments/${encodeURIComponent(id)}/check`, body).then(after<CommitmentList>(COMMITMENTS_KEY)),
+    /** The tick shows at once and is taken back if the save fails. */
+    check: (id: string, body: CommitmentCheck) => {
+      const before = qc.getQueryData<CommitmentList>(COMMITMENTS_KEY);
+      qc.setQueryData<CommitmentList>(COMMITMENTS_KEY, (v) =>
+        v
+          ? {
+              ...v,
+              commitments: v.commitments.map((c) =>
+                c.id !== id ? c : { ...c, checked: body.done ? [...new Set([...c.checked, body.day])].sort() : c.checked.filter((d) => d !== body.day) },
+              ),
+            }
+          : v,
+      );
+      return api
+        .post<CommitmentList>(`/api/commitments/${encodeURIComponent(id)}/check`, body)
+        .then(after<CommitmentList>(COMMITMENTS_KEY))
+        .catch((e: unknown) => {
+          if (before) qc.setQueryData(COMMITMENTS_KEY, before);
+          throw e;
+        });
+    },
   };
 }

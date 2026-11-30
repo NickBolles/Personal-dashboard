@@ -69,7 +69,10 @@ test("commitments: add one on Insights, tick it to its target, archive it", asyn
   await expect(item).toContainText("0 of 1");
 
   // Today is the last day box this week.
-  await item.getByRole("checkbox").last().check();
+  // The box follows the saved list (shown at once, taken back if the save fails), so click and then wait for it.
+  const today = item.getByRole("checkbox").last();
+  await today.click();
+  await expect(today).toBeChecked();
   await expect(item).toContainText("1 of 1 · kept");
   await expectNoHorizontalOverflow(page);
   const axe = await new AxeBuilder({ page: page as never }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();

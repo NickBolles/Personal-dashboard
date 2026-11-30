@@ -193,8 +193,9 @@ function Commitment({
         </fieldset>
       ) : null}
       <div className="ins-commit-acts">
-        <Button size="sm" variant="ghost" onClick={() => run(actions.changeCommitment(c.id, { archived: true }))}>
-          Archive<span className="sr-only">: {c.title}</span>
+        {/* aria-label, not a hidden span: a hidden (absolutely placed) span reads as "Archive : …" */}
+        <Button size="sm" variant="ghost" aria-label={`Archive: ${c.title}`} onClick={() => run(actions.changeCommitment(c.id, { archived: true }))}>
+          Archive
         </Button>
       </div>
     </li>
