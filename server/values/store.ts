@@ -40,7 +40,6 @@ const MAX_EVENT_MINUTES = 12 * 60;
 
 const tz = () => getPreferences().timezone;
 
-
 function strings(json: string): string[] {
   try {
     const v = JSON.parse(json) as unknown;
@@ -110,10 +109,21 @@ export function putValues(user: CurrentUser, input: unknown, correlationId: stri
         keep.push(id);
       }
     }
-    if (keep.length) tx.delete(V).where(and(eq(V.userId, user.id), notInArray(V.id, keep))).run();
+    if (keep.length)
+      tx.delete(V)
+        .where(and(eq(V.userId, user.id), notInArray(V.id, keep)))
+        .run();
     else tx.delete(V).where(eq(V.userId, user.id)).run();
   });
-  audit({ actor: user.id, action: "values.save", source: "values", sourceRecord: user.id, result: "ok", correlationId, detail: { count: values.length, source } });
+  audit({
+    actor: user.id,
+    action: "values.save",
+    source: "values",
+    sourceRecord: user.id,
+    result: "ok",
+    correlationId,
+    detail: { count: values.length, source },
+  });
   return { values: listValues(user.id) };
 }
 
@@ -135,7 +145,14 @@ export function eventSlices(e: CalendarEvent, timeZone: string, now: Date): Slic
     if (b > a) {
       const minutes = Math.round((b - a) / 60_000);
       if (minutes > 0 && minutes <= MAX_EVENT_MINUTES)
-        out.push({ ref: e.id.slice(0, 200), day, ts: new Date(a).toISOString(), minutes, title: e.title.slice(0, 200), calendar: e.calendar?.slice(0, 120) ?? null });
+        out.push({
+          ref: e.id.slice(0, 200),
+          day,
+          ts: new Date(a).toISOString(),
+          minutes,
+          title: e.title.slice(0, 200),
+          calendar: e.calendar?.slice(0, 120) ?? null,
+        });
     }
     if (b >= end) break;
     day = addDays(day, 1);
@@ -333,8 +350,7 @@ function countedDays(user: CurrentUser, c: typeof C.$inferSelect, start: string,
   const words = (c.match ?? "").toLowerCase().trim();
   if (!words) return [];
   const seen = new Map<string, string>();
-  for (const r of rows(user.id, start, end))
-    if (r.source === "calendar" && r.title.toLowerCase().includes(words) && !seen.has(r.ref)) seen.set(r.ref, r.day);
+  for (const r of rows(user.id, start, end)) if (r.source === "calendar" && r.title.toLowerCase().includes(words) && !seen.has(r.ref)) seen.set(r.ref, r.day);
   return [...seen.values()].sort();
 }
 
@@ -360,7 +376,13 @@ function toCommitment(user: CurrentUser, c: typeof C.$inferSelect, start: string
 export function commitmentReachedAt(userId: string, c: CommitmentView, timeZone: string): string | null {
   if (!c.reachedOn) return null;
   if (c.countedBy === "manual")
-    return getDb().select({ at: CC.createdAt }).from(CC).where(and(eq(CC.commitmentId, c.id), eq(CC.day, c.reachedOn))).get()?.at ?? null;
+    return (
+      getDb()
+        .select({ at: CC.createdAt })
+        .from(CC)
+        .where(and(eq(CC.commitmentId, c.id), eq(CC.day, c.reachedOn)))
+        .get()?.at ?? null
+    );
   if (c.countedBy === "calendar" && c.match) {
     const words = c.match.toLowerCase();
     const hit = getDb()
@@ -390,7 +412,16 @@ export function listCommitments(user: CurrentUser, now = new Date()): Commitment
     for (const r of db
       .select()
       .from(CC)
-      .where(and(inArray(CC.commitmentId, list.map((c) => c.id)), gte(CC.day, start), lte(CC.day, today)))
+      .where(
+        and(
+          inArray(
+            CC.commitmentId,
+            list.map((c) => c.id),
+          ),
+          gte(CC.day, start),
+          lte(CC.day, today),
+        ),
+      )
       .all())
       checks.set(r.commitmentId, [...(checks.get(r.commitmentId) ?? []), r.day]);
   return { start, today, commitments: list.map((c) => toCommitment(user, c, start, today, checks)) };
@@ -405,7 +436,11 @@ function ownedCommitment(userId: string, id: string) {
 export function createCommitment(user: CurrentUser, input: CommitmentCreate, correlationId: string, now = new Date()): CommitmentList {
   const v = commitmentCreateSchema.parse(input);
   const db = getDb();
-  const count = db.select({ id: C.id }).from(C).where(and(eq(C.userId, user.id), isNull(C.archivedAt))).all().length;
+  const count = db
+    .select({ id: C.id })
+    .from(C)
+    .where(and(eq(C.userId, user.id), isNull(C.archivedAt)))
+    .all().length;
   if (count >= 20) throw new HttpError(400, "too_many", "Twenty commitments is the most; archive one first");
   const id = newId("cmt");
   db.insert(C)

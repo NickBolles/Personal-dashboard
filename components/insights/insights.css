@@ -302,3 +302,170 @@
     }
   }
 }
+
+/* Life balance and commitments (docs/values.md). */
+@layer components {
+  .ins-h-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .ins-h-row .ins-h {
+    margin-bottom: 0;
+  }
+  .ins-balance {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ins-gap {
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--ai) 35%, var(--bd));
+    border-radius: var(--ins-r);
+    background: color-mix(in srgb, var(--ai) 7%, var(--s1));
+  }
+  .ins-gap-k {
+    margin: 0 0 4px;
+    color: var(--t3);
+    font: 600 11px/1.2 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ins-gap-t {
+    margin: 0;
+    color: var(--t1);
+    font: 500 15px/1.4 var(--sans);
+  }
+  .ins-balance-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ins-balance-kpis > * {
+    padding: 10px 12px;
+    border: 1px solid var(--bd);
+    border-radius: var(--r4);
+    background: var(--s1);
+  }
+  .ins-shares {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 14px;
+    list-style: none;
+    border: 1px solid var(--bd);
+    border-radius: var(--ins-r);
+    background: var(--s1);
+  }
+  .ins-share {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 22px;
+    font: 400 13px/1.35 var(--sans);
+  }
+  .ins-share-track {
+    position: relative;
+    height: 10px;
+    border-radius: var(--r1);
+    background: var(--s3);
+  }
+  .ins-share-track > i {
+    display: block;
+    width: var(--v);
+    height: 100%;
+    border-radius: var(--r1);
+    background: var(--ai);
+  }
+  .ins-share-track > b {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: var(--w);
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--t1);
+  }
+  .ins-legend [data-k="weight"]::before {
+    width: 2px;
+    background: var(--t1);
+  }
+  .ins-error {
+    margin: 0 2px;
+    color: var(--bad);
+    font: 500 13px/1.4 var(--sans);
+  }
+  .ins-muted a {
+    color: var(--ac);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .ins-commits {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+  }
+  .ins-commit {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--bd);
+    border-radius: var(--ins-r);
+    background: var(--s1);
+  }
+  .ins-commit[data-kept] {
+    border-color: color-mix(in srgb, var(--ok) 45%, var(--bd));
+  }
+  .ins-commit-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ins-commit-t {
+    margin: 0;
+    color: var(--t1);
+    font: 600 15px/1.3 var(--sans);
+  }
+  .ins-commit-n {
+    flex: none;
+    margin: 0;
+    color: var(--t2);
+    font: 500 12px/1.3 var(--mono);
+  }
+  .ins-commit-how {
+    margin: 0;
+    color: var(--t3);
+    font: 400 12px/1.35 var(--sans);
+  }
+  .ins-commit-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .ins-commit-acts {
+    display: flex;
+    gap: 6px;
+  }
+  .ins-commit-form {
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--bd);
+    border-radius: var(--ins-r);
+    background: var(--s1);
+  }
+}

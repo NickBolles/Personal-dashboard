@@ -129,7 +129,13 @@ export const commitmentCreateSchema = z
 export type CommitmentCreate = z.input<typeof commitmentCreateSchema>;
 
 export const commitmentPatchSchema = z
-  .object({ ...commitmentFields, title: commitmentFields.title.optional(), targetPerWeek: commitmentFields.targetPerWeek.optional(), countedBy: z.enum(COUNTED_BY).optional(), archived: z.boolean().optional() })
+  .object({
+    ...commitmentFields,
+    title: commitmentFields.title.optional(),
+    targetPerWeek: commitmentFields.targetPerWeek.optional(),
+    countedBy: z.enum(COUNTED_BY).optional(),
+    archived: z.boolean().optional(),
+  })
   .strict();
 export type CommitmentPatch = z.input<typeof commitmentPatchSchema>;
 

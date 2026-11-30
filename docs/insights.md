@@ -12,6 +12,8 @@ Every saved brief (AI or rules, `saveBuiltBrief` in `server/brief/index.ts`) han
 | idea       | `idea`       | Idea        |
 | callout    | `take`       | Honest take |
 
+The Sunday write-up of the week is an insight too, kind `week` ("Your week"); see docs/values.md.
+
 - **One row per thing:** the dedupe key is the kind plus the title, lowercased with punctuation and spacing folded. A rebuilt brief updates a card that is still waiting (newer wording and steps, and which brief and card it points at). One the person archived or acted on never comes back, even when tomorrow's brief says it again; one put off with Later keeps its snooze.
 - Nothing here calls a model. The cards were already checked when the brief was built (cards about the person must cite an input that was sent).
 
@@ -37,6 +39,7 @@ The "About you" carousel on the brief (and so on Home) reads the store: each wai
 Needs `brief.use`; in the navigation as Insights.
 
 - **This week** (Monday to today, local): four numbers. Done (with how many were added), workouts, nightly check-ins out of the days so far, and insights acted on out of those raised this week.
+- **Life balance** and **Commitments** (docs/values.md): where your time went against what you value, and this week's commitments with their ticks.
 - **For you:** the waiting insights as a stack, one card at a time. Drag the card left past 90px (or press Archive, or the left arrow with the card focused) to archive, right (Later, or the right arrow) to see it tomorrow. An idea's steps are checkboxes; "Add 2 to Ready" turns the picked ones into tasks.
 - **Finished by day**, **Done and added, last 4 weeks**, **Open by area** (open tasks per area), **Workouts** per week (only with `workouts.use`) and **From your check-ins** (the nightly journal, only with `daily_compass.use`).
 - Tasks count only settled work that is not under an archived area.
@@ -57,6 +60,5 @@ All routes need `brief.use`, go through `api()` and only touch the caller's own 
 
 ## Not yet
 
-- Life balance (values and where time went) and commitments with weekly targets, the aurora in the sky and the Sunday write-up: plan steps 5 and 6.
 - Deep focus time: nothing records it yet, so the page shows tasks finished by day instead.
 - Android does not show Insights yet.

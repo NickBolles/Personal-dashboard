@@ -53,7 +53,10 @@ export function composeWeekly(user: CurrentUser, now = new Date()) {
   }
 
   const short = [...bal.areas].filter((a) => a.gap < 0).sort((a, b) => a.gap - b.gap)[0];
-  const steps = [...missed.slice(0, 3).map((c) => `Make room for ${c.title} next week`), ...(short ? [`Block an hour for ${short.lifeArea} next week`] : [])].slice(0, 4);
+  const steps = [
+    ...missed.slice(0, 3).map((c) => `Make room for ${c.title} next week`),
+    ...(short ? [`Block an hour for ${short.lifeArea} next week`] : []),
+  ].slice(0, 4);
   return { start: week.start, title: weeklyTitle(week.start), body: lines.join(" "), steps };
 }
 
@@ -116,4 +119,3 @@ export function weeklyTick(now = new Date()) {
   }
   return n;
 }
-

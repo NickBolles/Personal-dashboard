@@ -48,7 +48,7 @@ Owner plan 2026-11-29 ("Atlas build plan: Home sky and Insights", steps 1 and 2)
 - **Constellation:** when every one of Today's picks is done the stars join up, and one star shoots the first time on each device that day.
 - **Key:** the counts under the headline ("3 done · 1 decision · 2 insights") open a key to the marks.
 - Reading the sky never calls a model or an upstream; it polls each minute and refetches with any brief action. Motion is off under reduced motion (marks still show, at rest).
-- Not yet: the aurora for a habit reaching its weekly goal comes with commitments (plan step 6).
+- **Aurora:** when a commitment reaches its weekly target today (docs/values.md), the top of the sky lights up, with one mark per kept commitment linking to Insights.
 
 ## Improve
 

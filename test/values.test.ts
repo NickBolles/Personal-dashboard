@@ -101,7 +101,15 @@ beforeAll(() => {
 
 beforeEach(() => {
   const db = getDb();
-  for (const t of [schema.timeAllocation, schema.commitmentChecks, schema.commitments, schema.lifeValues, schema.insights, schema.workoutSessions, schema.workoutRequests])
+  for (const t of [
+    schema.timeAllocation,
+    schema.commitmentChecks,
+    schema.commitments,
+    schema.lifeValues,
+    schema.insights,
+    schema.workoutSessions,
+    schema.workoutRequests,
+  ])
     db.delete(t).run();
   cal.events = [];
 });
@@ -116,7 +124,13 @@ describe("values", () => {
     ]);
     const again = putValues(
       me(),
-      { values: [{ ...VALUES[2]!, weight: 50 }, { ...VALUES[0]!, weight: 50 }], source: "import" },
+      {
+        values: [
+          { ...VALUES[2]!, weight: 50 },
+          { ...VALUES[0]!, weight: 50 },
+        ],
+        source: "import",
+      },
       "t",
     ).values;
     expect(again.map((v) => [v.lifeArea, v.weight, v.source])).toEqual([
@@ -198,7 +212,14 @@ describe("where time went", () => {
     recordTime(me(), NOW);
     cal.events = [b2, c];
     recordTime(me(), NOW);
-    expect(getDb().select().from(schema.timeAllocation).all().map((r) => r.title).sort()).toEqual(["Lunch", "Review"]);
+    expect(
+      getDb()
+        .select()
+        .from(schema.timeAllocation)
+        .all()
+        .map((r) => r.title)
+        .sort(),
+    ).toEqual(["Lunch", "Review"]);
     cal.events = [];
     recordTime(me(), NOW);
     expect(getDb().select().from(schema.timeAllocation).all()).toHaveLength(2);
