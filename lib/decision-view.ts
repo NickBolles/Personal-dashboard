@@ -1,6 +1,6 @@
 /**
  * One decision (D-n), one view: what every surface needs to draw it and the rules for answering it.
- * Pure and client-safe. The Chief of staff queue reads `Decision` rows and the "Needs you" page reads
+ * Pure and client-safe. Atlas queue reads `Decision` rows and the "Needs you" page reads
  * `DecisionEntry` projections of the same rows; both become a `DecisionView`, so the row, the card and the
  * receipt (components/decisions/DecisionBlock.tsx) never care where the record came from.
  *
@@ -159,5 +159,5 @@ export function shortQuestion(d: Pick<DecisionView, "question" | "itemTitle">): 
 /** The one receipt, on every surface: what was asked, then what was answered. "D-52 · Budget ceiling for the desk · Up to $400". */
 export const receiptText = (d: Pick<DecisionView, "ref" | "question" | "itemTitle">, choice: string) => `${d.ref} · ${shortQuestion(d)} · ${choice}`;
 
-/** Where a surface with no composer of its own sends "Something else…": the Chief of staff, open on this decision. */
+/** Where a surface with no composer of its own sends "Something else…": Atlas, open on this decision. */
 export const askHref = (ref: string) => `?coord=needs&d=${encodeURIComponent(ref)}`;

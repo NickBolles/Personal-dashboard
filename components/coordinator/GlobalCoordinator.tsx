@@ -56,9 +56,9 @@ const subscribeWide = (cb: () => void) => {
 };
 const getWide = () => window.matchMedia("(min-width: 900px)").matches;
 /**
- * Two tabs: Chat, and Tasks (In flight, scoped to this bot: for the Chief of staff, every channel). Tasks also holds
+ * Two tabs: Chat, and Tasks (In flight, scoped to this bot: for Atlas, every channel). Tasks also holds
  * what Needs you and Activity used to: the decision that was opened (its answer card), approvals that are not on a
- * task, and what the Chief of staff changed, with Undo.
+ * task, and what Atlas changed, with Undo.
  */
 type Tab = "chat" | "tasks";
 const TAB_KEYS: Record<string, Tab> = { t: "tasks", n: "tasks", r: "tasks", a: "tasks", c: "chat" };
@@ -70,7 +70,7 @@ const ASK_PAGE = "Help me understand this page and suggest the next action.";
 
 /** Which section of its tab each catch-up chip is about (the `data-land` values the panels carry). */
 const LAND: Record<string, string> = { decisions: "new", failed: "needs", stuck: "needs", waiting: "needs", finished: "done", runs: "working" };
-/** Where the Chief of staff is the page itself (Expand). */
+/** Where Atlas is the page itself (Expand). */
 export const CHIEF_PATH = "/chief";
 /** One host in AppShell, independent of page navigation. No sends without owner action. */
 export function GlobalCoordinator() {
@@ -611,7 +611,7 @@ export function GlobalCoordinator() {
   // The tray is one button with one sentence; a long press (or right-click) goes straight to a tab.
   const trayMenu = useAnchoredMenu();
   const trayActions = [
-    { label: "Chief of staff", heading: true },
+    { label: "Atlas", heading: true },
     ...tabs.map((t) => ({ label: t.count ? `${t.label} · ${t.count}` : t.label, onSelect: () => openAt(t.id) })),
   ];
   const shownTabs = split ? tabs.filter((t) => t.id !== "chat") : tabs;
@@ -620,7 +620,7 @@ export function GlobalCoordinator() {
   const content = (
     <>
       <header className="gc-head" {...(wide ? {} : sheetDrag.zoneProps)}>
-        <h2 id={`${ids}-title`}>Chief of staff</h2>
+        <h2 id={`${ids}-title`}>Atlas</h2>
         {d && (!d.agent.routed || d.agent.profile !== d.agent.requested) ? <AgentChip agent={d.agent} prefix="Answers" /> : null}
         <Button
           data-gc-close
@@ -631,7 +631,7 @@ export function GlobalCoordinator() {
           className="gc-close"
           data-density-skip
           data-sheet-nodrag
-          aria-label={full ? "Leave full view" : wide ? "Collapse Chief of staff" : "Close Chief of staff"}
+          aria-label={full ? "Leave full view" : wide ? "Collapse Atlas" : "Close Atlas"}
           onClick={hide}
         >
           {full ? "Leave full view" : wide ? "Collapse" : "Close"}
@@ -648,7 +648,7 @@ export function GlobalCoordinator() {
             data-testid="gc-expand"
             onClick={() => router.push(CHIEF_PATH)}
           >
-            Expand Chief of staff
+            Expand Atlas
           </Button>
         ) : null}
       </header>
@@ -664,7 +664,7 @@ export function GlobalCoordinator() {
         <DynamicSurface card={activeCard} onDismiss={dismissCard} />
       ) : (
         <>
-          <div className="gc-tabs" role="tablist" aria-label="Chief of staff tabs">
+          <div className="gc-tabs" role="tablist" aria-label="Atlas tabs">
             {shownTabs.map((t, index) => (
               <button
                 type="button"
@@ -704,7 +704,7 @@ export function GlobalCoordinator() {
           {info.isLoading ? <p className="gc-empty">Loading…</p> : null}
           {info.isSuccess && !d ? (
             <div className="gc-empty">
-              No Chief of staff yet: set an area&apos;s agent to chiefofstaff in <Link href="/settings/agents">Settings → Agents</Link>.
+              No Atlas yet: set an area&apos;s agent to chiefofstaff in <Link href="/settings/agents">Settings → Agents</Link>.
             </div>
           ) : null}
           {tabs.map((t) => (
@@ -729,7 +729,7 @@ export function GlobalCoordinator() {
                   key={d.area.id}
                   info={d}
                   compact
-                  name="Chief of staff"
+                  name="Atlas"
                   commandRef={commandRef}
                   draft={draft}
                   onDraft={setDraft}
@@ -782,7 +782,7 @@ export function GlobalCoordinator() {
                   {things.changes.length ? (
                     <p className="gc-jump">
                       <Button variant="ghost" size="sm" onClick={() => document.getElementById(`${ids}-changes`)?.scrollIntoView({ block: "start" })}>
-                        {things.changes.length === 1 ? "1 change" : `${things.changes.length} changes`} by the Chief of staff in the last 24 hours
+                        {things.changes.length === 1 ? "1 change" : `${things.changes.length} changes`} by Atlas in the last 24 hours
                       </Button>
                     </p>
                   ) : null}
@@ -801,7 +801,7 @@ export function GlobalCoordinator() {
       <div ref={host} className="gc-host">
         {wide ? (
           <aside
-            aria-label="Chief of staff"
+            aria-label="Atlas"
             className={`gc-rail ${expanded ? "" : "gc-strip"}`}
             data-density="sleek"
             style={full ? undefined : ({ width: railWidth } as CSSProperties)}
@@ -816,7 +816,7 @@ export function GlobalCoordinator() {
                   hidden={full}
                   className="gc-resizer"
                   role="separator"
-                  aria-label="Resize Chief of staff"
+                  aria-label="Resize Atlas"
                   aria-orientation="vertical"
                   aria-valuemin={300}
                   aria-valuemax={520}
@@ -847,8 +847,8 @@ export function GlobalCoordinator() {
                   variant="ghost"
                   className="gc-strip-btn gc-expand"
                   data-density-skip
-                  aria-label="Expand Chief of staff"
-                  title={`Chief of staff · ${tray.text}`}
+                  aria-label="Expand Atlas"
+                  title={`Atlas · ${tray.text}`}
                   onClick={show}
                 >
                   <span className="gc-orb" aria-hidden="true" />
@@ -898,7 +898,7 @@ export function GlobalCoordinator() {
                 <button
                   type="button"
                   className="gc-tray-main"
-                  aria-label="Chief of staff"
+                  aria-label="Atlas"
                   aria-describedby={statusId}
                   aria-haspopup="dialog"
                   onClick={showPriority}
@@ -916,7 +916,7 @@ export function GlobalCoordinator() {
                           {line.card.line.label}
                         </>
                       ) : (
-                        "Chief of staff"
+                        "Atlas"
                       )}
                     </strong>
                     <span id={statusId} className="gc-tray-status" data-dynamic>
@@ -929,7 +929,7 @@ export function GlobalCoordinator() {
                 </button>
               </div>
             ) : null}
-            {!chat ? <AnchoredMenu menu={trayMenu} label="Open Chief of staff at" items={trayActions} /> : null}
+            {!chat ? <AnchoredMenu menu={trayMenu} label="Open Atlas at" items={trayActions} /> : null}
             {phoneOpen ? (
               <dialog
                 ref={dialog}
@@ -948,7 +948,7 @@ export function GlobalCoordinator() {
                 }}
               >
                 <div {...sheetDrag.zoneProps} className="gc-sheet-grab">
-                  <SheetHandle {...sheetDrag.handleProps} label="Close Chief of staff sheet" />
+                  <SheetHandle {...sheetDrag.handleProps} label="Close Atlas sheet" />
                 </div>
                 {content}
                 <div data-quick-action-notices className="shrink-0" />
@@ -1055,7 +1055,7 @@ function UndoButton({ row }: { row: ActivityItem }) {
   ) : null;
 }
 const CHANGES_SHOWN = 5;
-/** What the Chief of staff changed in the last day, grouped by item so three edits to one item read as one entry. */
+/** What Atlas changed in the last day, grouped by item so three edits to one item read as one entry. */
 function ChangesSection({ rows, id, ...hooks }: { rows: ActivityItem[]; id?: string } & CardHooks) {
   const [all, setAll] = useState(false);
   const groups = byItem(rows);
@@ -1072,7 +1072,7 @@ function ChangesSection({ rows, id, ...hooks }: { rows: ActivityItem[]; id?: str
           ) : undefined
         }
       />
-      {!rows.length ? <p className="gc-hint">Nothing changed by the Chief of staff in the last day.</p> : null}
+      {!rows.length ? <p className="gc-hint">Nothing changed by Atlas in the last day.</p> : null}
       {rows.length ? (
         <p className="gc-hint gc-changes-count">
           {rows.length === 1 ? "1 change" : `${rows.length} changes`} across {groups.length === 1 ? "1 task" : `${groups.length} tasks`}

@@ -32,7 +32,7 @@ export function AgentSurface({
   testId,
 }: {
   variant: "proposed" | "done";
-  /** "Home coordinator suggests", "Chief of staff · just now". */
+  /** "Home coordinator suggests", "Atlas · just now". */
   who: ReactNode;
   title: ReactNode;
   /** Why, from the owner's own work: two lines at most. */

@@ -294,7 +294,7 @@ export function FeedbackSettingsCard() {
         <h2 className="text-sm font-semibold">Feedback</h2>
         <p className="text-sm text-muted">
           {q.data ? `${q.data.counts.newDown} new bad · ${q.data.counts.total} ratings.` : "Ratings of agent replies."} The “Daily feedback triage” job above
-          sends new bad ratings to Chief of staff when you turn it on.
+          sends new bad ratings to Atlas when you turn it on.
         </p>
       </div>
       <ButtonLink href="/feedback" size="sm">

@@ -27,7 +27,7 @@ const ctx: PaletteContext = {
     { id: "i-hyd", label: "Hydration fix", detail: "Momentum bets" },
   ],
   agents: [
-    { id: "jarvis", label: "Jarvis" },
+    { id: "jarvis", label: "Atlas" },
     { id: "momentumchief", label: "momentumchief" },
   ],
 };

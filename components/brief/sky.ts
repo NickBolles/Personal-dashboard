@@ -68,7 +68,7 @@ export function nextEvent(events: BriefScheduleEvent[], now: number) {
 
 /**
  * What is true right now, in a few words: where the calendar stands and how far
- * through the picks the person is. Facts only, from Jarvis' own data.
+ * through the picks the person is. Facts only, from Atlas' own data.
  */
 export function nowLine(view: BriefView, now: number): string[] {
   const out: string[] = [];

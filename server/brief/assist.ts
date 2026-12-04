@@ -26,7 +26,7 @@ import { getBriefSettings } from "./store";
 import { canImprove, eligibleAreas, improveDeps, launch, priorRow, recentRows, resultFor, stillOpen, type ImproveDeps, type ImprovementRow } from "./improve";
 
 /**
- * The sparkle on a row of the brief: "look into this one". Jarvis files the task
+ * The sparkle on a row of the brief: "look into this one". Atlas files the task
  * as an item (or uses the item it already is), opens a Hermes conversation with
  * that area's agent under it, and asks for the research the title calls for
  * (who to call, when, whether it can be booked online) and the next steps.
@@ -37,7 +37,7 @@ import { canImprove, eligibleAreas, improveDeps, launch, priorRow, recentRows, r
  * sent is that one task: its title, where it lives and when it is due. Nothing
  * else from the brief goes along. The agent is told to research only.
  *
- * What comes back is read from Jarvis' own records: the run's state, the next
+ * What comes back is read from Atlas' own records: the run's state, the next
  * action on the item, and a "Next steps" note if the agent left one.
  */
 
@@ -55,7 +55,7 @@ export function assistArea(user: CurrentUser, items: WorkItem[]): WorkItem | nul
   return eligibleAreas(items).find((a) => a.id === chief) ?? null;
 }
 
-/** The Jarvis item behind a Home action from Areas, when there is one. */
+/** The Atlas item behind a Home action from Areas, when there is one. */
 function itemOfAction(a: NextAction, byId: Map<string, WorkItem>): WorkItem | undefined {
   if (a.source !== "work") return undefined;
   const item = byId.get(a.sourceId.slice(a.sourceId.indexOf(":") + 1));
@@ -85,7 +85,7 @@ export function parseSteps(body: string | undefined): string[] {
 type Asked = { intent: BriefAssistIntent; request: NonNullable<BriefAssistView["request"]> };
 export type AssistIndex = { available: boolean; asked: Map<string, Asked> };
 
-/** What this person asked an agent to look into lately, by row. Reads Jarvis' own records only. */
+/** What this person asked an agent to look into lately, by row. Reads Atlas' own records only. */
 export function assistIndex(user: CurrentUser, items: WorkItem[] = listItems(user.id), today = localDate(new Date(), "UTC")): AssistIndex {
   const asked = new Map<string, Asked>();
   if (!assistAvailable(user)) return { available: false, asked };
@@ -110,7 +110,7 @@ export function assistIndex(user: CurrentUser, items: WorkItem[] = listItems(use
           stamp(i.createdAt) >= stamp(r.createdAt) - 1000,
       )
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-    // The next action on an item Jarvis made for this is the agent's (or the person's own edit of it).
+    // The next action on an item Atlas made for this is the agent's (or the person's own edit of it).
     const next = r.ownsItem ? line(item.nextAction, BRIEF_LIMITS.assistStep) : "";
     const steps = parseSteps(note?.summary).filter((s) => s.toLowerCase() !== next.toLowerCase());
     asked.set(r.targetKey!, {
@@ -141,7 +141,7 @@ export function assistForAction(ax: AssistIndex, c: BriefContext, a: NextAction)
 
 /**
  * The sparkle for an initiative: offered while it has no next action (that is the suggestion) and
- * Areas are shared with the model, and kept once asked (what was asked then is read from Jarvis'
+ * Areas are shared with the model, and kept once asked (what was asked then is read from Atlas'
  * own records; nothing more is sent).
  */
 export function assistForItem(ax: AssistIndex, c: Pick<BriefContext, "share">, user: CurrentUser, item: WorkItem): BriefAssistView | undefined {
@@ -173,7 +173,7 @@ export function assistPrompt(intent: BriefAssistIntent, task: { title: string; w
     ASK[intent],
     "Keep the answer short, then give me the next steps, first one first: five at most, one line each.",
     "This is research only. Do not book, buy, send, call or change anything, and do not mark the task done. Ask me when a choice is mine to make.",
-    `It is tracked as the Jarvis item "${item.title}" (id ${item.id}). If you have Jarvis tools, set that item's next action to the first step and add a note on it titled "Next steps" with one step per line.`,
+    `It is tracked as the Atlas item "${item.title}" (id ${item.id}). If you have Atlas tools, set that item's next action to the first step and add a note on it titled "Next steps" with one step per line.`,
   ].join("\n\n");
 }
 

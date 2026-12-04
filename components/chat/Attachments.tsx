@@ -223,7 +223,7 @@ type PickerButtonProps = {
   buttonClassName?: string;
   /** lets another control (the phone "+" menu) open the same picker */
   inputRef?: { current: HTMLInputElement | null };
-  /** test id of the hidden input, for a second composer on the same page (the Chief of staff rail) */
+  /** test id of the hidden input, for a second composer on the same page (Atlas rail) */
   testId?: string;
 };
 

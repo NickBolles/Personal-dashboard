@@ -1,7 +1,7 @@
-import type { EntityLink, JarvisNotification } from "@/lib/contracts";
+import type { EntityLink, AtlasNotification } from "@/lib/contracts";
 import type { SessionSummary, TimelineItem } from "@/lib/hermes";
 
-// Visual-only BFF fixtures: resetting mock providers cannot clear Jarvis-owned
+// Visual-only BFF fixtures: resetting mock providers cannot clear Atlas-owned
 // initiative links or notifications created by earlier interaction specs.
 export const visualNow = "2026-10-11T13:15:00.000Z";
 export const chatVisual = {
@@ -120,7 +120,7 @@ export const alertsVisual = {
     },
   ],
   unread: 3,
-} satisfies { notifications: JarvisNotification[]; unread: number };
+} satisfies { notifications: AtlasNotification[]; unread: number };
 
 /** The Areas pane beside the conversation: a fixed tree, so the snapshot never depends on other specs' data. */
 const node = (id: string, parentId: string | null, kind: string, title: string, extra: Record<string, unknown> = {}) => ({

@@ -18,7 +18,7 @@ type Item = Pick<WorkItem, "id" | "parentId" | "kind" | "title" | "status" | "ar
 export type PortfolioRow = {
   id: string;
   title: string;
-  /** "General Dev" for General Dev / Jarvis; "" for an area row */
+  /** "General Dev" for General Dev / Atlas; "" for an area row */
   path: string;
   areaId: string;
   lanes: Record<PortfolioLane, Item[]>;

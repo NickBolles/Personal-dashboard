@@ -1,7 +1,7 @@
 # Configuration transfer (not a backup)
 
 Admins can open **Settings → Configuration transfer** to move stored integration
-configuration to another Jarvis instance. The destination must already be claimed;
+configuration to another Atlas instance. The destination must already be claimed;
 this is not an instance-cloning or disaster-recovery feature.
 
 ## Scope and safe defaults

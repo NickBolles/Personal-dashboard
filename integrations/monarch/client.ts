@@ -107,7 +107,7 @@ function normalizeAccount(a: MonarchAccountDto): MonarchAccount {
         : a.isAsset === false
           ? "other_liability"
           : "other_asset";
-  // Monarch reports liabilities as positive amounts owed; Jarvis stores them negative. (Verify against a real card: docs/finance.md.)
+  // Monarch reports liabilities as positive amounts owed; Atlas stores them negative. (Verify against a real card: docs/finance.md.)
   const signed = a.currentBalance === null || a.currentBalance === undefined ? null : a.isAsset === false ? -a.currentBalance : a.currentBalance;
   return {
     externalId: a.id,

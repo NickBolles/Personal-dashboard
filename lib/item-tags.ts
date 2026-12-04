@@ -5,7 +5,7 @@
  * Tags are lowercase slugs ("home-lab", "q4"), at most MAX_TAGS per item, created
  * on the fly. Colours come from the token palette only (TAG_COLORS), never a
  * free hex. An assignee is either an agent (a Hermes profile id, e.g.
- * momentumchief) or a person (a Jarvis user id). Assigning never starts a run:
+ * momentumchief) or a person (an Atlas user id). Assigning never starts a run:
  * it is a label for "who owns this next".
  */
 import { PROFILE_NAME_RE } from "./agents";
@@ -96,7 +96,7 @@ export function validateAssignee(ref: string | null, ctx: { agents: readonly str
   if (!a) return { ok: false, error: "Assign to an agent or a person" };
   if (a.kind === "agent") {
     const id = a.id.replace(/^@/, "").toLowerCase();
-    if (!PROFILE_NAME_RE.test(id) || !ctx.agents.includes(id)) return { ok: false, error: "That agent isn't set up in Jarvis" };
+    if (!PROFILE_NAME_RE.test(id) || !ctx.agents.includes(id)) return { ok: false, error: "That agent isn't set up in Atlas" };
     return { ok: true, value: assigneeRef({ kind: "agent", id }) };
   }
   if (!ctx.people.includes(a.id)) return { ok: false, error: "That person isn't in Settings → People" };

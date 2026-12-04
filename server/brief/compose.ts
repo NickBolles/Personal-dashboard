@@ -21,10 +21,10 @@ import {
 /**
  * Pure brief composition (no I/O, unit-tested in test/brief-compose.test.ts):
  *
- * - `rulesBrief`: the brief Jarvis builds without a model, straight from the
+ * - `rulesBrief`: the brief Atlas builds without a model, straight from the
  *   Home ranking. Always available, so the page never waits on AI.
  * - `resolveOutput`: turns a model answer into a stored document. Refs the
- *   model didn't get are dropped, titles always come from Jarvis' own data,
+ *   model didn't get are dropped, titles always come from Atlas' own data,
  *   and a malformed card is dropped on its own instead of failing the brief.
  */
 
@@ -100,7 +100,7 @@ export type ResolveMaps = {
 
 export type Resolved = { doc: BriefDoc; learned: { kind: BriefNoteKind; text: string; evidence: string }[]; dropped: number };
 
-/** Cards about the person must say what they rest on: with no basis Jarvis can check, an observation is a guess and is dropped. */
+/** Cards about the person must say what they rest on: with no basis Atlas can check, an observation is a guess and is dropped. */
 const NEEDS_BASIS: ReadonlySet<string> = new Set(["insight", "callout"]);
 /** Cards that may list small things to do, and cards that may put a question to the person. */
 const MAY_STEP: ReadonlySet<string> = new Set(["idea", "callout", "nudge"]);

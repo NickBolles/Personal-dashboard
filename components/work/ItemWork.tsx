@@ -36,7 +36,7 @@ import { relativeTime } from "@/lib/time";
 import { WORK_WORD } from "@/lib/work-words";
 
 /**
- * The tracked runs (R-n) and open decisions (D-n) the app already keeps warm for the Chief of staff panel, read
+ * The tracked runs (R-n) and open decisions (D-n) the app already keeps warm for Atlas panel, read
  * here under the same query keys so the item and project pages can name a run or a decision by its reference.
  */
 export function useWorkSignals(enabled = true) {

@@ -220,7 +220,7 @@ export function scopeResult(user: Viewer, r: SourceResult): SourceResult | undef
 }
 
 /**
- * Today's Daily Compass focus as far as Jarvis honestly knows it. Undefined for
+ * Today's Daily Compass focus as far as Atlas honestly knows it. Undefined for
  * people who don't use Daily Compass (it's private) or when it isn't set up.
  */
 export function compassFocus(r: SourceResult | undefined, ctx: AdapterContext): AttentionSummary["compass"] {
@@ -283,7 +283,7 @@ export async function homeSelection(user: Viewer, opts: { live: boolean }): Prom
     .map((r) => scopeResult(user, r)!)
     .filter(Boolean)
     .map((r) => (r.status.source === "skylight" ? homeScopedSkylight(r) : r));
-  // Work is Jarvis' own per-person data: computed here (local, no fetch) for people with work.use.
+  // Work is Atlas' own per-person data: computed here (local, no fetch) for people with work.use.
   const all = [...results.flatMap((r) => r.data?.actions ?? []), ...(can(user, "work.use") ? workHomeActionsFor(user.id, ctx) : [])];
   const byKey = Object.fromEntries(results.map((r) => [r.status.source, r])) as Record<ActionSource, SourceResult>;
   const events = [...(byKey.skylight?.data?.events ?? []), ...(byKey.home_assistant?.data?.events ?? [])];

@@ -1,4 +1,4 @@
-# Jarvis on the home server, behind the existing Traefik.
+# Atlas on the home server, behind the existing Traefik.
 #   cp .env.example .env   # fill in JARVIS_DOMAIN etc.
 #   docker compose up -d --build
 #   docker compose logs jarvis   # shows the one-time setup code on first boot

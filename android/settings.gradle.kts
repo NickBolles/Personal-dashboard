@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "jarvis-android"
+rootProject.name = "atlas-android"
 include(":app")

@@ -3,7 +3,7 @@ import type { SkylightWriteOp } from "@/lib/skylight-write";
 
 /**
  * Optimistic row state for confirmed Skylight writes, shared by every surface that renders a chore
- * (Today, Todos, the Skylight page, the Chief of staff tray card). Pure: the store in `writeStore.ts`
+ * (Today, Todos, the Skylight page, Atlas tray card). Pure: the store in `writeStore.ts`
  * owns timers; tests drive this reducer directly.
  *
  *   confirm → pending (shimmer, checkbox drawn) ─ok→ leaving (strike + collapse, ≤250 ms) ─settle→ done

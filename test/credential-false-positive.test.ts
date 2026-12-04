@@ -42,7 +42,7 @@ describe("credential detector: false positives (2026-11-07 chat hotfix)", () => 
     "const token = process.env.GITHUB_TOKEN",
     "Session api_1794067488_cb8ce8e2 token count is 12000",
   ];
-  it("ordinary prose, Jarvis session ids and Jarvis/GitHub/artifacts URLs are not credentials", () => {
+  it("ordinary prose, Atlas session ids and Atlas/GitHub/artifacts URLs are not credentials", () => {
     for (const t of SAFE) expect(detectSensitivity(t), t).not.toBe("credentials");
     for (const t of SAFE) expect(findSecrets(t), t).toEqual([]);
   });

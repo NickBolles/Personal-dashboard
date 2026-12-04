@@ -65,11 +65,11 @@ characters; docs/integration-contracts.md). Home reports what it knows in
 - `unavailable`: no Daily Compass data could be read.
 
 Only people with `daily_compass.use` see any of this; it's the owner's private
-check-in. Jarvis never makes up priorities.
+check-in. Atlas never makes up priorities.
 
 ## Feedback
 
-Every Home card has controls. All of them are per person, stored in Jarvis only,
+Every Home card has controls. All of them are per person, stored in Atlas only,
 and reversible in **Settings → Home priorities**.
 
 | Feedback         | Effect on ranking                                                                                                                |
@@ -92,7 +92,7 @@ you can forget one or reset everything. Requests are idempotent per
 `idempotencyKey`, size-limited, CSRF-protected, and only accepted for items whose
 source you can see.
 
-Jarvis doesn't claim it has "learned" anything. The only effects are the ones in
+Atlas doesn't claim it has "learned" anything. The only effects are the ones in
 this table, and every one shows up in `why`.
 
 The daily brief (`/brief`, docs/brief.md) is separate: an AI-written read on top
@@ -111,7 +111,7 @@ At most two, after Now. They're built only from:
   todo provider reads the new date back. Nothing is preselected.
 - **Plan ahead**: dates you saved (Settings → Home priorities → Saved dates,
   private to you), within their lead time. Also birthday or anniversary events
-  already on a calendar you can see. Jarvis never guesses a birthday or date.
+  already on a calendar you can see. Atlas never guesses a birthday or date.
 - **Seasonal**: Christmas gift planning, Nov 1–Dec 20, labelled "Seasonal idea,
   not from your calendar".
 
@@ -125,10 +125,10 @@ model: these cards are rules, computed on read.
 These rules replace "suggestions never call a model" (owner decisions, 21 Nov 2026).
 
 - **H1** Every channel's coordinator may write suggestions for its channel in the
-  background; the Chief of staff across channels. They come from a scheduled
+  background; Atlas across channels. They come from a scheduled
   run of kind `suggest` ("Suggest next steps", seeded disabled per channel with a
   coordinator; docs/scheduled-jobs.md) or from `jarvis_suggest` in a chat
-  (docs/agent-tools.md). Jarvis never acts on one: Start (a task) and Send (a
+  (docs/agent-tools.md). Atlas never acts on one: Start (a task) and Send (a
   steer to a working task) are the owner's tap.
 - **H2** Each states its evidence from the owner's own work (`evidence`: the
   tasks the reason comes from, at least one, all in the channel) and exactly
@@ -164,7 +164,7 @@ in a list or a chat.
 
 ## For Hermes: reading and tuning feedback
 
-Hermes doesn't call Jarvis, and it never edits Jarvis code or settings. The
+Hermes doesn't call Atlas, and it never edits Atlas code or settings. The
 authorized path is the person's own chat:
 
 1. In Settings → Home priorities, **Tune with Hermes** opens a chat with a

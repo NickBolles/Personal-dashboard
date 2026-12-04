@@ -118,7 +118,7 @@ export const stopRun = (user: CurrentUser, runId: string, correlationId: string)
 
 export const reconcileRun = (runId: string) => (isLocalRun(runId) ? Promise.resolve(local.reconcileLocalRun(runId)) : hermes.reconcileRun(runId));
 
-/** `format: "agui"` streams AG-UI events (Hermes runs only; Claude-direct keeps Jarvis events, which the client also reads). */
+/** `format: "agui"` streams AG-UI events (Hermes runs only; Claude-direct keeps Atlas events, which the client also reads). */
 export function relayRunEvents(user: CurrentUser, runId: string, lastSeq: string | undefined, signal: AbortSignal, format: "jarvis" | "agui" = "jarvis") {
   return isLocalRun(runId) ? local.relayLocalEvents(user, runId, lastSeq, signal) : hermes.relayRunEvents(user, runId, lastSeq, signal, { format });
 }

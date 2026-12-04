@@ -1,8 +1,8 @@
 # Home Assistant control policy
 
-Owner decision, 2026-11-07: "Yes Jarvis should be able to modify garage door and home assistant devices."
+Owner decision, 2026-11-07: "Yes Atlas should be able to modify garage door and home assistant devices."
 
-Jarvis can operate Home Assistant devices from the House page, the smart garage card and (as proposals only) from agents. The rules live in one pure module, `lib/ha-policy.ts`, that both the server and the UI use.
+Atlas can operate Home Assistant devices from the House page, the smart garage card and (as proposals only) from agents. The rules live in one pure module, `lib/ha-policy.ts`, that both the server and the UI use.
 
 ## What can be called
 
@@ -44,7 +44,7 @@ The Settings → Connections → Home Assistant **Allowed controls** field accep
 
 ## Agents and scheduled jobs
 
-`executeControl` refuses any call running as an agent or job (`withVia("agent:…" | "job:…" | "schedule:…")`). Agents use the MCP tool `jarvis_propose_device_change` (scope `decisions.write`): Jarvis validates the proposal against the policy and allowlist (no Home Assistant call) and raises a Needs-you decision on the item with a House link (`/home-control?entity=<id>&propose=<service>[&data=<json>]`). Opening the link shows the confirm card; nothing runs until the owner confirms. Scheduled jobs may only propose the `device_control` intent, which always becomes a decision.
+`executeControl` refuses any call running as an agent or job (`withVia("agent:…" | "job:…" | "schedule:…")`). Agents use the MCP tool `jarvis_propose_device_change` (scope `decisions.write`): Atlas validates the proposal against the policy and allowlist (no Home Assistant call) and raises a Needs-you decision on the item with a House link (`/home-control?entity=<id>&propose=<service>[&data=<json>]`). Opening the link shows the confirm card; nothing runs until the owner confirms. Scheduled jobs may only propose the `device_control` intent, which always becomes a decision.
 
 ## Tests
 

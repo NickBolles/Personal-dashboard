@@ -449,7 +449,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ---- inside the Chief of staff panel: the card is the pane, so it needs no box of its own ---- */
+/* ---- inside Atlas panel: the card is the pane, so it needs no box of its own ---- */
 .gc-needs-detail .dcs-card {
   border: 0;
   border-radius: 0;

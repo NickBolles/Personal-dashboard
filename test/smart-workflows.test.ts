@@ -11,7 +11,7 @@ import * as workflowsRoute from "@/app/api/smart/workflows/route";
 import * as ctxRoute from "@/app/api/smart/context-refs/route";
 import { blockFits, chipIntent, intentInSpec, planWeekOf, type Intent } from "@/lib/jarvis-ui/intents";
 import { specRefs, validateSpec } from "@/lib/jarvis-ui/validator";
-import type { JarvisSpec } from "@/lib/jarvis-ui/catalog";
+import type { AtlasSpec } from "@/lib/jarvis-ui/catalog";
 import { checkState, readiness, __resetPrCache } from "@/server/smart/data";
 import { resolveContextRefs } from "@/server/smart/context";
 import { smartInstructions } from "@/server/smart/prompt";
@@ -153,7 +153,7 @@ async function workflow(kind: string, extra: Record<string, unknown> = {}) {
   return { status: r.status, body: await r.json() };
 }
 
-async function surfaceFor(w: { sessionId: string; spec: JarvisSpec }) {
+async function surfaceFor(w: { sessionId: string; spec: AtlasSpec }) {
   return (await (await call(surfacesRoute.PUT, { method: "PUT", body: { sessionId: w.sessionId, blockIndex: 0, spec: w.spec } })).json()) as { id: string };
 }
 
@@ -228,18 +228,18 @@ describe("PR readiness", () => {
   });
 });
 
-describe("workflow surfaces (Jarvis-built, flag-gated)", () => {
+describe("workflow surfaces (Atlas-built, flag-gated)", () => {
   it("are refused while Smart replies are off", async () => {
     seed();
     expect((await workflow("brief")).status).toBe(403);
   });
 
-  it("morning brief: rows from Jarvis data (AI-excluded areas omitted), live metrics, chips stage today/tomorrow and apply", async () => {
+  it("morning brief: rows from Atlas data (AI-excluded areas omitted), live metrics, chips stage today/tomorrow and apply", async () => {
     const { item, finItem } = seed();
     await enable();
     const w = await workflow("brief");
     expect(w.status).toBe(200);
-    const spec = w.body.spec as JarvisSpec;
+    const spec = w.body.spec as AtlasSpec;
     const chips = Object.values(spec.elements).find((e) => e.type === "ApprovalChips")!.props as { rows: { ref: string }[] };
     const refs = chips.rows.map((r) => r.ref);
     expect(refs).toContain(`item:${item.id}`);
@@ -263,7 +263,7 @@ describe("workflow surfaces (Jarvis-built, flag-gated)", () => {
     const { item } = seed();
     await enable();
     const w = await workflow("week");
-    const plan = Object.values(w.body.spec.elements as JarvisSpec["elements"]).find((e) => e.type === "WeekPlan")!.props as {
+    const plan = Object.values(w.body.spec.elements as AtlasSpec["elements"]).find((e) => e.type === "WeekPlan")!.props as {
       weekOf: string;
       blocks: { ref: string; day: string | null; start?: string }[];
     };
@@ -292,7 +292,7 @@ describe("workflow surfaces (Jarvis-built, flag-gated)", () => {
     const r = await apply(s.id, [block], true);
     expect(r.status).toBe(200);
     expect(r.body.results[0]).toMatchObject({ ok: true, message: "Added to the calendar" });
-    // Title from Jarvis data, not the client; 13:00 Chicago = 18:00Z.
+    // Title from Atlas data, not the client; 13:00 Chicago = 18:00Z.
     expect(ha.created[0]).toMatchObject({ entity_id: "calendar.family", summary: "Renew registration", start_date_time: "2026-10-30T18:00:00.000Z" });
   });
 
@@ -344,7 +344,7 @@ describe("workflow surfaces (Jarvis-built, flag-gated)", () => {
       expect(requests[0]).toMatchObject({
         method: "POST",
         path: "/api/frames/smart-frame/calendar_events",
-        body: { summary: "Renew registration", description: "Planned in Jarvis", starts_at: "2026-10-30T18:00:00.000Z" },
+        body: { summary: "Renew registration", description: "Planned in Atlas", starts_at: "2026-10-30T18:00:00.000Z" },
       });
       vi.setSystemTime(Date.now() + 300);
       await undoIntent(user, { surfaceId: s.id, intentHash: result.results[0].intentHash }, cid);
@@ -385,7 +385,7 @@ describe("workflow surfaces (Jarvis-built, flag-gated)", () => {
     expect(pr.readiness.blockers).toEqual(["1 check running"]);
   });
 
-  it("chat context refs resolve to Jarvis refs, and the composer chip shows a count", async () => {
+  it("chat context refs resolve to Atlas refs, and the composer chip shows a count", async () => {
     seed();
     await enable();
     const me = resolveUser(new Headers(), createSession(owner).token)!;

@@ -47,7 +47,7 @@ function deps(over: Partial<DeliveryDeps> = {}) {
     return { runId: "run_x" } as never;
   });
   const steerRun = vi.fn(async () => ({}) as never);
-  // Hermes's view of a run: by default what Jarvis recorded; a test can say otherwise.
+  // Hermes's view of a run: by default what Atlas recorded; a test can say otherwise.
   const reconcile = vi.fn(async (runId: string) => ({
     status: hermes.get(runId)?.status ?? getDb().select().from(schema.runs).where(eq(schema.runs.runId, runId)).get()?.status ?? "completed",
     pendingSteer: hermes.get(runId)?.pendingSteer,
@@ -184,7 +184,7 @@ describe("an answer reaches the agent's chat", () => {
     expect(row(q.ref).deliveryState).toBe("delivered");
   });
 
-  it("asks Hermes before steering: a turn Jarvis still thinks is running but has ended gets a new message", async () => {
+  it("asks Hermes before steering: a turn Atlas still thinks is running but has ended gets a new message", async () => {
     setPrimary("sess-task");
     const q = ask();
     answerDecisionRef(owner.id, q.ref, "$350", "queue", cid);

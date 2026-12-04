@@ -1,4 +1,4 @@
-/** Filed conversations tell the agent where they are, what's open there and whether it has Jarvis tools. */
+/** Filed conversations tell the agent where they are, what's open there and whether it has Atlas tools. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { __setTestDatabase } from "@/server/db";
 import { claimInstance, createSession, resolveUser, type CurrentUser } from "@/server/auth";
@@ -19,7 +19,7 @@ describe("filedChatContext", () => {
   it("a chat on its area's own profile still gets the area path, open items with ids, and a no-tools note", () => {
     const area = store.createItem(owner, { kind: "area", title: "General Dev" }, cid);
     store.updateItem(owner, area.id, { settings: { agentMode: "devchief" } }, cid);
-    const project = store.createItem(owner, { kind: "project", title: "Jarvis", parentId: area.id }, cid);
+    const project = store.createItem(owner, { kind: "project", title: "Atlas", parentId: area.id }, cid);
     const open = store.createItem(owner, { kind: "thread", title: "Lantern settle check", parentId: project.id }, cid);
     store.updateItem(owner, open.id, { status: "in_progress", nextAction: "Confirm the merge" }, cid);
     const done = store.createItem(owner, { kind: "thread", title: "Old abandoned idea", parentId: project.id }, cid);
@@ -28,12 +28,12 @@ describe("filedChatContext", () => {
     store.placeConversation(owner, { sessionId: "api_settle", parentId: project.id, title: "Help me settle" }, cid);
 
     const text = filedChatContext(owner, "api_settle", "devchief")!;
-    expect(text).toContain("General Dev › Jarvis");
+    expect(text).toContain("General Dev › Atlas");
     expect(text).toContain(`project id ${project.id}`);
     expect(text).toContain(`Lantern settle check (thread, id ${open.id}) — next: Confirm the merge`);
     expect(text).not.toContain("Old abandoned idea");
     expect(text).not.toContain("Elsewhere thread");
-    expect(text).toContain("no Jarvis item tools");
+    expect(text).toContain("no Atlas item tools");
 
     mintAgentToken(owner, { name: "Dev", profile: "devchief", scopes: ["work.read"] }, cid);
     expect(filedChatContext(owner, "api_settle", "devchief")).toContain("jarvis_request_change");
@@ -49,7 +49,7 @@ describe("filedChatContext", () => {
     store.placeConversation(owner, { sessionId: "api_fin", parentId: finance.id, title: "Budget" }, cid);
     store.createItem(owner, { kind: "thread", title: "Pay card ending 4111111111111111", parentId: finance.id }, cid);
     const fin = filedChatContext(owner, "api_fin", null);
-    expect(fin).toContain("filed in Jarvis under: Finance");
+    expect(fin).toContain("filed in Atlas under: Finance");
     expect(fin).not.toContain("4111111111111111");
     // Exclude from AI still wins on a Finance area.
     store.updateItem(owner, finance.id, { settings: { aiPolicy: "excluded" } }, cid);

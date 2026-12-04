@@ -27,7 +27,7 @@ export function todaysChores(actions: NextAction[], today: string) {
 }
 
 /**
- * Today's Skylight chores, grouped and completable in place (Today page and the Chief of staff tray card).
+ * Today's Skylight chores, grouped and completable in place (Today page and Atlas tray card).
  * Mine (mine + up for grabs) by default; Everyone is one tap. Hermes-mode chores (no Skylight ref) stay read-only.
  */
 export function TodayChores({

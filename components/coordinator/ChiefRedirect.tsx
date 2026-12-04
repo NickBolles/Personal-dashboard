@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CHIEF_PATH } from "./GlobalCoordinator";
 
 /**
- * /chat/<id> for the pinned Chief of staff thread leads to /chief, asking for that thread.
+ * /chat/<id> for the pinned Atlas thread leads to /chief, asking for that thread.
  *
  * Done in the browser, not as a server redirect: a message link is /chat/<id>#msg-<message>, the server never sees
  * the fragment, and a server redirect followed from an in-app link drops it. Here it is read and carried along, so
@@ -18,7 +18,7 @@ export function ChiefRedirect() {
   }, [router]);
   return (
     <p className="sr-only" role="status">
-      Opening the Chief of staff…
+      Opening Atlas…
     </p>
   );
 }

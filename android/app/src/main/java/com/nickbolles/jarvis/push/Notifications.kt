@@ -11,7 +11,7 @@ import androidx.core.content.ContextCompat
 import com.nickbolles.jarvis.web.TwaLauncherActivity
 import com.nickbolles.jarvis.R
 
-/** Builds phone notifications from Jarvis's FCM data messages. */
+/** Builds phone notifications from Atlas's FCM data messages. */
 object Notifications {
     const val CH_CRITICAL = "critical"
     const val CH_HERMES = "hermes"
@@ -58,9 +58,9 @@ object Notifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, channelFor(data["category"], data["severity"]))
-            .setSmallIcon(R.drawable.ic_stat_jarvis)
+            .setSmallIcon(R.drawable.ic_stat_atlas)
             .setColor(ContextCompat.getColor(context, R.color.brand))
-            .setContentTitle(data["title"] ?: "Jarvis")
+            .setContentTitle(data["title"] ?: "Atlas")
             .setContentText(data["body"])
             .setStyle(NotificationCompat.BigTextStyle().bigText(data["body"]))
             .setContentIntent(openIntent(context, path, notifId))

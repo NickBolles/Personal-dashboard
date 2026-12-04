@@ -5,7 +5,7 @@ import { api } from "@/lib/client/api";
 import { isActiveExec, type ChatExecutionResponse } from "@/lib/chat-execution";
 import { chatThings, executionAttentionKey, linkAttentionKey, type ChatThingsInput, type ThingsTab } from "@/lib/chat/things";
 
-/** A background-work read the host already keeps current (the Chief of staff thread polls the same endpoint). */
+/** A background-work read the host already keeps current (Atlas thread polls the same endpoint). */
 export type ExecutionSource = { data: ChatExecutionResponse | undefined; isError: boolean; isPending: boolean; refetch: () => unknown };
 
 export function useChatThings(

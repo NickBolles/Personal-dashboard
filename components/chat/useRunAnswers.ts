@@ -7,7 +7,7 @@ import type { RunState } from "@/lib/client/run-state";
 
 /**
  * The owner's answers to a run that is waiting on them: approve or deny a command, or answer a question.
- * One implementation for every surface that shows a live run (the chat page, the Chief of staff panel), so an
+ * One implementation for every surface that shows a live run (the chat page, Atlas panel), so an
  * approval means the same request wherever it is tapped.
  *
  * Both reject when the request fails: the card that called them shows "Couldn't send…" with Retry.

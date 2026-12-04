@@ -197,7 +197,7 @@ describe("routing chats, runs and AI jobs to the area's profile", () => {
     const run = await startRun(u, { sessionId: s.id, input: "hello there", idempotencyKey: `route-${s.id}` }, cid);
     expect(getDb().select().from(schema.runs).where(eq(schema.runs.runId, run.runId)).get()?.hermesProfile).toBe("momentumchief");
     const events = await readSse(run.runId, "?format=agui");
-    // AG-UI flag is off: Jarvis events even when the client asks.
+    // AG-UI flag is off: Atlas events even when the client asks.
     expect(events.some((e) => e.type === "text.delta")).toBe(true);
     expect((await waitDone(run.runId)).status).toBe("completed");
     expect(await profileHits("momentumchief")).toBeGreaterThan(before);
@@ -261,7 +261,7 @@ describe("routing chats, runs and AI jobs to the area's profile", () => {
     expect(agui[0]?.type).toBe("RUN_STARTED");
     expect(agui.some((e) => e.type === "TEXT_MESSAGE_CONTENT")).toBe(true);
     expect(agui.at(-1)?.type).toBe("RUN_FINISHED");
-    // Old clients and the phone app never ask, so they keep Jarvis events.
+    // Old clients and the phone app never ask, so they keep Atlas events.
     const jarvis = await readSse(run.runId);
     expect(jarvis.some((e) => e.type === "text.delta")).toBe(true);
   });

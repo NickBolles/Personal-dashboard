@@ -146,7 +146,7 @@ describe("key moments", () => {
     ...over,
   });
 
-  it("each line carries its kind: what the agent named, and what Jarvis saw happen", () => {
+  it("each line carries its kind: what the agent named, and what Atlas saw happen", () => {
     const label = (over: Partial<RunEvent>) => momentOf(event(over), "Run title")?.label;
     expect(label({ payload: { moment: "found" } })).toBe("Found");
     expect(label({ payload: { moment: "made" } })).toBe("Made");

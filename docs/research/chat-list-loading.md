@@ -2,7 +2,7 @@
 
 ## Evidence and root cause
 
-The approved live probes returned HTTP 200 but exceeded Jarvis's shared 8-second upstream budget:
+The approved live probes returned HTTP 200 but exceeded Atlas's shared 8-second upstream budget:
 
 - loopback `/api/sessions?limit=20&offset=0&include_children=true`: 7.101 s;
 - loopback, limit 100: 9.419 s;
@@ -16,7 +16,7 @@ Read-only inspection of the installed `/opt/hermes` source (no Git metadata avai
 - `hermes_state_sessions.py:1260–1376`: token-count flush; recursive compression-chain CTE and effective-last-active aggregation over admitted sessions **before LIMIT**; full session/system-prompt projection; correlated first-user-message preview selection; a separate pinned back-fill query; Python row/preview/unread shaping. `include_children=true` skips the later compression-tip projection, but **does not bypass the CTE/sort**.
 - The API computes `has_more` by counting non-pinned returned rows. A pin inside a full SQL window can therefore under-report continuation. Pinned back-fill can make `data.length` exceed the requested limit.
 
-Thus there are two demonstrated Jarvis defects: an insufficient list budget and an unconditional first-100 cutoff before ownership/hidden/sync/archive filtering. Sparse ownership could look empty despite later matching conversations. Source inspection explains why shrinking the limit cannot remove all latency; it does **not** establish which SQL/operator/lock dominates runtime. No live SQL, migrations, Hermes edits, restarts or deployments were performed.
+Thus there are two demonstrated Atlas defects: an insufficient list budget and an unconditional first-100 cutoff before ownership/hidden/sync/archive filtering. Sparse ownership could look empty despite later matching conversations. Source inspection explains why shrinking the limit cannot remove all latency; it does **not** establish which SQL/operator/lock dominates runtime. No live SQL, migrations, Hermes edits, restarts or deployments were performed.
 
 ## Changes
 
@@ -33,9 +33,9 @@ This is incremental browsing, not a consistent snapshot. Hermes uses mutable off
 
 Conservatively continue when `has_more` is true **or** the raw page is full. This avoids a false terminal result caused by pinned rows, at the cost of a possible extra request. With at least a whole page of back-filled pins, Hermes cannot prove exhaustion from this API: continuation may remain offered even after all ordinary rows. Each click remains one bounded request; there is no automatic loop. The API offset ceiling is enforced with an error, never silently declared complete. An upstream `window_returned`/reliable `has_more` is the proper fix.
 
-The inspected API does not forward `include_archived` into `list_sessions_rich`; unpinned upstream-archived rows can remain unavailable even when Jarvis's Show archived filter is enabled. This pre-existing upstream limitation is not repaired by widening timeouts or claiming complete archived coverage. Jarvis still filters correctly for all rows the API returns, including archived pins and local archives.
+The inspected API does not forward `include_archived` into `list_sessions_rich`; unpinned upstream-archived rows can remain unavailable even when Atlas's Show archived filter is enabled. This pre-existing upstream limitation is not repaired by widening timeouts or claiming complete archived coverage. Atlas still filters correctly for all rows the API returns, including archived pins and local archives.
 
-The 20-row window reduces transferred/shaped recency rows and Jarvis decoration work, and demand loading eliminates repeated background global sorts. It does not bound upstream pin back-fill or eliminate its global ordering/DB acquisition/flush costs. A future Hermes change should provide a lightweight stable cursor list, reliable window metadata, archive selection and separately bounded pins. Profile that upstream read path before promising a specific latency reduction.
+The 20-row window reduces transferred/shaped recency rows and Atlas decoration work, and demand loading eliminates repeated background global sorts. It does not bound upstream pin back-fill or eliminate its global ordering/DB acquisition/flush costs. A future Hermes change should provide a lightweight stable cursor list, reliable window metadata, archive selection and separately bounded pins. Profile that upstream read path before promising a specific latency reduction.
 
 ## Validation
 

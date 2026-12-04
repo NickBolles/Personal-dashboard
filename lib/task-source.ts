@@ -74,7 +74,7 @@ function parseGroups(v: string | undefined): string[] | null {
 }
 
 /**
- * Auto-match the Jarvis user to Skylight members by first name (or the email's
+ * Auto-match the Atlas user to Skylight members by first name (or the email's
  * local part). Returns ids only when exactly one member matches.
  */
 export function autoMatchMembers(members: SkylightMember[], user: { name?: string | null; email?: string | null; username?: string | null }): string[] {
@@ -135,7 +135,7 @@ const SOURCE_NAMES: Record<string, string> = {
   paperclip: "Paperclip",
   github: "GitHub",
   finance: "Finance",
-  jarvis: "Jarvis",
+  jarvis: "Atlas",
 };
 
 /** Compact label for the source chip, e.g. "Skylight · Chores", "Google Tasks · Groceries". */

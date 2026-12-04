@@ -39,7 +39,7 @@ function Host(props: Partial<ComponentProps<typeof Composer>>) {
         sessionId={null}
         text={text}
         onText={setText}
-        answerer="Chief of staff"
+        answerer="Atlas"
         online
         context={[]}
         onRemoveContext={() => {}}

@@ -7,14 +7,14 @@
  *   its age. A low-risk decision offers its choices as chips under the row (the agent's recommendation is marked;
  *   nothing is marked when there is none). A risky one shows its risk on line two and no chips: it opens the card.
  * - `DecisionCard`: the whole decision, drawn as the decision sheet wherever it appears (chat, top of an item,
- *   the decision page, the Chief of staff detail): a title bar ("Decision", with "1 of N" and next / previous when
+ *   the decision page, Atlas detail): a title bar ("Decision", with "1 of N" and next / previous when
  *   there are several), the D-n context line, the question, why it is asked now, then each choice with its effect.
  *   One tap answers. Only a risky choice takes a second step: it arms, and the in-place "Confirm: <choice>" sends it.
  * - `DecisionReceiptLine`: what either becomes once answered, one line per decision: the D-n, what was asked and
  *   what was answered ("D-52 · Budget ceiling for the desk · Up to $400"), with Undo for ten seconds.
  *
  * Answering goes through one flow (useAnswerDecision.ts). Free text never gets a box here: "Something else…"
- * hands the D-n to the Chief of staff composer (`onAsk`), or opens the Chief of staff on that decision.
+ * hands the D-n to Atlas composer (`onAsk`), or opens Atlas on that decision.
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronIcon } from "@/components/icons";
@@ -58,7 +58,7 @@ import "./decisions.css";
 export type AskAbout = (ref: string, question: string) => void;
 
 /**
- * Where "Something else…" goes on a surface with no composer of its own: the Chief of staff, opened on this
+ * Where "Something else…" goes on a surface with no composer of its own: Atlas, opened on this
  * decision (the `?coord=needs&d=D-n` deep link), keeping the page and its other parameters.
  */
 export function openDecisionInCoordinator(ref: string) {
@@ -128,7 +128,7 @@ export function DecisionReceiptLine({
             <span className="sr-only">answered: </span>
             <span className="dcs-rc-q">{shortQuestion(view)}</span>
             <span className="dcs-rc-a"> · {choice}</span>
-            {/* Until Undo is gone the answer has not left Jarvis; then the line follows its actual delivery. */}
+            {/* Until Undo is gone the answer has not left Atlas; then the line follows its actual delivery. */}
             {receipt.sending ? <DeliveryWord refId={view.ref} undoable={receipt.undoable} /> : null}
           </span>
         }
@@ -368,7 +368,7 @@ function Evidence({ view }: { view: DecisionView }) {
 export type DecisionPager = { index: number; total: number; onPrev?: () => void; onNext?: () => void };
 
 /**
- * The card, drawn from a card state the caller holds (the Chief of staff detail drives it with its own keys).
+ * The card, drawn from a card state the caller holds (Atlas detail drives it with its own keys).
  * Most surfaces want `DecisionCard`, which holds the state itself.
  */
 export function DecisionCardView({

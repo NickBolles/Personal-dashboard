@@ -42,7 +42,7 @@ export function InsightButtons({ insight, actions }: { insight: InsightView; act
   );
 }
 
-/** Something lasting Jarvis proposes to remember. Dashed teal: nothing uses it until it is kept. */
+/** Something lasting Atlas proposes to remember. Dashed teal: nothing uses it until it is kept. */
 function Proposal({ note, actions }: { note: BriefNoteView; actions: BriefActions }) {
   return (
     <article className="brief-card brief-propose" data-family="you">
@@ -116,7 +116,7 @@ export function BriefInsights({
     }),
     ...view.proposals.map((n) => ({
       key: n.id,
-      label: `Jarvis noticed: ${BRIEF_NOTE_KIND_LABEL[n.kind]}`,
+      label: `Atlas noticed: ${BRIEF_NOTE_KIND_LABEL[n.kind]}`,
       node: <Proposal note={n} actions={actions} />,
     })),
   ];

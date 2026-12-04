@@ -6,8 +6,8 @@ import { z } from "zod";
  * Hermes serves every named profile on the same API server under `/p/<profile>/…`
  * when `gateway.multiplex_profiles` is on, and each profile authenticates with its
  * own `API_SERVER_KEY` (profile-scoped secret; it never inherits the default key).
- * Jarvis keeps one route per profile: the env var that holds that key (in the
- * Jarvis secrets env file, never in the DB) and an optional base URL override for
+ * Atlas keeps one route per profile: the env var that holds that key (in the
+ * Atlas secrets env file, never in the DB) and an optional base URL override for
  * a profile that runs its own API server.
  */
 
@@ -45,7 +45,7 @@ export type AgentRoute = z.infer<typeof agentRouteSchema>;
 export const agentSettingsSchema = z.object({
   /** route chats/AI jobs to the area's profile (off: the profile name is only a text hint, as before) */
   routing: z.boolean(),
-  /** stream chat runs to the browser as AG-UI events (server/agui) instead of Jarvis RunEvents */
+  /** stream chat runs to the browser as AG-UI events (server/agui) instead of Atlas RunEvents */
   aguiStream: z.boolean(),
   routes: z
     .array(agentRouteSchema)
@@ -76,7 +76,7 @@ export const AGENT_REASON_TEXT: Record<AgentReason, string> = {
   default: "Hermes default profile",
   routing_off: "Profile routing is off, so the profile name is sent as a hint to the default profile",
   not_configured: "No route for this profile in Settings → Agents, so it is sent as a hint to the default profile",
-  missing_key: "This profile's key isn't in the Jarvis secrets file yet, so it is sent as a hint to the default profile",
+  missing_key: "This profile's key isn't in the Atlas secrets file yet, so it is sent as a hint to the default profile",
   started_on_default: "This conversation started on the default profile. New conversations here use the area's profile",
 };
 

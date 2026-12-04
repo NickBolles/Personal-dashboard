@@ -1,7 +1,7 @@
 /**
  * Daily brief composition (pure): the rules brief built from Home's ranking, and
  * how a model answer becomes a stored document (refs resolved against what the
- * model was given, titles from Jarvis, bad parts dropped one by one).
+ * model was given, titles from Atlas, bad parts dropped one by one).
  */
 import { describe, expect, it } from "vitest";
 import type { NextAction } from "@/lib/contracts";
@@ -88,7 +88,7 @@ describe("resolving a model answer", () => {
   });
   const parse = (raw: unknown) => briefOutput.parse(raw);
 
-  it("keeps picks in order with titles from Jarvis, and drops refs the model was never given", () => {
+  it("keeps picks in order with titles from Atlas, and drops refs the model was never given", () => {
     const r = resolveOutput(
       parse({
         headline: "Passport first",
@@ -201,7 +201,7 @@ describe("resolving a model answer", () => {
     ]);
   });
 
-  it("cards about the person must rest on something Jarvis sent: an ungrounded insight or callout is dropped", () => {
+  it("cards about the person must rest on something Atlas sent: an ungrounded insight or callout is dropped", () => {
     const m = maps();
     m.basis.set("src:workouts", { kind: "source", id: "workouts", label: "your workouts" });
     const r = resolveOutput(

@@ -10,11 +10,11 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "sw
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Jarvis", template: "%s · Jarvis" },
-  description: "Hermes-first command center: next actions, alerts, and household systems.",
-  applicationName: "Jarvis",
+  title: { default: "Atlas", template: "%s · Atlas" },
+  description: "Your day, tasks, agents and home in one place.",
+  applicationName: "Atlas",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Jarvis", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Atlas", statusBarStyle: "default" },
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

@@ -431,7 +431,7 @@ describe("sources owned by Hermes (structured requests)", () => {
     expect((await ADAPTERS.skylight.test()).summary).toMatch(/requested approval/);
     // A failed first sync is an error, never an empty calendar.
     await expect(ADAPTERS.skylight.fetch(adapterContext())).rejects.toThrow(/approval/);
-    // …and Jarvis backs off instead of spending a model run on every refresh.
+    // …and Atlas backs off instead of spending a model run on every refresh.
     const count = async () => ((await (await fetch(`${base}/__mock/state`)).json()) as { hermesStructuredRequests: number }).hermesStructuredRequests;
     const before = await count();
     await expect(ADAPTERS.skylight.fetch(adapterContext())).rejects.toThrow(/approval/);

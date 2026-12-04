@@ -16,7 +16,7 @@ Production Compose has **no app host port**. For deliberate local debugging only
 
 Proxy mode requires a real authenticating middleware (see docs/security.md), not merely the default `jarvis-headers` security-header middleware.
 
-Hermes must be reachable from the Jarvis container. Put both on a shared Docker network (e.g. add Hermes' compose service to the `jarvis_default` network, or Jarvis to Hermes' network) and use `http://<hermes-service>:8642`. Never publish the Hermes API port publicly.
+Hermes must be reachable from the Atlas container. Put both on a shared Docker network (e.g. add Hermes' compose service to the `jarvis_default` network, or Atlas to Hermes' network) and use `http://<hermes-service>:8642`. Never publish the Hermes API port publicly.
 
 ## Demo / try it without real services
 
@@ -50,7 +50,7 @@ Restore: `docker compose stop jarvis`, copy `jarvis.db` (and `secret.key` unless
 
 ## Configuration reference (env)
 
-See `.env.example`. Notable: `JARVIS_AUTH_MODE` (`local`|`proxy`), `JARVIS_AUTH_PROXY_HEADER`, `JARVIS_SECRET_KEY`, `JARVIS_PUBLIC_ORIGIN` (needed for Google OAuth redirect + Paperclip backlinks), `JARVIS_WORKER_INTERVAL_MS` (default 60 s), `JARVIS_MAX_STREAMS`, `JARVIS_ANDROID_CERT_SHA256` / `JARVIS_ANDROID_PACKAGE` (Android app asset links; default = the Jarvis CI key), `JARVIS_TWA_ASSETLINKS` (extra apps).
+See `.env.example`. Notable: `JARVIS_AUTH_MODE` (`local`|`proxy`), `JARVIS_AUTH_PROXY_HEADER`, `JARVIS_SECRET_KEY`, `JARVIS_PUBLIC_ORIGIN` (needed for Google OAuth redirect + Paperclip backlinks), `JARVIS_WORKER_INTERVAL_MS` (default 60 s), `JARVIS_MAX_STREAMS`, `JARVIS_ANDROID_CERT_SHA256` / `JARVIS_ANDROID_PACKAGE` (Android app asset links; default = the Atlas CI key), `JARVIS_TWA_ASSETLINKS` (extra apps).
 
 ## Known limitations
 

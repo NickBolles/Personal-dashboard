@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:name=".JarvisApplication"
+        android:name=".AtlasApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
@@ -13,13 +13,13 @@
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:theme="@style/Theme.Jarvis">
+        android:theme="@style/Theme.Atlas">
 
         <!-- Digital Asset Links: the app's side of the site ↔ app link (the site serves /.well-known/assetlinks.json). -->
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
 
         <!--
-          Launcher: the Jarvis web app full screen in Chrome (Trusted Web Activity). Widgets, the tile,
+          Launcher: the Atlas web app full screen in Chrome (Trusted Web Activity). Widgets, the tile,
           shortcuts and notifications open their pages here (web/WebLinks.kt maps the old native links).
           Not singleTask: androidbrowserhelper keeps one task itself and navigates the running app.
         -->
@@ -27,7 +27,7 @@
             android:name=".web.TwaLauncherActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.Jarvis.Launcher">
+            android:theme="@style/Theme.Atlas.Launcher">
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="${jarvisDefaultUrl}" />
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/brand" />
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK" android:resource="@color/dark_background" />
@@ -46,7 +46,7 @@
                 <data android:scheme="jarvis" android:host="open" />
                 <data android:scheme="jarvis" android:host="areas" />
             </intent-filter>
-            <!-- App Links: Jarvis links elsewhere on the phone open the app (verified by the site's assetlinks.json). -->
+            <!-- App Links: Atlas links elsewhere on the phone open the app (verified by the site's assetlinks.json). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -74,7 +74,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="jarvis" android:host="pair" />
             </intent-filter>
-            <!-- Share text or a link to Jarvis → Ask Hermes with it -->
+            <!-- Share text or a link to Atlas → Ask Hermes with it -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -85,13 +85,13 @@
         <activity
             android:name=".widgets.NextUpConfigActivity"
             android:exported="true"
-            android:theme="@style/Theme.Jarvis">
+            android:theme="@style/Theme.Atlas">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
 
-        <service android:name=".push.JarvisMessagingService" android:exported="false">
+        <service android:name=".push.AtlasMessagingService" android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
@@ -101,7 +101,7 @@
         <service
             android:name=".capture.CaptureTileService"
             android:exported="true"
-            android:icon="@drawable/ic_stat_jarvis"
+            android:icon="@drawable/ic_stat_atlas"
             android:label="@string/tile_capture"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

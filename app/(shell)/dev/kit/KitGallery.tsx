@@ -162,7 +162,7 @@ function Panel({ theme }: { theme: "dark" | "light" }) {
           </Button>
         }
       />
-      <ProposedBox>Draft reply staged by Chief of staff.</ProposedBox>
+      <ProposedBox>Draft reply staged by Atlas.</ProposedBox>
       <Banner tone="wn">Hermes is slow to answer.</Banner>
       <Banner tone="bad">Sync failed.</Banner>
       <EmptyState title="Nothing here">You&apos;re all caught up.</EmptyState>
@@ -172,10 +172,10 @@ function Panel({ theme }: { theme: "dark" | "light" }) {
       </div>
       <LockBar locked={locked} onUnlock={() => setLocked(false)} />
       <div className="flex items-center gap-4">
-        <Orb expanded={orb} onClick={() => setOrb((o) => !o)} label={`Jarvis commands (${t})`} />
+        <Orb expanded={orb} onClick={() => setOrb((o) => !o)} label={`Atlas commands (${t})`} />
         <SpendRing spent={3.2} budget={10} />
       </div>
-      <AgentCard agent="cos" title="Chief of staff" status="Working" live actions={<Button size="sm">Open</Button>}>
+      <AgentCard agent="cos" title="Atlas" status="Working" live actions={<Button size="sm">Open</Button>}>
         Triaging 6 inbox items.
       </AgentCard>
       {/* CH-R1 live work summary (shimmer before it auto-collapses), shot by visual.spec (#65) */}

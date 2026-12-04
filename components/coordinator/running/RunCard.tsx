@@ -531,7 +531,7 @@ export function RunCard({
       </ThingRow>
       {confirmStop ? (
         <div role="group" aria-label={`Stop ${run.ref} and its sub-agents?`} className="rc-confirm">
-          <p>Stop {run.ref} and its sub-agents? The request goes to the Chief of staff as soon as you confirm.</p>
+          <p>Stop {run.ref} and its sub-agents? The request goes to Atlas as soon as you confirm.</p>
           <Button
             size="sm"
             variant="danger"

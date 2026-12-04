@@ -10,7 +10,7 @@ import { composerTargetFor, nodeIdFromRoute, sessionIdFromRoute, type ComposerNo
 
 /**
  * Where the global composer is "standing": the Areas node or conversation in the URL, and whether the
- * owner switched the chip back to plain Jarvis (reset whenever the page's node changes).
+ * owner switched the chip back to plain Atlas (reset whenever the page's node changes).
  */
 type RouteState = { nodeId: string | null; sessionId: string | null; jarvis: boolean };
 let state: RouteState = { nodeId: null, sessionId: null, jarvis: false };
@@ -44,10 +44,10 @@ export function useRouteNodeId(): string | null {
   return useSyncExternalStore(subscribe, snapshot, snapshot).nodeId;
 }
 
-/** The owner's chip: switch this page's composer to plain Jarvis (or back to the area's agent). */
-export const setComposerJarvis = (jarvis: boolean) => set({ jarvis });
+/** The owner's chip: switch this page's composer to plain Atlas (or back to the area's agent). */
+export const setComposerAtlas = (jarvis: boolean) => set({ jarvis });
 
-export type ComposerTargetState = ComposerTarget & { loading: boolean; switchedToJarvis: boolean; available: boolean };
+export type ComposerTargetState = ComposerTarget & { loading: boolean; switchedToAtlas: boolean; available: boolean };
 
 export function useComposerTarget(): ComposerTargetState {
   const { can } = useAccess();
@@ -64,5 +64,5 @@ export function useComposerTarget(): ComposerTargetState {
   });
   const node = enabled ? (q.data?.node ?? null) : null;
   const target = composerTargetFor(node, q.data?.agent, s.jarvis);
-  return { ...target, loading: enabled && q.isLoading, switchedToJarvis: s.jarvis && Boolean(node), available: Boolean(node) };
+  return { ...target, loading: enabled && q.isLoading, switchedToAtlas: s.jarvis && Boolean(node), available: Boolean(node) };
 }

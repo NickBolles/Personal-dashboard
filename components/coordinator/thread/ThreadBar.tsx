@@ -20,7 +20,7 @@ export function usePinThread(areaId: string) {
 /**
  * The coordinator thread's header row: "New thread" behind a confirm with Undo, and — while an earlier thread is
  * open — the way back or "Use this thread". Earlier threads themselves are the top of the chat (EarlierThreads), not
- * a list here. Everything that changes which thread the Chief of staff talks in goes through the pin (one setting per
+ * a list here. Everything that changes which thread Atlas talks in goes through the pin (one setting per
  * area); nothing here sends a message.
  */
 export function ThreadBar({
@@ -36,7 +36,7 @@ export function ThreadBar({
   onUndoNew,
 }: {
   areaId: string;
-  /** the Chief of staff thread (pinned or picked) */
+  /** Atlas thread (pinned or picked) */
   current: string | null;
   /** whether `current` is pinned (else the newest-conversation rule picked it): Undo restores exactly that */
   pinned: boolean;
@@ -73,8 +73,8 @@ export function ThreadBar({
         </div>
       ) : null}
       {onEarlierThread && switching ? (
-        <div className="gc-thread-confirm flex flex-wrap items-center gap-1" role="group" aria-label="Make this the Chief of staff thread?">
-          <span className="min-w-0 flex-1">Make this the Chief of staff thread? New messages from the rail and tray go here.</span>
+        <div className="gc-thread-confirm flex flex-wrap items-center gap-1" role="group" aria-label="Make this Atlas thread?">
+          <span className="min-w-0 flex-1">Make this Atlas thread? New messages from the rail and tray go here.</span>
           <Button
             size="sm"
             variant="primary"

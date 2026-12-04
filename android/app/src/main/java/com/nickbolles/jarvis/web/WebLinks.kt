@@ -4,7 +4,7 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 
 /**
- * The app is the Jarvis web app in a Trusted Web Activity. Widgets, the Quick Settings tile,
+ * The app is the Atlas web app in a Trusted Web Activity. Widgets, the Quick Settings tile,
  * launcher shortcuts and notifications still fire the native links they always did
  * (jarvis://open/<path>, jarvis://areas/<id>, server deep links like /chat/abc?run=r1);
  * this maps each one onto a web URL that exists.
@@ -51,7 +51,7 @@ object WebLinks {
     }
 
     /**
-     * Path + query + fragment of an App Link on the Jarvis site, kept as is: these are real web
+     * Path + query + fragment of an App Link on the Atlas site, kept as is: these are real web
      * URLs (/join?code=…, /areas/map), not old native links, so no mapping. Only `source` is
      * dropped (the app's marker), and dot segments open Home.
      */

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Demo seed: a busy "Chief of staff" (global coordinator) and a realistic chat list for UX work on the
+ * Demo seed: a busy "Atlas" (global coordinator) and a realistic chat list for UX work on the
  * local demo (scripts/dev-demo.mjs: app on :3000, mock upstreams on :4010, data in ./data-dev).
  * Everything here is FICTIONAL (an invented storefront / newsletter / house portfolio).
  *
@@ -16,7 +16,7 @@
  * - Owner session: the real login API, then the normal /api routes (x-jarvis-csrf).
  * - Agent writes (decisions D-n, runs R-n, items for "Changes"): scoped agent tokens over /api/mcp, so
  *   attribution, Activity rows and Undo are the real thing.
- * - Ages (decisions 2+ days old, stalled / failed runs, spread-out Changes): Jarvis has no API to backdate,
+ * - Ages (decisions 2+ days old, stalled / failed runs, spread-out Changes): Atlas has no API to backdate,
  *   so timestamps are rewritten directly in SQLite (better-sqlite3). Demo data only.
  * - Chat: sessions live in the mock Hermes. With its seeding hook (POST /hermes/__mock/seed, added for this
  *   script) transcripts are exact: assistant prose, tool calls, timestamps. A mock started before the hook
@@ -700,7 +700,7 @@ const DICTATED =
   "don't ask me about every little thing, batch it up, and if something is obviously stale just leave it alone";
 
 /**
- * The Chief of staff thread. Oldest first; the panel shows the latest few messages, so the shapes worth
+ * Atlas thread. Oldest first; the panel shows the latest few messages, so the shapes worth
  * looking at come last: a dictated request with the "[Viewing: …]" prefix, a reply with Actions chips,
  * a machine-written decision message, replies that name D-n / R-n, background notices, live sub-agents.
  */
@@ -1031,13 +1031,13 @@ const APPROVAL_INPUT = "Search the traffic log for the 35 idle previews, then de
 
 async function ensureRoute() {
   const view = (await app("GET", "/api/settings/agents")).data;
-  if (!view.hermesConfigured) throw new Error("Hermes is not connected in this Jarvis (finish onboarding with the demo values first)");
+  if (!view.hermesConfigured) throw new Error("Hermes is not connected in this Atlas (finish onboarding with the demo values first)");
   const others = view.settings.routes.filter((r) => r.profile !== COORDINATOR);
   // The mock only serves /p/momentumchief and /p/devchief, so the coordinator profile is routed to the default
-  // store (same origin, shared key). First ask Jarvis what its Hermes base URL is, then point the route at it.
+  // store (same origin, shared key). First ask Atlas what its Hermes base URL is, then point the route at it.
   const probe = (await app("PUT", "/api/settings/agents", { routing: true, routes: [...others, { profile: COORDINATOR, keyEnv: null, baseUrl: null }] })).data;
   const base = probe.routes.find((r) => r.profile === COORDINATOR).effectiveBaseUrl.replace(new RegExp(`/p/${COORDINATOR}$`), "");
-  if (base !== HERMES) warn(`Jarvis talks to Hermes at ${base}, but JARVIS_MOCK_URL points at ${HERMES}: chat seeding may land in the wrong place`);
+  if (base !== HERMES) warn(`Atlas talks to Hermes at ${base}, but JARVIS_MOCK_URL points at ${HERMES}: chat seeding may land in the wrong place`);
   const saved = (await app("PUT", "/api/settings/agents", { routing: true, routes: [...others, { profile: COORDINATOR, keyEnv: null, baseUrl: base }] })).data;
   if (!saved.routes.find((r) => r.profile === COORDINATOR)?.keyPresent)
     throw new Error("The chiefofstaff route has no usable key (expected the shared mock key)");
@@ -1140,7 +1140,7 @@ async function seedRuns(ids) {
   return { refs, runIds };
 }
 
-/** What the Chief of staff did in the last hour (in order): Changes rows, several in a row about one item. */
+/** What Atlas did in the last hour (in order): Changes rows, several in a row about one item. */
 async function seedChanges(ids) {
   const cos = (name, args) => mcp(COORDINATOR, name, args);
   const holiday = await aged(
@@ -1231,7 +1231,7 @@ async function seedChat(ids, x) {
   await app("POST", "/api/hermes/sessions/adopt", { profile: COORDINATOR, sessionId: SID.cos });
   await app("POST", "/api/work/conversations/file", { sessionId: SID.cos, itemId: ids.portfolio });
   await app("POST", "/api/work/conversations/file", { sessionId: SID.home, itemId: ids.home });
-  // One live turn through Jarvis itself, so the chat has an active run paused on an approval.
+  // One live turn through Atlas itself, so the chat has an active run paused on an approval.
   const run = (await app("POST", `/api/hermes/sessions/${SID.previews}/runs`, { input: APPROVAL_INPUT, idempotencyKey: `demoseed-${Date.now().toString(36)}` }))
     .data;
   let status = run.status;

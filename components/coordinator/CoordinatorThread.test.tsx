@@ -628,7 +628,7 @@ it("a risky decision's typed answer takes a second send, for exactly those words
 });
 
 // /chat/<pinned id> leads to /chief. The panel there may be on an earlier thread: the address asked for the pinned one.
-it.each([true, false])("asked for the pinned thread, the Chief of staff page leaves an earlier thread (as the page=%s)", async (standalone) => {
+it.each([true, false])("asked for the pinned thread, Atlas page leaves an earlier thread (as the page=%s)", async (standalone) => {
   const earlier = { session: { id: "earlier-thread", pinned: false, archived: false }, timeline: [{ kind: "assistant", id: "old", text: "From last week" }] };
   const pinned = client.getQueryData(["session", "same-session"]);
   vi.mocked(api.get).mockImplementation(async (path: string) => {
@@ -662,7 +662,7 @@ it.each([true, false])("asked for the pinned thread, the Chief of staff page lea
 
 // A feedback "Open message" link is /chat/<id>#msg-<message>. For the pinned thread that address leads to /chief,
 // so the thread there resolves the link: the reply is revealed, however far back, and brought into view.
-it.each([true, false])("a message link opens that reply on the Chief of staff page, even one paged away (as the page=%s)", async (standalone) => {
+it.each([true, false])("a message link opens that reply on Atlas page, even one paged away (as the page=%s)", async (standalone) => {
   const long = Array.from({ length: 30 }, (_, i) => ({ kind: i % 2 ? "assistant" : "user", id: `m${i}`, text: `Message number ${i}` }));
   client.setQueryData(["session", "same-session"], { session: { id: "same-session", pinned: false, archived: false }, timeline: long });
   window.history.replaceState(null, "", "/chief#msg-m3");

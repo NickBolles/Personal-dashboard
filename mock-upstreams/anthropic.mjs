@@ -1,4 +1,4 @@
-// Mock Anthropic Messages API (streaming only, the subset Jarvis uses).
+// Mock Anthropic Messages API (streaming only, the subset Atlas uses).
 // A message containing "decline-me" ends with stop_reason "refusal".
 import { json, readBody } from "./util.mjs";
 
@@ -20,7 +20,7 @@ export function createAnthropic({ apiKey }) {
     });
     const last = [...body.messages].reverse().find((m) => m.role === "user");
     const said = (typeof last?.content === "string" ? last.content : (last?.content ?? []).map((b) => b.text ?? "").join(" ")).split(
-      "\n\n---\nContext from Jarvis:",
+      "\n\n---\nContext from Atlas:",
     )[0];
     const refuse = said.includes("decline-me");
     const answer = refuse

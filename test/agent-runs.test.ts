@@ -1,4 +1,4 @@
-/** Work from Jarvis batch 2: agent run-state aggregation, the coordinator "Catch me up" prompt, Undo withdrawing a decision post. */
+/** Work from Atlas batch 2: agent run-state aggregation, the coordinator "Catch me up" prompt, Undo withdrawing a decision post. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { __setTestDatabase, getDb, schema } from "@/server/db";
 import { claimInstance, createSession, resolveUser } from "@/server/auth";

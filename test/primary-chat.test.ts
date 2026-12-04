@@ -280,11 +280,11 @@ describe("backfill (drizzle/0047_primary_chat.sql)", () => {
     // lamp: a linked chat that sits unfiled in Miscellaneous. Miscellaneous is not "another item".
     conv(misc.id, "lamp-loose", "2026-11-04T00:00:00.000Z");
     link(lamp.id, "lamp-loose", "2026-11-04T00:00:00.000Z");
-    // paint: runs name the coordinator's chat (filed under the area) and a chat Jarvis has never seen.
+    // paint: runs name the coordinator's chat (filed under the area) and a chat Atlas has never seen.
     conv(area.id, "coordinator", "2026-10-01T00:00:00.000Z");
     run(paint.id, "coordinator");
     run(paint.id, "unknown-session");
-    // rug: a run names a chat Jarvis knows and nothing else uses.
+    // rug: a run names a chat Atlas knows and nothing else uses.
     run(rug.id, "rug-run");
     known("rug-run");
     // project and note: chats of their own, but neither is backfilled.

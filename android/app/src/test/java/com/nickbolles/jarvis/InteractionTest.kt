@@ -33,7 +33,7 @@ import com.nickbolles.jarvis.ui.screens.Composer
 import com.nickbolles.jarvis.ui.screens.ControlsContent
 import com.nickbolles.jarvis.ui.screens.PairContent
 import com.nickbolles.jarvis.ui.screens.PairLink
-import com.nickbolles.jarvis.ui.theme.JarvisTheme
+import com.nickbolles.jarvis.ui.theme.AtlasTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -53,7 +53,7 @@ class InteractionTest {
     @Test fun actionCardMenuCompletesAndAsks() {
         val acted = mutableListOf<Pair<String, String>>()
         val asked = mutableListOf<NextAction>()
-        compose.setContent { JarvisTheme(dynamicColor = false) { ActionCard(todo, ActionHandlers(onAct = { a, k -> acted += a.id to k }, onAsk = { asked += it })) } }
+        compose.setContent { AtlasTheme(dynamicColor = false) { ActionCard(todo, ActionHandlers(onAct = { a, k -> acted += a.id to k }, onAsk = { asked += it })) } }
         compose.onNodeWithContentDescription("More actions for ${todo.title}").performClick()
         compose.onNodeWithText("Mark done").performClick()
         assertEquals(listOf(todo.id to "complete"), acted)
@@ -66,7 +66,7 @@ class InteractionTest {
         val executed = mutableListOf<Pair<ControlView, String>>()
         val controls = Fixtures.load("controls", ControlsResponse.serializer())
         compose.setContent {
-            JarvisTheme(dynamicColor = false) {
+            AtlasTheme(dynamicColor = false) {
                 ControlsContent(Loadable(Fixtures.load("source-home-assistant", SourceResult.serializer())), Loadable(controls), null, null, {}, { c, s -> executed += c to s })
             }
         }
@@ -84,7 +84,7 @@ class InteractionTest {
 
     @Test fun composerAttachesChosenSources() {
         var sent: Triple<String, Set<ContextSource>, String?>? = null
-        compose.setContent { JarvisTheme(dynamicColor = false) { Composer(enabled = true, busyLabel = null, onSend = { t, s, a -> sent = Triple(t, s, a) }, attached = "Garage door [home_assistant:cover.garage_door]", attachedLabel = "Garage door") } }
+        compose.setContent { AtlasTheme(dynamicColor = false) { Composer(enabled = true, busyLabel = null, onSend = { t, s, a -> sent = Triple(t, s, a) }, attached = "Garage door [home_assistant:cover.garage_door]", attachedLabel = "Garage door") } }
         compose.onNodeWithText("Skylight").performClick()
         compose.onNodeWithText("Home").performClick()
         compose.onNodeWithText("Ask about Skylight, Home").performTextInput("Can I leave the garage open during soccer?")
@@ -97,7 +97,7 @@ class InteractionTest {
     @Test fun pairNeedsServerAndCode() {
         var server by mutableStateOf("")
         var code by mutableStateOf("")
-        compose.setContent { JarvisTheme(dynamicColor = false) { PairContent(server, code, false, null, null, { server = it }, { code = it }, {}, {}) } }
+        compose.setContent { AtlasTheme(dynamicColor = false) { PairContent(server, code, false, null, null, { server = it }, { code = it }, {}, {}) } }
         compose.onNodeWithText("Connect").assertIsNotEnabled()
         compose.onNodeWithText("Server address").performTextInput("jarvis.example.com")
         compose.onNodeWithText("Pairing code").performTextInput("ABCD-EF23")
@@ -120,7 +120,7 @@ class InteractionTest {
 
     @Test fun moreShowsOnlyWhatThisPersonCanUse() {
         var who by mutableStateOf(owner)
-        compose.setContent { JarvisTheme(dynamicColor = false) { CompositionLocalProvider(LocalAccess provides who) { MoreScreen() } } }
+        compose.setContent { AtlasTheme(dynamicColor = false) { CompositionLocalProvider(LocalAccess provides who) { MoreScreen() } } }
         compose.onNodeWithText("Finance").assertExists()
         who = kid
         compose.onNodeWithText("Finance").assertDoesNotExist()
@@ -134,7 +134,7 @@ class InteractionTest {
         val switched = mutableListOf<Pair<String, Boolean>>()
         var who by mutableStateOf(owner)
         compose.setContent {
-            JarvisTheme(dynamicColor = false) {
+            AtlasTheme(dynamicColor = false) {
                 CompositionLocalProvider(LocalAccess provides who) {
                     ControlsContent(
                         Loadable(Fixtures.load("source-home-assistant", SourceResult.serializer())),

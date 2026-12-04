@@ -133,7 +133,7 @@ export function AgentAccessCard() {
       <section aria-labelledby="agent-access-h" data-testid="agent-access">
         <SectionHeader label="Agent access" count={active.length} id="agent-access-h" />
         <p className="mb-2 text-sm text-muted">
-          Lets a Hermes profile read and update your work through Jarvis MCP (<code>/api/mcp</code>). Its changes show &quot;by @profile&quot; and can be
+          Lets a Hermes profile read and update your work through Atlas MCP (<code>/api/mcp</code>). Its changes show &quot;by @profile&quot; and can be
           undone. Agents can&apos;t settle, archive, move or delete — they ask you. Areas excluded from AI are never available to agents. Credentials are never
           sent.
         </p>
@@ -209,7 +209,7 @@ export function AgentAccessCard() {
         )}
         <form className="grid grid-cols-1 gap-2 sm:grid-cols-2" onSubmit={mint} aria-label="Give an agent access">
           <Field id="at-name" label="Name">
-            <Input id="at-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Chief of staff" maxLength={60} />
+            <Input id="at-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Atlas" maxLength={60} />
           </Field>
           <Field id="at-profile" label="Hermes profile">
             <Input id="at-profile" value={profile} onChange={(e) => setProfile(e.target.value)} placeholder="chiefofstaff" maxLength={32} />

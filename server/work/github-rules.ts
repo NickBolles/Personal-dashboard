@@ -36,7 +36,7 @@ const WRITE_SCOPES = new Set([
   "admin:repo_hook",
   "write:discussion",
 ]);
-export const WRITE_WARNING = "This token can write — Jarvis only needs read. Prefer a fine-grained read-only token.";
+export const WRITE_WARNING = "This token can write — Atlas only needs read. Prefer a fine-grained read-only token.";
 
 export function tokenType(token: string): "classic" | "fine_grained" | "other" {
   if (token.startsWith("github_pat_")) return "fine_grained";
@@ -96,7 +96,7 @@ export function rateLimitBackoff(
 
 // --- webhooks ---
 
-/** Upper bound for a webhook payload Jarvis reads (GitHub caps at 25 MB; PR/issue events are far smaller). */
+/** Upper bound for a webhook payload Atlas reads (GitHub caps at 25 MB; PR/issue events are far smaller). */
 export const WEBHOOK_MAX_BYTES = 1024 * 1024;
 export const DELIVERY_RETENTION_MS = 7 * 24 * 60 * 60_000;
 
@@ -135,7 +135,7 @@ function repoOf(payload: Obj): { owner: string; repo: string } | null {
   return m ? { owner: m[1]!, repo: m[2]! } : null;
 }
 
-/** pull_request / pull_request_review / issues payloads → what Jarvis needs (null for anything else or malformed). */
+/** pull_request / pull_request_review / issues payloads → what Atlas needs (null for anything else or malformed). */
 export function parseWebhookEvent(event: string, payload: unknown): PullEvent | IssueEvent | null {
   const p = obj(payload);
   if (!p) return null;

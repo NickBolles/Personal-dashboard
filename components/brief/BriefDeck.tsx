@@ -24,7 +24,7 @@ function rowMeta(r: BriefDeckRow) {
 }
 
 /**
- * What came of the sparkle on a row, from Jarvis' own records: under way, waiting
+ * What came of the sparkle on a row, from Atlas' own records: under way, waiting
  * on the person, or the next step the agent left (and the rest of its steps,
  * folded). The line opens the conversation.
  */

@@ -146,7 +146,7 @@ async function defaultLookup(profile: string | null, sessionId: string): Promise
     import("@/integrations/hermes/normalize"),
     import("@/integrations/hermes/service"),
   ]);
-  // A session Jarvis tracks keeps its recorded profile; an agent's own session lives on the run's profile.
+  // A session Atlas tracks keeps its recorded profile; an agent's own session lives on the run's profile.
   const res = await HermesSessionClient.get(connForProfile(sessionProfile(sessionId) ?? profile), sessionId);
   const s = normalizeSession(res.session);
   return { endReason: s.endReason ?? null, lastActiveAt: s.lastActiveAt ?? null };

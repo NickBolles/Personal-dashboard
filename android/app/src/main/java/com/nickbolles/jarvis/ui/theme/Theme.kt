@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 
-/* Jarvis palette (matches app/globals.css): calm neutrals, one blue accent. */
-private val Blue = Color(0xFF2749D8)
+/* Atlas palette (matches app/globals.css): calm neutrals, one blue accent. */
+private val Blue = Color(0xFF3A54D6)
 private val BlueDark = Color(0xFF8FA6FF)
 
 private val LightScheme = lightColorScheme(
@@ -95,9 +95,9 @@ val LocalStatusColors = staticCompositionLocalOf { LightStatus }
 @Immutable
 data class Density(val cardPadding: Int, val itemGap: Int)
 
-val LocalJarvisDensity = staticCompositionLocalOf { Density(16, 12) }
+val LocalAtlasDensity = staticCompositionLocalOf { Density(16, 12) }
 
-private val JarvisTypography = Typography().let { t ->
+private val AtlasTypography = Typography().let { t ->
     t.copy(
         headlineMedium = t.headlineMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp),
         headlineSmall = t.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
@@ -107,7 +107,7 @@ private val JarvisTypography = Typography().let { t ->
     )
 }
 
-private val JarvisShapes = Shapes(
+private val AtlasShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(14.dp),
@@ -118,7 +118,7 @@ private val JarvisShapes = Shapes(
 val SectionLabel = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
 
 @Composable
-fun JarvisTheme(
+fun AtlasTheme(
     theme: String = "system",
     dynamicColor: Boolean = true,
     density: String = "comfortable",
@@ -137,8 +137,8 @@ fun JarvisTheme(
     }
     CompositionLocalProvider(
         LocalStatusColors provides if (dark) DarkStatus else LightStatus,
-        LocalJarvisDensity provides if (density == "compact") Density(12, 8) else Density(16, 12),
+        LocalAtlasDensity provides if (density == "compact") Density(12, 8) else Density(16, 12),
     ) {
-        MaterialTheme(colorScheme = scheme, typography = JarvisTypography, shapes = JarvisShapes, content = content)
+        MaterialTheme(colorScheme = scheme, typography = AtlasTypography, shapes = AtlasShapes, content = content)
     }
 }

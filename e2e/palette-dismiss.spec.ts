@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-const box = (page: Page) => page.getByRole("combobox", { name: "Search Jarvis" });
+const box = (page: Page) => page.getByRole("combobox", { name: "Search Atlas" });
 async function open(page: Page, command = false) {
   await expect(async () => {
     if (!(await box(page).count())) await page.keyboard.press(command ? "Control+Shift+p" : "Control+k");
@@ -61,7 +61,7 @@ test("explicit prefixes edit and switch without sending; commands shortcut and I
   await expect(page.getByTestId("palette-ask")).toHaveCount(0);
   await page.getByRole("button", { name: "? Chief", exact: true }).click();
   await expect(box(page)).toHaveValue("? home");
-  await expect(page.getByTestId("palette-ask")).toContainText("Ask Chief of staff");
+  await expect(page.getByTestId("palette-ask")).toContainText("Ask Atlas");
   await box(page).fill("?");
   await box(page).press("Enter");
   await expect(box(page)).toBeVisible();

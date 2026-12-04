@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.nickbolles.jarvis.data.ApiException
 import com.nickbolles.jarvis.data.AppGraph
 import com.nickbolles.jarvis.data.ContextSource
-import com.nickbolles.jarvis.data.JarvisApi
+import com.nickbolles.jarvis.data.AtlasApi
 import com.nickbolles.jarvis.ui.nav.CaptureRequest
 import com.nickbolles.jarvis.ui.nav.Routes
 import com.nickbolles.jarvis.ui.components.StatusBanner
@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 suspend fun startConversation(graph: AppGraph, text: String, sources: Set<ContextSource>, attached: String?, backend: String? = null): Pair<String, String> {
     val title = text.trim().lineSequence().first().take(60)
     val session = graph.call { it.createSession(title, backend) }
-    val run = graph.call { it.startRun(session.id, text.trim(), JarvisApi.newIdempotencyKey("cap"), sources.toList(), attached) }
+    val run = graph.call { it.startRun(session.id, text.trim(), AtlasApi.newIdempotencyKey("cap"), sources.toList(), attached) }
     graph.onDataChanged()
     return session.id to run.runId
 }
@@ -65,7 +65,7 @@ fun CaptureSheet(graph: AppGraph, request: CaptureRequest, onDismiss: () -> Unit
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
             Text(
-                "Tap a chip to attach what Jarvis knows right now (calendar, chores, home state…).",
+                "Tap a chip to attach what Atlas knows right now (calendar, chores, home state…).",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp),

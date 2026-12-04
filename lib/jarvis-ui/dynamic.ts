@@ -1,9 +1,9 @@
-import type { JarvisSpec } from "./catalog";
+import type { AtlasSpec } from "./catalog";
 export type DynamicCard = {
   id: string;
   kind: "weekly-review" | "chores" | "calendar-conflict" | "garage";
   line: { tone: "bad" | "warn" | "ai" | "ok" | "neutral"; dot: "red" | "yellow" | null; icon: string; label: string; text: string };
-  spec: JarvisSpec;
+  spec: AtlasSpec;
   sessionId: string;
   blockIndex: number;
   action: "Fill in" | "Open" | "Review";

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 /**
  * SSE relay. Reconnect with Last-Event-ID (EventSource does this automatically) or ?lastSeq=.
  * `?format=agui` asks for AG-UI events; served only while Settings → Agents "AG-UI stream" is on
- * (older clients and the phone app never ask, so they keep Jarvis events).
+ * (older clients and the phone app never ask, so they keep Atlas events).
  */
 export const GET = api<undefined, { runId: string }>(
   ({ params, user, req }) => {

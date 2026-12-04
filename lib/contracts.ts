@@ -6,7 +6,7 @@
 
 /** Sources with an integration adapter (fetched, snapshotted, status-reported). */
 export type AdapterSource = "hermes" | "paperclip" | "todos" | "skylight" | "daily_compass" | "home_assistant" | "finance";
-/** Everything that can put a card on Home: the adapters plus Jarvis' own per-person Work hub. */
+/** Everything that can put a card on Home: the adapters plus Atlas' own per-person Work hub. */
 export type ActionSource = AdapterSource | "work";
 
 export const ACTION_SOURCES: AdapterSource[] = ["hermes", "paperclip", "todos", "skylight", "daily_compass", "home_assistant", "finance"];
@@ -58,15 +58,15 @@ export type NextAction = {
   fetchedAt: string;
   staleAfter: string;
   href: string;
-  /** true when href points outside Jarvis (deep link into the source system) */
+  /** true when href points outside Atlas (deep link into the source system) */
   external?: boolean;
   /** Source chip text, e.g. "Skylight · Chores", "Google Tasks · Groceries" (lib/task-source.ts). */
   sourceLabel?: string;
-  /** Recorded creator, only when the Jarvis-owned source knows it. */
+  /** Recorded creator, only when the Atlas-owned source knows it. */
   provenance?: { via: string; agent?: string };
   /** Who the task belongs to when the source knows (Skylight chores, shared lists). */
   assignee?: { kind: "mine" | "up_for_grabs" | "other"; name?: string };
-  /** Skylight write target (chores, list items): what Jarvis needs to complete/claim/check it upstream. */
+  /** Skylight write target (chores, list items): what Atlas needs to complete/claim/check it upstream. */
   skylight?: SkylightRef;
   pinned?: boolean;
   primaryAction?: {
@@ -115,7 +115,7 @@ export type AttentionSummary = {
 export type AssistKind = "overdue_triage" | "plan_ahead" | "seasonal";
 
 /**
- * A deterministic suggestion built from data Jarvis already has (or a dated
+ * A deterministic suggestion built from data Atlas already has (or a dated
  * season). AI only comes in when the person opens the chat and sends.
  */
 export type AssistCard = {
@@ -173,7 +173,7 @@ export type SkylightRef =
       /** Occurrence date/time for recurring chores (frame-local). */
       instanceDate?: string;
       instanceTime?: string;
-      /** Upstream `up_for_grabs` flag (group-assigned chores can read as up for grabs in Jarvis without it). */
+      /** Upstream `up_for_grabs` flag (group-assigned chores can read as up for grabs in Atlas without it). */
       upForGrabs?: boolean;
       /** Frame-local due day and time of day (`start` / `start_time`; recurring BYHOUR 6/14/20 → 06:00/14:00/20:00). */
       startDate?: string;
@@ -215,7 +215,7 @@ export type HomeException = {
 };
 
 /**
- * Counts only: no entity IDs or names. A count Jarvis could not read is
+ * Counts only: no entity IDs or names. A count Atlas could not read is
  * undefined and renders as "unknown", never 0.
  */
 export type HomeHealth = {
@@ -359,7 +359,7 @@ export const NOTIFICATION_CATEGORIES: {
   },
 ];
 
-export type JarvisNotification = {
+export type AtlasNotification = {
   id: string;
   type: string;
   category: NotificationCategory;

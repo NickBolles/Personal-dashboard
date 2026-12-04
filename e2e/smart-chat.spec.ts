@@ -31,7 +31,7 @@ test.afterEach(async ({ page, request }) => {
 
 test("overdue triage: smart rows → stage in the tray → apply with readback → undo one", async ({ page }) => {
   await api(page, "put", "/api/smart/settings", { enabled: true });
-  // Load the todos so Jarvis' snapshot has the new overdue tasks.
+  // Load the todos so Atlas' snapshot has the new overdue tasks.
   await page.goto("/todos");
   await expect(page.getByText("Smartui fence repair").first()).toBeVisible({ timeout: 15_000 });
 

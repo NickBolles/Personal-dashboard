@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * The task list: In flight (`view=flight`), every open task (`all`) or the review queue (`review`), for everything
- * (`scope=all`), one channel or one project (`scope=<id>`). One row per task; from Jarvis's own records only.
+ * (`scope=all`), one channel or one project (`scope=<id>`). One row per task; from Atlas's own records only.
  */
 export const GET = api(
   ({ user, req }) => {

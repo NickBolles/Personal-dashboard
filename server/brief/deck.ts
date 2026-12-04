@@ -16,7 +16,7 @@ import { assistForAction, assistForItem, assistIndex } from "./assist";
  * The cards under the picks (docs/brief.md): everything that is not one of the
  * top few things, one card per theme, which the page lays out as three rows:
  * Next up (Urgent, Decisions), Initiatives (Habits, In progress) and Coming up
- * (On the calendar, Low priority). Built on read from Jarvis' own data. No model
+ * (On the calendar, Low priority). Built on read from Atlas' own data. No model
  * sees or writes any of it, so nothing here is filtered by the share switches:
  * it is the person's own page. The one thing that can leave is a single row the
  * person taps the sparkle on (server/brief/assist.ts), and only rows that may.
@@ -96,7 +96,7 @@ export function briefDeck(user: CurrentUser, c: BriefContext, picked: Set<string
     );
   }
 
-  // Habits: the recurring things Jarvis can see (workouts, the daily check-in).
+  // Habits: the recurring things Atlas can see (workouts, the daily check-in).
   const habits: BriefDeckRow[] = [];
   if (c.training) {
     const week = c.training.weeks[c.training.weeks.length - 1]?.sessions ?? 0;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Expand: on /chief the shell's one Chief of staff panel is the page. It is the same panel (so the thread, its draft
+ * Expand: on /chief the shell's one Atlas panel is the page. It is the same panel (so the thread, its draft
  * and its run stream carry over), at full size; wide screens show the conversation with Tasks beside it.
  */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -128,7 +128,7 @@ function mount() {
   const view = render(ui());
   return { rerender: () => view.rerender(ui()) };
 }
-const rail = () => screen.getByRole("complementary", { name: "Chief of staff" });
+const rail = () => screen.getByRole("complementary", { name: "Atlas" });
 
 it("explicit Chief Ask keeps the pinned destination, page context and draft even with an area pane open", async () => {
   mount();
@@ -150,11 +150,11 @@ it("explicit Chief Ask keeps the pinned destination, page context and draft even
   }
 });
 
-it("the rail offers Expand, which goes to the Chief of staff's own address", async () => {
+it("the rail offers Expand, which goes to Atlas's own address", async () => {
   mount();
   await screen.findByTestId("thread");
   expect(rail().hasAttribute("data-full")).toBe(false);
-  fireEvent.click(within(rail()).getByRole("button", { name: "Expand Chief of staff" }));
+  fireEvent.click(within(rail()).getByRole("button", { name: "Expand Atlas" }));
   expect(nav.push).toHaveBeenCalledExactlyOnceWith(CHIEF_PATH);
 });
 
@@ -187,8 +187,8 @@ it("wide: expanding keeps the one mounted thread, shows it beside Tasks, and lea
   // It is the page: no "Viewing: …" context about another page, no Expand, no resizer to drag.
   expect(screen.getByTestId("thread").getAttribute("data-standalone")).toBe("true");
   expect(screen.getByTestId("thread").getAttribute("data-context")).toBe("false");
-  expect(within(rail()).queryByRole("button", { name: "Expand Chief of staff" })).toBeNull();
-  expect(within(rail()).queryByRole("separator", { name: "Resize Chief of staff" })).toBeNull();
+  expect(within(rail()).queryByRole("button", { name: "Expand Atlas" })).toBeNull();
+  expect(within(rail()).queryByRole("separator", { name: "Resize Atlas" })).toBeNull();
   expect(rail().querySelector<HTMLElement>(".gc-resizer")!.hidden).toBe(true);
   // Closing leaves the full view instead of collapsing a rail.
   // Expanded from a page of this app: Leave goes back to it.
@@ -211,7 +211,7 @@ it("phone: on /chief the sheet is the page (open, full height, no grab bar to dr
   wide = false;
   nav.path = CHIEF_PATH;
   mount();
-  const sheet = await screen.findByRole("dialog", { name: "Chief of staff" });
+  const sheet = await screen.findByRole("dialog", { name: "Atlas" });
   expect(sheet.getAttribute("data-full")).toBe("true");
   expect(sheet.hasAttribute("open")).toBe(true);
   // Below the split width the tabs stay tabs.
@@ -229,7 +229,7 @@ it("phone: leaving /chief for another page closes the sheet again", async () => 
   wide = false;
   nav.path = CHIEF_PATH;
   const view = mount();
-  await screen.findByRole("dialog", { name: "Chief of staff" });
+  await screen.findByRole("dialog", { name: "Atlas" });
   nav.path = "/todos";
   view.rerender();
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -243,7 +243,7 @@ it.each([OPEN_PALETTE_EVENT, QUICK_ACTION_MANAGE])(
     wide = false;
     nav.path = CHIEF_PATH;
     mount();
-    const sheet = await screen.findByRole("dialog", { name: "Chief of staff" });
+    const sheet = await screen.findByRole("dialog", { name: "Atlas" });
     await screen.findByTestId("thread");
     expect(threadMounts).toBe(1);
     act(() => void window.dispatchEvent(new Event(event)));
@@ -259,12 +259,12 @@ it.each([OPEN_PALETTE_EVENT, QUICK_ACTION_MANAGE])(
 it("phone: on any other page the sheet still closes for an overlay and does not come back by itself", async () => {
   wide = false;
   mount();
-  fireEvent.click(await screen.findByRole("button", { name: /Chief of staff/ }));
-  expect(screen.getByRole("dialog", { name: "Chief of staff" }).hasAttribute("open")).toBe(true);
+  fireEvent.click(await screen.findByRole("button", { name: /Atlas/ }));
+  expect(screen.getByRole("dialog", { name: "Atlas" }).hasAttribute("open")).toBe(true);
   act(() => void window.dispatchEvent(new Event(QUICK_ACTION_MANAGE)));
-  expect(screen.queryByRole("dialog", { name: "Chief of staff" })).toBeNull();
+  expect(screen.queryByRole("dialog", { name: "Atlas" })).toBeNull();
   act(() => void window.dispatchEvent(new Event(OVERLAY_CLOSED_EVENT)));
-  expect(screen.queryByRole("dialog", { name: "Chief of staff" })).toBeNull();
+  expect(screen.queryByRole("dialog", { name: "Atlas" })).toBeNull();
 });
 
 it("/chief?thread=pinned asks the panel for the pinned thread, shows the conversation and cleans the address", async () => {
@@ -275,7 +275,7 @@ it("/chief?thread=pinned asks the panel for the pinned thread, shows the convers
     nav.path = CHIEF_PATH;
     nav.search = "thread=pinned";
     mount();
-    const sheet = await screen.findByRole("dialog", { name: "Chief of staff" });
+    const sheet = await screen.findByRole("dialog", { name: "Atlas" });
     expect(asked).toHaveBeenCalled();
     expect(nav.replace).toHaveBeenCalledWith(CHIEF_PATH);
     expect(within(sheet).getByRole("tab", { name: "Chat" }).getAttribute("aria-selected")).toBe("true");
@@ -316,12 +316,12 @@ it("a message link through the redirect keeps its target: the address becomes /c
 it("phone: closing the sheet (or leaving the full view) and opening it again is still on the thread that was open", async () => {
   wide = false;
   mount();
-  const openSheet = async () => fireEvent.click(await screen.findByRole("button", { name: /Chief of staff/ }));
+  const openSheet = async () => fireEvent.click(await screen.findByRole("button", { name: /Atlas/ }));
   await openSheet();
   expect((await screen.findByTestId("thread")).getAttribute("data-on")).toBe("chief");
   fireEvent.click(screen.getByRole("button", { name: "Open an earlier thread" }));
   expect(screen.getByTestId("thread").getAttribute("data-on")).toBe("earlier-thread");
-  fireEvent.click(screen.getByRole("button", { name: "Close Chief of staff" }));
+  fireEvent.click(screen.getByRole("button", { name: "Close Atlas" }));
   expect(screen.queryByTestId("thread")).toBeNull();
   await openSheet();
   expect(threadMounts).toBe(2);

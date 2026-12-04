@@ -1,5 +1,5 @@
 /**
- * Home Assistant control policy (owner decision 2026-11-07): what Jarvis may
+ * Home Assistant control policy (owner decision 2026-11-07): what Atlas may
  * call per domain, which calls are high-risk, and how each one is undone.
  */
 import { describe, expect, it } from "vitest";

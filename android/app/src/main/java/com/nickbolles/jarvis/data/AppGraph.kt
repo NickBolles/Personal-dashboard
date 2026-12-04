@@ -34,20 +34,20 @@ class AppGraph(val context: Context, val store: SessionStore = SessionStore(cont
     private val _signedOutReason = MutableStateFlow<String?>(null)
     val signedOutReason = _signedOutReason.asStateFlow()
 
-    private var cachedApi: Pair<Pairing, JarvisApi>? = null
+    private var cachedApi: Pair<Pairing, AtlasApi>? = null
 
-    suspend fun api(): JarvisApi {
-        val p = store.current() ?: throw ApiException(401, "unpaired", "This phone isn't paired with Jarvis")
+    suspend fun api(): AtlasApi {
+        val p = store.current() ?: throw ApiException(401, "unpaired", "This phone isn't paired with Atlas")
         cachedApi?.let { (key, api) -> if (key == p) return api }
-        return JarvisApi(p.server, p.token).also { cachedApi = p to it }
+        return AtlasApi(p.server, p.token).also { cachedApi = p to it }
     }
 
     /** Run a call; a 401 means the device token was revoked, so forget the pairing. */
-    suspend fun <T> call(block: suspend (JarvisApi) -> T): T {
+    suspend fun <T> call(block: suspend (AtlasApi) -> T): T {
         try {
             return block(api())
         } catch (e: ApiException) {
-            if (e.isAuth && e.code != "unpaired") signOutLocally("Jarvis signed this phone out. Pair it again from Settings → Phones.")
+            if (e.isAuth && e.code != "unpaired") signOutLocally("Atlas signed this phone out. Pair it again from Settings → Phones.")
             throw e
         }
     }
@@ -124,7 +124,7 @@ class Resource<T>(
     private val graph: AppGraph,
     private val cacheName: String?,
     private val serializer: KSerializer<T>,
-    private val fetch: suspend (JarvisApi) -> T,
+    private val fetch: suspend (AtlasApi) -> T,
 ) {
     private val _state = MutableStateFlow(Loadable<T>(data = cacheName?.let { graph.store.readCache(it, serializer) }, fromCache = cacheName != null))
     val state: StateFlow<Loadable<T>> = _state.asStateFlow()

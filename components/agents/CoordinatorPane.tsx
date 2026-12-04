@@ -16,7 +16,7 @@ import "./agents.css";
 export type { CoordinatorResponse } from "@/components/coordinator/CoordinatorThread";
 
 /**
- * Coordinator entry for an area (map card, area page, Chief of staff slot): a compact ✦ icon
+ * Coordinator entry for an area (map card, area page, Atlas slot): a compact ✦ icon
  * button (N5) with a tooltip and a live dot (working / waiting for you / failed) from the
  * shared agent-runs poll. Opens the pane; sends nothing.
  */

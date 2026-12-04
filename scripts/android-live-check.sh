@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the Android client (LiveServerTest) against a real Jarvis server + mock upstreams.
+# Runs the Android client (LiveServerTest) against a real Atlas server + mock upstreams.
 # Needs a production build (npm run build) and the Android SDK (ANDROID_HOME).
 set -euo pipefail
 cd "$(dirname "$0")/.."

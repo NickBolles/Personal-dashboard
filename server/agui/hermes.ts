@@ -1,7 +1,7 @@
 /**
  * Hermes → AG-UI 1.0 adapter (Coordinators C1).
  *
- * Input: Jarvis' normalized Hermes run events (`RunEvent`, from
+ * Input: Atlas' normalized Hermes run events (`RunEvent`, from
  * integrations/hermes/normalize.ts, already scrubbed). Output: AG-UI events
  * typed with `@ag-ui/core` only (no CopilotKit runtime).
  *
@@ -212,7 +212,7 @@ export class HermesAguiTranslator {
           );
         if (e.status !== "completed" && e.status !== "success") {
           // AG-UI FINISHED (even without outcome) means success. Close with an explicit
-          // source-state/error code instead; the Jarvis reader retains unknown/cancelled as-is.
+          // source-state/error code instead; the Atlas reader retains unknown/cancelled as-is.
           out.push(
             this.ev({
               type: EventType.SUBAGENT_ERROR,

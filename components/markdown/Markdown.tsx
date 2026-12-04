@@ -6,7 +6,7 @@ import { createContext, Fragment, useContext, useState, type ReactNode } from "r
 export const MarkdownLinkRenderer = createContext<((href: string, label: ReactNode) => ReactNode) | null>(null);
 /**
  * Optional surface-specific renderer for a D-n / R-n reference in prose (a decision or a run). Without one the
- * reference stays plain text, exactly as written. With one (the Chief of staff thread), it becomes a chip that
+ * reference stays plain text, exactly as written. With one (Atlas thread), it becomes a chip that
  * jumps to the thing. Never applied inside code or link labels.
  */
 export const MarkdownRefRenderer = createContext<((ref: string) => ReactNode) | null>(null);
@@ -26,7 +26,7 @@ function RenderedLink({ href, children }: { href: string; children: ReactNode })
 }
 
 /**
- * Safe Markdown for every Jarvis surface that shows model or user text: chat
+ * Safe Markdown for every Atlas surface that shows model or user text: chat
  * messages, AI reports, work packets/handoffs. No dependency and no
  * dangerouslySetInnerHTML: the text is parsed into React elements, so raw HTML
  * is shown as text. Links are http(s)/mailto or same-origin paths only; images

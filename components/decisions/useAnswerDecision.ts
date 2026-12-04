@@ -18,7 +18,7 @@ import type { Decision } from "@/lib/cw-decisions";
 import type { DecisionsResponse as InboxResponse } from "@/lib/decisions";
 import { answerGate, type DecisionView } from "@/lib/decision-view";
 
-/** The Chief of staff queue (GET /api/coordinator/decisions?state=open). */
+/** Atlas queue (GET /api/coordinator/decisions?state=open). */
 export const DECISIONS_KEY = ["work", "coordinator", "decisions"] as const;
 /** The "Needs you" inbox (GET /api/work/decisions): decisions plus approvals, proposals and stalled runs. */
 export const INBOX_KEY = ["work", "decisions"] as const;
@@ -132,7 +132,7 @@ export type DecisionNotice = { id: string; text: string; undoLabel?: string; und
 export type AnswerOptions = { confirmed?: boolean; index?: number };
 
 export type DecisionFlow = ReturnType<typeof useDecisionFlowController>;
-/** Shared by a surface that draws the same decisions in two places (the Chief of staff list and detail). */
+/** Shared by a surface that draws the same decisions in two places (Atlas list and detail). */
 export const DecisionFlowContext = createContext<DecisionFlow | null>(null);
 
 /**
@@ -348,7 +348,7 @@ export function useDecisionFlowController({ keepReceipts = false }: { keepReceip
   };
 }
 
-/** The surface's shared flow when one is provided (the Chief of staff panel), else one of its own. */
+/** The surface's shared flow when one is provided (Atlas panel), else one of its own. */
 export function useDecisionFlow(options?: { keepReceipts?: boolean }) {
   const shared = useContext(DecisionFlowContext);
   const local = useDecisionFlowController(options);

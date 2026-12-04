@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), back: vi.fn() }),
 }));
-// No Chief of staff area, no decisions, no runs: these tests are about the sheet and the tray themselves.
+// No Atlas area, no decisions, no runs: these tests are about the sheet and the tray themselves.
 vi.mock("@/lib/client/api", () => ({
   api: {
     get: vi.fn(async (path: string) => {
@@ -68,8 +68,8 @@ it.each([OPEN_PALETTE_EVENT, QUICK_ACTION_MANAGE])("dismisses the native phone s
       <GlobalCoordinator />
     </QueryClientProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Chief of staff" }));
-  const sheet = screen.getByRole("dialog", { name: "Chief of staff" });
+  fireEvent.click(screen.getByRole("button", { name: "Atlas" }));
+  const sheet = screen.getByRole("dialog", { name: "Atlas" });
   expect(sheet.hasAttribute("open")).toBe(true);
   act(() => {
     window.dispatchEvent(new Event(event));
@@ -87,17 +87,17 @@ function openSheet() {
       <GlobalCoordinator />
     </QueryClientProvider>,
   );
-  const tray = screen.getByRole("button", { name: "Chief of staff" });
+  const tray = screen.getByRole("button", { name: "Atlas" });
   const open = () => {
     fireEvent.click(tray);
-    const sheet = screen.getByRole("dialog", { name: "Chief of staff" });
+    const sheet = screen.getByRole("dialog", { name: "Atlas" });
     // jsdom lays nothing out: give the sheet a height so a drag has something to measure against
     vi.spyOn(sheet, "getBoundingClientRect").mockReturnValue({ top: 168, bottom: 768, left: 0, right: 368, width: 368, height: 600, x: 0, y: 168 } as DOMRect);
     return sheet;
   };
   return { ...view, open, sheet: open() };
 }
-const grabBar = () => screen.getByRole("button", { name: "Close Chief of staff sheet" });
+const grabBar = () => screen.getByRole("button", { name: "Close Atlas sheet" });
 const isOpen = () => !!screen.queryByRole("dialog");
 /** A slow drag (no flick): press, move in steps of at most 60 px 400 ms apart, release. */
 function drag(on: HTMLElement, by: number) {
@@ -117,7 +117,7 @@ it("the phone sheet has a grab bar that says what a tap does, and the header clo
   expect(screen.queryByRole("button", { name: /^(Full|Half) height$/ })).toBeNull();
   expect(grabBar().title).toBe("Drag down to close");
   expect(sheet.firstElementChild?.contains(grabBar())).toBe(true);
-  const close = screen.getByRole("button", { name: "Close Chief of staff" });
+  const close = screen.getByRole("button", { name: "Close Atlas" });
   expect(close.hasAttribute("data-gc-close")).toBe(true);
   // a chevron, not a cross: the sheet collapses back into the tray
   expect(close.querySelector("svg")).toBeTruthy();
@@ -173,12 +173,12 @@ it("the sheet's header drags it closed too, but a press on the close control in 
   const { sheet } = openSheet();
   const header = sheet.querySelector<HTMLElement>("header.gc-head")!;
   expect(header.hasAttribute("data-sheet-drag")).toBe(true);
-  const close = screen.getByRole("button", { name: "Close Chief of staff" });
+  const close = screen.getByRole("button", { name: "Close Atlas" });
   expect(close.hasAttribute("data-sheet-nodrag")).toBe(true);
   drag(close, 400);
   expect(sheet.style.transform).toBe("");
   expect(isOpen()).toBe(true);
-  drag(screen.getByRole("heading", { name: "Chief of staff" }), 400);
+  drag(screen.getByRole("heading", { name: "Atlas" }), 400);
   await vi.waitFor(() => expect(isOpen()).toBe(false));
 });
 
@@ -212,12 +212,12 @@ it("a long press on the phone tray goes straight to a tab", () => {
     </QueryClientProvider>,
   );
   expect(screen.queryByRole("menu")).toBeNull();
-  fireEvent.contextMenu(screen.getByRole("button", { name: "Chief of staff" }), { clientX: 40, clientY: 700 });
-  const menu = screen.getByRole("menu", { name: "Open Chief of staff at" });
+  fireEvent.contextMenu(screen.getByRole("button", { name: "Atlas" }), { clientX: 40, clientY: 700 });
+  const menu = screen.getByRole("menu", { name: "Open Atlas at" });
   expect(Array.from(menu.querySelectorAll('[role="menuitem"]')).map((i) => i.textContent)).toEqual(["Chat", "Tasks"]);
   fireEvent.click(screen.getByRole("menuitem", { name: "Tasks" }));
   expect(screen.queryByRole("menu")).toBeNull();
-  const sheet = screen.getByRole("dialog", { name: "Chief of staff" });
+  const sheet = screen.getByRole("dialog", { name: "Atlas" });
   expect(sheet.hasAttribute("open")).toBe(true);
   expect(screen.getByRole("tab", { name: /^Tasks/ }).getAttribute("aria-selected")).toBe("true");
 });

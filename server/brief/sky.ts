@@ -81,7 +81,7 @@ function sourceStars(user: CurrentUser, date: string, timezone: string, now: Dat
  * Today's sky for one person: a star for each task finished today (settled work,
  * Skylight chores, Google Tasks), a dot for each question answered today, and a
  * glow for each insight still waiting (open, or put off until a day that has come). Everything is read from
- * Jarvis' own tables and the cached source snapshots: no upstream, no model.
+ * Atlas' own tables and the cached source snapshots: no upstream, no model.
  * The day is the household's local day; a task done and then reopened the same
  * day is no longer done, so it leaves no star.
  */

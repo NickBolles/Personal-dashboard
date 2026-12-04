@@ -17,7 +17,7 @@ function pathOf(byId: Map<string, WorkItem>, id: string) {
   return parts.join(" › ");
 }
 
-/** Everything in flight + recent conversations, from Jarvis's own data only. */
+/** Everything in flight + recent conversations, from Atlas's own data only. */
 export async function resumeHub(user: CurrentUser, opts: { revalidate?: boolean } = {}, now = Date.now()): Promise<ResumeResponse> {
   const items = listItems(user.id);
   const byId = new Map(items.map((i) => [i.id, i]));

@@ -144,7 +144,7 @@ test("controls are disabled offline and never queued", async ({ page, context })
   await context.setOffline(false);
 });
 
-test("ask Hermes about my home attaches a snapshot of what Jarvis sees", async ({ page, request }) => {
+test("ask Hermes about my home attaches a snapshot of what Atlas sees", async ({ page, request }) => {
   await setHa(request, "cover.garage_door", "open", 30);
   await page.goto("/home-control");
   await expect(page.locator("section[aria-labelledby=ctl-h] li").first()).toBeVisible();

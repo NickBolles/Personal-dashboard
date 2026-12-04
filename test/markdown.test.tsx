@@ -96,7 +96,7 @@ describe("Markdown renderer", () => {
 });
 
 describe("D-n / R-n references in prose (MarkdownRefRenderer)", () => {
-  /** A surface that draws references as chips (the Chief of staff thread does, with a button that jumps to the thing). */
+  /** A surface that draws references as chips (Atlas thread does, with a button that jumps to the thing). */
   const chips = (t: string) =>
     renderToStaticMarkup(
       <MarkdownRefRenderer.Provider value={(ref) => <mark data-ref={ref}>{ref}</mark>}>

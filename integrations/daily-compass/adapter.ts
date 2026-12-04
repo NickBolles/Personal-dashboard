@@ -32,7 +32,7 @@ const remoteSchema = z.object({
   tomorrow: tomorrowSchema,
 });
 
-/** Hermes-owned Daily Compass: the structured answer Jarvis requires. */
+/** Hermes-owned Daily Compass: the structured answer Atlas requires. */
 const hermesSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   completed: z.boolean(),

@@ -40,7 +40,7 @@ import { recentJournal, type JournalEntry } from "./journal";
  * Earlier briefs are quoted back (how picks went, small steps, feedback). Each
  * quote is checked against the rules as they are NOW, not as they were the day
  * it was written: a task from a source since switched off, or work since moved
- * into an AI-excluded area, is left out, and so is anything Jarvis can no
+ * into an AI-excluded area, is left out, and so is anything Atlas can no
  * longer place.
  */
 
@@ -412,7 +412,7 @@ export function renderContext(c: BriefContext): string {
 
   const sections = [
     block(
-      "things you may pick: ref | bucket | where | title | due | why Jarvis ranks it there",
+      "things you may pick: ref | bucket | where | title | due | why Atlas ranks it there",
       c.candidates.map(
         ({ ref, action: a, bucket }) =>
           `${ref} | ${bucket} | ${line(a.sourceLabel ?? a.source, 40)} | ${line(a.title)} | ${when(a, c.today, tz)} | ${line((a.why ?? []).join("; "), 140) || "-"}`,

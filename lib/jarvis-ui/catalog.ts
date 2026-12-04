@@ -29,7 +29,7 @@ const str = (max: number = LIMITS.stringChars) => z.string().max(max);
 const label = str(200);
 const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 
-/** Opaque Jarvis refs the model copies from CONTEXT. Resolved server-side; never trusted for titles. */
+/** Opaque Atlas refs the model copies from CONTEXT. Resolved server-side; never trusted for titles. */
 export const TODO_REF = /^todo:[A-Za-z0-9_.:@=+/-]{1,300}$/;
 export const ITEM_REF = /^item:[A-Za-z0-9_-]{1,80}$/;
 export const todoRef = z.string().regex(TODO_REF, "Unknown todo ref");
@@ -38,7 +38,7 @@ export const anyRef = z.union([todoRef, itemRef]);
 /** `pr:owner/repo#123`: hydrated from GitHub (checks, reviews, readiness); only PRs linked to your own items resolve. */
 export const PR_REF = /^pr:[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}#\d{1,9}$/;
 export const prRef = z.string().regex(PR_REF, "Unknown PR ref");
-/** Jarvis-computed numbers (spec §12a): the model names a metric, Jarvis supplies the value. Finance has none. */
+/** Atlas-computed numbers (spec §12a): the model names a metric, Atlas supplies the value. Finance has none. */
 export const METRICS = ["ai_spend_today", "ai_spend_7d", "items_done_14d", "overdue_count"] as const;
 export type MetricId = (typeof METRICS)[number];
 export const metricRef = z.enum(METRICS.map((m) => `metric:${m}`) as [`metric:${MetricId}`, ...`metric:${MetricId}`[]]);
@@ -274,7 +274,7 @@ export const COMPONENTS = {
         .max(30),
     })
     .strict(),
-  /** Static (model estimate, labelled as such) or `{metric}` (Jarvis-computed, live). */
+  /** Static (model estimate, labelled as such) or `{metric}` (Atlas-computed, live). */
   Gauge: z.union([
     z.object({ metric: metricRef, label: label.optional() }).strict(),
     z.object({ label, value: z.number().finite().min(0), max: z.number().finite().positive(), unit: str(12).optional(), note: str(200).optional() }).strict(),
@@ -325,14 +325,14 @@ export const CONTAINERS: ReadonlySet<ComponentName> = new Set(["Stack", "Section
 export type PropsOf<N extends ComponentName> = z.infer<(typeof COMPONENTS)[N]>;
 
 export type UIElement = { type: ComponentName; props: Record<string, unknown>; children?: string[] };
-export type JarvisSpec = { v: 1; catalog: typeof CATALOG_ID; root: string; elements: Record<string, UIElement> };
+export type AtlasSpec = { v: 1; catalog: typeof CATALOG_ID; root: string; elements: Record<string, UIElement> };
 
 /** One-line summaries used by the prompt and docs. */
 export const COMPONENT_DOCS: Record<ComponentName, string> = {
   DecisionMatrix:
     "{title,ref:item,criteria:[{id,label,weight:1–3}],options:[{id,label,consequence?,scores:{criterionId:1–5}}]} scores are model estimates; weights local; pick stages nextAction",
   Gantt: "{title,rows:[{ref:item,start?:YYYY-MM-DD,milestone?}],from?,to?} ≤30; live dates only; reschedule stages targetDate",
-  BarChart: "{metric,label?} bars from a Jarvis series only",
+  BarChart: "{metric,label?} bars from an Atlas series only",
   ApprovalQueue: "{title?} read-only owner approvals, decisions and staged surfaces",
   Form: "{title,fields:[{id,label,kind:text|textarea|scale|choice|toggle,options?:[{value,label}],required?,proposed?}],submit:{label,creates?:[{parentRef,titleField,splitLines?,maxItems?:1–3}],updates?:[item.update intent]}} ≤12 fields; without creates/updates: one reviewed conversation reply with all cards/forms; otherwise submit stages writes",
   Stack: "{direction?: column|row, gap?: sm|md} + children",
@@ -345,10 +345,10 @@ export const COMPONENT_DOCS: Record<ComponentName, string> = {
   DecisionCard:
     "{id?, title, decisionRef?:D-n, context?, required?:true, allowOther?:false, options:[{id, label, consequence?, recommended?, intent?}]} without intents: local selection, one reviewed chat reply for the whole response; with intents on EVERY option: staged writes, Apply + Undo; never mix",
   Checklist: "{title, steps:[{id, label, detail?, runBy?: you|agent}]} ticks are recorded, never run",
-  Gauge: "{metric} live Jarvis number, or {label, value, max, unit?, note?} as your estimate",
-  Sparkline: "{metric, label?} trend from a Jarvis series",
+  Gauge: "{metric} live Atlas number, or {label, value, max, unit?, note?} as your estimate",
+  Sparkline: "{metric, label?} trend from an Atlas series",
   ApprovalChips: "{title, rows:[{ref, reason?}]} brief rows: Today/Snooze/Skip",
-  WeekPlan: "{weekOf: Monday, days?: 5|7, blocks:[{ref, day: YYYY-MM-DD|null, start?: HH:MM, minutes}]} Jarvis adds calendar events",
+  WeekPlan: "{weekOf: Monday, days?: 5|7, blocks:[{ref, day: YYYY-MM-DD|null, start?: HH:MM, minutes}]} Atlas adds calendar events",
   PRCard: "{ref: pr:owner/repo#n} checks/reviews from GitHub",
   Table: "{columns:[{key,label,align?}], rows:[{ref?, cells:{key: text|number}}]} read-only, ≤50 rows",
   ItemRef: "{ref} inline chip",

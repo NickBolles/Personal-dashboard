@@ -16,7 +16,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * newer server never breaks an older app. contracts/api (JSON fixtures) (recorded by
  * the server tests) is parsed by ContractTest to keep these in sync.
  */
-val JarvisJson = Json {
+val AtlasJson = Json {
     ignoreUnknownKeys = true
     coerceInputValues = true
     explicitNulls = false
@@ -167,7 +167,7 @@ data class HomePayload(
 )
 
 @Serializable
-data class JarvisNotification(
+data class AtlasNotification(
     val id: String,
     val type: String = "",
     val category: String = "info",
@@ -185,7 +185,7 @@ data class JarvisNotification(
 )
 
 @Serializable
-data class NotificationsResponse(val notifications: List<JarvisNotification> = emptyList(), val unread: Int = 0)
+data class NotificationsResponse(val notifications: List<AtlasNotification> = emptyList(), val unread: Int = 0)
 
 @Serializable
 data class UnreadCount(val unread: Int = 0)
@@ -320,7 +320,7 @@ data class SourceData(
     val extra: JsonObject? = null,
 ) {
     val health: HomeHealth?
-        get() = extra?.get("health")?.let { runCatching { JarvisJson.decodeFromJsonElement(HomeHealth.serializer(), it) }.getOrNull() }
+        get() = extra?.get("health")?.let { runCatching { AtlasJson.decodeFromJsonElement(HomeHealth.serializer(), it) }.getOrNull() }
 }
 
 @Serializable
@@ -428,7 +428,7 @@ sealed interface RunEvent {
 
     companion object {
         fun parse(data: String): RunEvent? {
-            val o = runCatching { JarvisJson.parseToJsonElement(data) as? JsonObject }.getOrNull() ?: return null
+            val o = runCatching { AtlasJson.parseToJsonElement(data) as? JsonObject }.getOrNull() ?: return null
             fun s(k: String) = o[k]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
             val seq = o["seq"]?.jsonPrimitive?.intOrNull
             return when (val type = s("type")) {

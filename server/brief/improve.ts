@@ -26,7 +26,7 @@ import { getBriefSettings, saveBriefSettings } from "./store";
 
 /**
  * "Improve" on the brief: the person says what should change and an agent takes
- * it from there. Jarvis files it as an item under an area, opens a Hermes
+ * it from there. Atlas files it as an item under an area, opens a Hermes
  * conversation with that area's agent under the item, and sends the request as
  * the first message, exactly as if the person had typed it in that chat. The
  * agent works with the tools and limits it already has; nothing here gives it more.
@@ -52,13 +52,13 @@ export function eligibleAreas(items: WorkItem[]) {
 
 /**
  * Where a request goes unless the person says otherwise: the area they picked
- * last time, else an area called "Jarvis", else the portfolio coordinator's
+ * last time, else an area called "Atlas", else the portfolio coordinator's
  * area. Null means Miscellaneous (Hermes' default profile).
  */
 export function improveArea(user: CurrentUser, items: WorkItem[] = listItems(user.id)): WorkItem | null {
   const areas = eligibleAreas(items);
   const saved = getBriefSettings(user.id).improveAreaId;
-  const named = areas.find((a) => a.id === saved) ?? areas.find((a) => a.title.trim().toLowerCase() === "jarvis");
+  const named = areas.find((a) => a.id === saved) ?? areas.find((a) => ["atlas", "jarvis"].includes(a.title.trim().toLowerCase()));
   if (named) return named;
   const chief = globalCoordinatorArea(user)?.id;
   return areas.find((a) => a.id === chief) ?? null;
@@ -113,7 +113,7 @@ export function recentRows(userId: string): Row[] {
   return getDb().select().from(I).where(eq(I.userId, userId)).orderBy(desc(I.createdAt)).limit(40).all();
 }
 
-/** Requests whose item is still open, newest first. Reads Jarvis' own records only. */
+/** Requests whose item is still open, newest first. Reads Atlas' own records only. */
 export function openImprovements(user: CurrentUser, items: WorkItem[] = listItems(user.id)): BriefImprovementView[] {
   const rows = recentRows(user.id);
   if (!rows.length) return [];
@@ -169,13 +169,13 @@ export function resultFor(user: CurrentUser, row: Row): { improvement: BriefImpr
 /** What the agent is sent: the person's words, and the item that tracks them. */
 export function improvePrompt(text: string, item: Pick<WorkItem, "id" | "title">) {
   return [
-    "I want to change how Jarvis works for me. I am asking from my daily brief (the Home screen).",
+    "I want to change how Atlas works for me. I am asking from my daily brief (the Home screen).",
     `What I want:\n${text}`,
-    `This is tracked as the Jarvis item "${item.title}" (id ${item.id}). Work out what it takes, ask me whenever a decision is mine to make, and keep that item up to date as you go. This is a request to change the app, not to rewrite today's brief.`,
+    `This is tracked as the Atlas item "${item.title}" (id ${item.id}). Work out what it takes, ask me whenever a decision is mine to make, and keep that item up to date as you go. This is a request to change the app, not to rewrite today's brief.`,
   ].join("\n\n");
 }
 
-/** Take a request back out of the tree: its conversation, and its item when Jarvis made that item for it. */
+/** Take a request back out of the tree: its conversation, and its item when Atlas made that item for it. */
 function putBack(user: CurrentUser, itemId: string | null, sessionId: string | null, correlationId: string) {
   try {
     const node = sessionId ? conversationNodes(user.id).get(sessionId) : null;
@@ -190,7 +190,7 @@ export type Launch = {
   clientKey: string;
   /** the item the conversation is filed under */
   item: WorkItem;
-  /** Jarvis made `item` for this request (Undo and a failed start archive it again) */
+  /** Atlas made `item` for this request (Undo and a failed start archive it again) */
   ownsItem: boolean;
   /** the conversation's title */
   title: string;
@@ -236,9 +236,9 @@ export async function launch(user: CurrentUser, l: Launch, correlationId: string
     const modeHint = mode && mode.trim().toLowerCase() !== onProfile ? mode : null;
     const areaInstructions =
       where && s && (modeHint || s.instructions)
-        ? [`Jarvis area: ${where.area.title}.`, modeHint ? `Agent mode: ${modeHint}.` : "", s.instructions ?? ""].filter(Boolean).join(" ")
+        ? [`Atlas area: ${where.area.title}.`, modeHint ? `Agent mode: ${modeHint}.` : "", s.instructions ?? ""].filter(Boolean).join(" ")
         : undefined;
-    // Where it is filed and whether the agent has Jarvis tools, and no more: not the open items under it. A
+    // Where it is filed and whether the agent has Atlas tools, and no more: not the open items under it. A
     // sparkle on an initiative sends that one task, never its child tasks and notes; Improve sends only the words.
     const filed = filedChatContext(user, sessionId, onProfile, { snapshot: false });
     const instructions = maskAccountNumbers(maskSecrets([areaInstructions, filed].filter(Boolean).join("\n\n")).text);

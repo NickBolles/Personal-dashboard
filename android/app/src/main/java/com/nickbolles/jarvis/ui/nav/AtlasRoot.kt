@@ -70,7 +70,7 @@ import com.nickbolles.jarvis.ui.screens.SearchScreen
 import com.nickbolles.jarvis.ui.screens.SettingsScreen
 import com.nickbolles.jarvis.ui.screens.SkylightScreen
 import com.nickbolles.jarvis.ui.screens.TodosScreen
-import com.nickbolles.jarvis.ui.theme.JarvisTheme
+import com.nickbolles.jarvis.ui.theme.AtlasTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -116,11 +116,11 @@ private val TABS = listOf(
 )
 
 @Composable
-fun JarvisRoot(requests: MutableStateFlow<LaunchRequest?>) {
+fun AtlasRoot(requests: MutableStateFlow<LaunchRequest?>) {
     val graph = AppGraph.get(LocalContext.current)
     val prefs by graph.prefs.state.collectAsState()
     val layout = prefs.data?.layout ?: Layout()
-    JarvisTheme(theme = layout.theme, dynamicColor = layout.dynamicColor, density = layout.density) {
+    AtlasTheme(theme = layout.theme, dynamicColor = layout.dynamicColor, density = layout.density) {
         val pairing by graph.pairingState.collectAsState()
         val request by requests.collectAsState()
         val signedOut by graph.signedOutReason.collectAsState()
@@ -166,7 +166,7 @@ private fun MainScaffold(graph: AppGraph, requests: MutableStateFlow<LaunchReque
                 when {
                     href.startsWith("http://") || href.startsWith("https://") ->
                         runCatching { graph.context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(href)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    else -> Routes.fromPath(href)?.let { navigate(it) } ?: message("That opens in Jarvis on the web")
+                    else -> Routes.fromPath(href)?.let { navigate(it) } ?: message("That opens in Atlas on the web")
                 }
             }
         }

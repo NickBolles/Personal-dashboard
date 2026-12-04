@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## UI rules (all agents: Claude, Codex, Copilot, Hermes)
 
-Jarvis UI is built ONLY from the component library `@/components/ui` (docs/ui-library.md), which implements the design system (docs/design-system.md: Command Center + Tide/Lagoon tokens). `npm run lint` enforces this (`eslint-rules/jarvis-ui.mjs`); existing legacy call sites are baselined in `eslint-suppressions.json` and must only shrink.
+Atlas UI is built ONLY from the component library `@/components/ui` (docs/ui-library.md), which implements the design system (docs/design-system.md: Command Center + Tide/Lagoon tokens). `npm run lint` enforces this (`eslint-rules/jarvis-ui.mjs`); existing legacy call sites are baselined in `eslint-suppressions.json` and must only shrink.
 
 - Always import UI from `@/components/ui` (never `@/components/ui/kit`, `/legacy`, `/IconAction`). Never use native `<select>`, `<button>`, `<input>` (except file/hidden) or `<textarea>`: use `SelectPicker`/`MetaPicker`/`DuePicker`, `Button`/`IconButton`/`ChipButton`/`Menu`, `Field` + `Input`/`Textarea`, `Checkbox`/`Toggle`/`Segmented`, `Tabs`.
 - Tokens only: no hex colours, no Tailwind arbitrary values (`text-[13px]`); `x-[var(--token)]` is fine. Blue = you act, Lagoon teal (`--ai`) = agent, dashed teal = proposed.

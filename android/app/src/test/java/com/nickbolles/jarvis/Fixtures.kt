@@ -1,6 +1,6 @@
 package com.nickbolles.jarvis
 
-import com.nickbolles.jarvis.data.JarvisJson
+import com.nickbolles.jarvis.data.AtlasJson
 import java.io.File
 import java.time.Instant
 import kotlinx.serialization.KSerializer
@@ -11,7 +11,7 @@ object Fixtures {
 
     fun text(name: String): String = File(dir, name).readText()
 
-    fun <T> load(name: String, serializer: KSerializer<T>): T = JarvisJson.decodeFromString(serializer, text("$name.json"))
+    fun <T> load(name: String, serializer: KSerializer<T>): T = AtlasJson.decodeFromString(serializer, text("$name.json"))
 
     /** "Now" for screenshots: when the fixtures were recorded, so relative times are stable. */
     val now: Instant by lazy {

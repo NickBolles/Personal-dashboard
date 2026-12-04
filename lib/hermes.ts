@@ -45,7 +45,7 @@ export type RunEvent =
   | {
       type: "run.queued";
       seq?: number;
-      /** "connections": Jarvis is waiting for a free Hermes connection (the run itself was accepted). */ reason?: "connections";
+      /** "connections": Atlas is waiting for a free Hermes connection (the run itself was accepted). */ reason?: "connections";
     }
   | { type: "text.delta"; seq?: number; delta: string }
   | { type: "commentary"; seq?: number; text: string }
@@ -92,7 +92,7 @@ export type SessionSummary = {
   readOnly?: boolean;
   source?: string;
   model?: string;
-  /** Jarvis-side lineage when a fork was approximated ("fork from here") */
+  /** Atlas-side lineage when a fork was approximated ("fork from here") */
   forkedFromSessionId?: string;
   forkedFromMessageId?: string;
   /** Hermes profile this conversation runs on (Settings → Agents routing); absent = default profile */
@@ -115,9 +115,9 @@ export type RunView = {
   pendingSteer?: string;
   pendingApproval?: ApprovalRequest;
   pendingClarify?: ClarifyRequest;
-  /** Hermes no longer has this run: what is shown is Jarvis's own record, so nothing about how it ended is known. */
+  /** Hermes no longer has this run: what is shown is Atlas's own record, so nothing about how it ended is known. */
   forgotten?: true;
-  /** Secrets Jarvis removed from this message before it reached AI (hints like "password: …", never the value). */
+  /** Secrets Atlas removed from this message before it reached AI (hints like "password: …", never the value). */
   masked?: string[];
 };
 

@@ -22,7 +22,7 @@ type ImportResult =
   { ok: true; id: string; slug: string; duplicate: boolean; areaFound: boolean } | { ok: false; code: string; issues: { path: string; message: string }[] };
 type AreaRow = { id: string; title: string; kind: string; parentId: string | null; archived?: boolean; settings?: { aiPolicy?: string } | null };
 
-/** Area paths as the workflow definition names them ("Faith", "Work/Jarvis"). */
+/** Area paths as the workflow definition names them ("Faith", "Work/Atlas"). */
 function areaPaths(items: AreaRow[]): string[] {
   const byId = new Map(items.map((i) => [i.id, i]));
   const path = (i: AreaRow): string => {

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Jarvis Command Center — design tokens v1 (2026-10-28)
+ * Atlas Command Center — design tokens v1 (2026-10-28)
  * Base: jarvis-design.html (v0 "Command Center · Design Spec v1").
  * Theme: jarvis-sea.html "Tide with Lagoon text" (pine → sea orb, solid Lagoon teal for agents).
  * Canonical spec: DESIGN-SYSTEM.md (same folder). Repo copy: this block of app/globals.css (PR1). Keep in sync with /opt/data/worktrees/jarvis-v0-design/tokens.css.
@@ -1020,7 +1020,7 @@
   color: var(--bg);
   text-decoration: underline;
 }
-/* Ask Jarvis dock seated in the 44px header row: a flat 32px field, not a floating pill. */
+/* Ask Atlas dock seated in the 44px header row: a flat 32px field, not a floating pill. */
 @media (min-width: 1024px) {
   .jv-dock-inline [data-testid="dock-orb"] {
     min-height: 32px;
@@ -1232,7 +1232,7 @@
   }
 }
 /* Household glance: one card; hairlines between cells (side by side when Today is one column, stacked in
-   its side column). Container query on the Today <Page>: the Chief of staff rail narrows the page on desktop. */
+   its side column). Container query on the Today <Page>: Atlas rail narrows the page on desktop. */
 @container (min-width: 592px) and (max-width: 779px) {
   .jv-glance > li + li {
     border-top: 0;

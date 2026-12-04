@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Online backup of Jarvis-owned data (SQLite + encryption key + capture/chat attachments).
+// Online backup of Atlas-owned data (SQLite + encryption key + capture/chat attachments).
 //   docker compose exec jarvis node scripts/backup.mjs            → /data/backups/<timestamp>/
 //   node scripts/backup.mjs --out ./my-backups                    (local)
-// Restore: stop Jarvis, copy jarvis.db (+ secret.key if you don't use JARVIS_SECRET_KEY, captures/ and chat-files/) back into the data dir, start.
+// Restore: stop Atlas, copy jarvis.db (+ secret.key if you don't use JARVIS_SECRET_KEY, captures/ and chat-files/) back into the data dir, start.
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";

@@ -9,7 +9,7 @@ import { planPortfolioImport, type PortfolioMap } from "@/lib/portfolio-import";
 let user: CurrentUser;
 let portfolio: string;
 const map: PortfolioMap = {
-  projects: [{ id: "jarvis", name: "Jarvis" }],
+  projects: [{ id: "jarvis", name: "Atlas" }],
   nodes: [{ p: "jarvis", t: "Imported work", s: "backlog" }],
 };
 const row = (id: string) => getDb().select().from(schema.workItems).where(eq(schema.workItems.id, id)).get();
@@ -27,7 +27,7 @@ describe("portfolio import regression coverage", () => {
     expect(first.applied?.created).toBe(2);
     expect(importPortfolioMap(user, map, { apply: true }, "test").applied).toEqual({ created: 0, updated: 0, links: 0 });
     const general = createItem(user, { kind: "area", title: "General Dev" }, "test");
-    createItem(user, { kind: "project", parentId: general.id, title: "Jarvis" }, "test");
+    createItem(user, { kind: "project", parentId: general.id, title: "Atlas" }, "test");
     const again = importPortfolioMap(user, { ...map, nodes: [{ ...map.nodes[0], g: "Follow ups" }] }, { apply: true }, "test");
     expect(again.applied).toEqual({ created: 0, updated: 1, links: 0 });
     expect(
@@ -40,7 +40,7 @@ describe("portfolio import regression coverage", () => {
   });
 
   it("unions nodes matching one item into one update, one link insert and one original tag snapshot", () => {
-    const project = createItem(user, { kind: "project", parentId: portfolio, title: "Jarvis" }, "test");
+    const project = createItem(user, { kind: "project", parentId: portfolio, title: "Atlas" }, "test");
     const target = createItem(user, { kind: "thread", parentId: project.id, title: "Existing work" }, "test");
     getDb()
       .update(schema.workItems)
@@ -76,7 +76,7 @@ describe("portfolio import regression coverage", () => {
         projects: [
           {
             id: "jarvis",
-            name: "Jarvis",
+            name: "Atlas",
             links: [
               ["same host", "HTTPS://EXAMPLE.COM/Doc?Key=Value"],
               ["path case", "https://example.com/doc?Key=Value"],
@@ -91,7 +91,7 @@ describe("portfolio import regression coverage", () => {
       {
         items: [
           { id: "p", parentId: null, kind: "area", title: "Portfolio", archived: false, tags: [] },
-          { id: "j", parentId: "p", kind: "project", title: "Jarvis", archived: false, tags: [] },
+          { id: "j", parentId: "p", kind: "project", title: "Atlas", archived: false, tags: [] },
         ],
         links: [{ itemId: "j", url: "https://EXAMPLE.com/Doc?Key=Value" }],
       },

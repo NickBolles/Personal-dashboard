@@ -45,10 +45,10 @@ const record = (extra: Partial<ExecutionRecord> = {}): ExecutionRecord => ({
   ...extra,
 });
 const info: CoordinatorResponse = {
-  area: { id: "wk_area", title: "Jarvis" },
+  area: { id: "wk_area", title: "Atlas" },
   agent: { requested: "devchief", profile: "devchief", routed: true, reason: "routed" },
   sessionId: "s1",
-  sessionTitle: "Jarvis coordinator",
+  sessionTitle: "Atlas coordinator",
   excluded: false,
   prompt: "Catch me up",
   lastRunAt: at,
@@ -90,11 +90,11 @@ describe("ActionsTaken", () => {
     const view = render(<ActionsTaken actions={[]} />, { wrapper });
     expect(screen.queryByTestId("actions-taken")).toBeNull();
     const title = "A deliberately long policy title that stays available to assistive technology";
-    view.rerender(<ActionsTaken actions={[action({ title })]} compact areaHint="Jarvis" />);
+    view.rerender(<ActionsTaken actions={[action({ title })]} compact areaHint="Atlas" />);
     const chip = screen.getByRole("button", { name: `Created · ${title}` });
     expect(chip.title).toBe(`Created · ${title}`);
     expect(chip.textContent).toBe(`Created · ${title.slice(0, 39)}…`);
-    expect(screen.getByRole("group", { name: "Actions in Jarvis" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Actions in Atlas" })).toBeTruthy();
     // Done = solid agent outline; only something merely proposed keeps the dashed "proposed" outline.
     expect(chip.className).not.toContain("border-dashed");
     view.rerender(<ActionsTaken actions={[action({ kind: "quick_action", label: "Quick action proposed", undoOpId: null })]} />);
@@ -324,8 +324,8 @@ describe("coordinator parity controls", () => {
     fireEvent.change(screen.getByTestId("coordinator-input"), { target: { value: "Fresh scope" } });
     fireEvent.click(screen.getByTestId("coordinator-send"));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith("/api/hermes/sessions/focus_session/runs", expect.objectContaining({ input: "Fresh scope" })));
-    // The thread the panel starts becomes the pinned Chief of staff thread.
+    // The thread the panel starts becomes the pinned Atlas thread.
     expect(api.put).toHaveBeenCalledWith("/api/work/items/wk_area/coordinator", { sessionId: "focus_session" });
-    expect(api.post).toHaveBeenCalledWith("/api/hermes/sessions", { title: "Jarvis coordinator", areaId: "wk_area" });
+    expect(api.post).toHaveBeenCalledWith("/api/hermes/sessions", { title: "Atlas coordinator", areaId: "wk_area" });
   });
 });

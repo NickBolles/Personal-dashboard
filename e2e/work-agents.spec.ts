@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { appPost } from "./helpers";
 
 /**
- * Work from Jarvis batch 2: agent runs on items (mock run states, the item page's Work list), the area
+ * Work from Atlas batch 2: agent runs on items (mock run states, the item page's Work list), the area
  * coordinator pane ("Catch me up" composes, nothing is sent until Send) and
  * #167 (Undo withdraws the pending conversation post). Titles use
  * Plover/Curlew/Dunlin/Whimbrel words no other spec uses.

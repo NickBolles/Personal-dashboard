@@ -95,7 +95,7 @@
 
 /* ---- the status bar under Overview: one line for what is happening; a tap opens Chat ---- */
 /* What the shell floats over the bottom of the page, so that what a task page docks there stays clear of it:
-   the phone bar (76px), the Chief of staff tray above it when it is showing (coordinator.css gives main the same
+   the phone bar (76px), Atlas tray above it when it is showing (coordinator.css gives main the same
    gutter), the tablet's command dock, and nothing on desktop. With the keyboard up the bar and the tray are gone. */
 .jv-shell {
   --task-bottom: 76px;

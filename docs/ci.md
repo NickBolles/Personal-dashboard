@@ -148,7 +148,7 @@ the **E2E selection** job summary. Try it locally: `npm run e2e:select` (diffs a
    route handler, app routes (the page plus its non-shell layouts) → the specs whose `goto`/request URLs reach that route
    (a visited page also covers the pages under it). `a11y.spec.ts` and `visual.spec.ts` are split per test, so only their
    tests that visit an affected URL run.
-4. **App-shell chrome** (code only `app/layout.tsx` / `app/(shell)/layout.tsx` reach: sidebar, palette, Chief of staff
+4. **App-shell chrome** (code only `app/layout.tsx` / `app/(shell)/layout.tsx` reach: sidebar, palette, Atlas
    tray …) shows on every page: it runs the specs of a matching rule, otherwise the full suite.
 5. **Rules** in `selection-map.json` add specs the graph can't see (e.g. Skylight chores on Today). A rule with
    `"replaceGraph": true` replaces the graph's answer for its files (used for chrome). `titles` picks a11y/visual tests by
@@ -182,7 +182,7 @@ carry their trace, screenshots and diffs) and posts the same summary to the job 
 the 10 slowest tests, failing (functional vs snapshot) and flaky tests. It fails if a shard failed or any test failed.
 
 This follows momentumbets/mb-stack (blob per shard → merge → sticky comment + summary). mb-stack also publishes the
-HTML report and traces to a public Cloudflare R2 bucket (`pr-reports/<pr>/<run>/`); Jarvis has no such bucket, so the
+HTML report and traces to a public Cloudflare R2 bucket (`pr-reports/<pr>/<run>/`); Atlas has no such bucket, so the
 report is an artifact. Reports only contain mock data (no real credentials or personal data).
 
 ## Visual baselines

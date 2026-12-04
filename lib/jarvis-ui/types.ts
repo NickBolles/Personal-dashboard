@@ -1,6 +1,6 @@
 /**
  * What POST /api/smart/hydrate returns per ref. Titles, dates and status come
- * from live Jarvis data, never from the model. Unknown, foreign and AI-excluded
+ * from live Atlas data, never from the model. Unknown, foreign and AI-excluded
  * refs come back `unavailable` and get no actions.
  */
 export type HydratedRef =
@@ -103,10 +103,10 @@ export type SmartSettings = {
   calendarWrites: boolean;
 };
 
-/** Jarvis-built workflow surfaces (no model): the brief, the week plan and PR cards. */
+/** Atlas-built workflow surfaces (no model): the brief, the week plan and PR cards. */
 export const BUILT_IN_SURFACE_KINDS = ["brief", "week", "pr"] as const;
 export type BuiltInWorkflowKind = (typeof BUILT_IN_SURFACE_KINDS)[number];
-export type WorkflowResponse = { kind: BuiltInWorkflowKind; sessionId: string; blockIndex: number; spec: import("./catalog").JarvisSpec; builtAt: string };
+export type WorkflowResponse = { kind: BuiltInWorkflowKind; sessionId: string; blockIndex: number; spec: import("./catalog").AtlasSpec; builtAt: string };
 
 export const SMART_CAPABILITY = "jarvis-ui@1";
 

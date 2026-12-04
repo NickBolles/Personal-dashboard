@@ -3,7 +3,7 @@ import type { CoordinatorRunRow } from "./runs-view";
 import { FAILED_ATTENTION_MS, type CoordinatorRun } from "./things";
 
 /**
- * One honest status for the Chief of staff tray, rail strip and tab badges.
+ * One honest status for Atlas tray, rail strip and tab badges.
  *
  * "Stuck" (failed / stalled / waiting / interrupted) is split by whether the owner has seen it:
  * a run that got stuck after the owner last opened Activity is NEW and turns the tray red; one they

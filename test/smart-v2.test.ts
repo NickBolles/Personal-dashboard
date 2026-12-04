@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMPONENTS, type ComponentName, type JarvisSpec, type PropsOf } from "@/lib/jarvis-ui/catalog";
+import { COMPONENTS, type ComponentName, type AtlasSpec, type PropsOf } from "@/lib/jarvis-ui/catalog";
 import { intentInSpec } from "@/lib/jarvis-ui/intents";
 import { formIntents, ganttLayout, matrixIntent, matrixTotals, smartUndoKey } from "@/lib/jarvis-ui/v2";
 import { specRefs, validateSpec } from "@/lib/jarvis-ui/validator";
@@ -23,7 +23,7 @@ const form: PropsOf<"Form"> = {
   fields: [{ id: "next", label: "Next", kind: "textarea", required: true }],
   submit: { label: "Submit", creates: [{ parentRef: "item:iris", titleField: "next", splitLines: true, maxItems: 3 }] },
 };
-const one = (type: ComponentName, props: object): JarvisSpec => ({
+const one = (type: ComponentName, props: object): AtlasSpec => ({
   v: 1,
   catalog: "jarvis-ui@1",
   root: "r",

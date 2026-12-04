@@ -32,7 +32,7 @@ import { activeRun, startTask, steerTask, type TaskRunDeps } from "./task-runs";
 /**
  * Suggestions (task threads H1-H7, docs/home-priorities.md). Written by a channel's coordinator: from a scheduled
  * "Suggest next steps" run (a `suggest` proposal) or in a chat with `jarvis_suggest`. Each must cite the owner's own
- * tasks as evidence; Finance and channels closed to AI are never read or written for. Jarvis never acts on one:
+ * tasks as evidence; Finance and channels closed to AI are never read or written for. Atlas never acts on one:
  * Start (a task) and Send (a steer) are the owner's tap, and Start can be undone.
  */
 
@@ -214,7 +214,7 @@ export function writeSuggestion(user: CurrentUser, channelId: string, profile: s
 }
 
 function whoFor(user: CurrentUser, channel: WorkItem) {
-  return globalCoordinatorArea(user)?.id === channel.id ? "Chief of staff" : `${channel.title} coordinator`;
+  return globalCoordinatorArea(user)?.id === channel.id ? "Atlas" : `${channel.title} coordinator`;
 }
 
 function toSuggestion(user: CurrentUser, r: Row, view: ReturnType<typeof readable>, more: number): Suggestion {

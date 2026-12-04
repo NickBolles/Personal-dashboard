@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { appPost, pickOption } from "./helpers";
 
 /**
- * Work from Jarvis batch 1: /map (area rollups → drill-down with filters) and
+ * Work from Atlas batch 1: /map (area rollups → drill-down with filters) and
  * the Decisions inbox (answer → activity row + Undo). Titles use
  * Pelican/Marigold/Heron/Osprey/Gannet words no other spec uses.
  */
@@ -161,7 +161,7 @@ test("decisions: answer with one tap → activity row + undo, then answer from t
   await expect(row).toBeVisible();
 
   // The row opens the decision card in place. It has no text box of its own (free text goes through the
-  // Chief of staff composer); a choice there answers in one tap too.
+  // Atlas composer); a choice there answers in one tap too.
   await row.getByRole("button", { name: /^Open decision D-\d+:/ }).click();
   const card = page.getByTestId("decision-card").filter({ hasText: question });
   await expect(card).toBeVisible();

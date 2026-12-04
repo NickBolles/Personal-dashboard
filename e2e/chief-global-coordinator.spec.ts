@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { appPost, expectNoHorizontalOverflow } from "./helpers";
 
 /**
- * Expand: /chief is the Chief of staff conversation as the page. It is the shell's one panel at full size (not a
+ * Expand: /chief is Atlas conversation as the page. It is the shell's one panel at full size (not a
  * second copy), so the draft and the place in the thread carry over; wide screens show the conversation beside
  * Tasks; and the pinned thread's own chat address leads here.
  * The file name matches the desktop project's `global-coordinator.spec.ts` pattern. "Whitebeam" is unique to this spec.
@@ -26,7 +26,7 @@ async function stubCoordinator(page: Page) {
         scope: "global",
         agent: { requested: "chiefofstaff", profile: "chiefofstaff", routed: true, reason: "routed" },
         sessionId: "wb-pin",
-        sessionTitle: "Chief of staff",
+        sessionTitle: "Atlas",
         pinned: true,
         excluded: false,
         prompt: "Catch me up",
@@ -55,7 +55,7 @@ async function stubCoordinator(page: Page) {
     if (path.endsWith("/files") || path.endsWith("/links-panel")) return route.fulfill({ json: { files: [], links: [] } });
     if (path === "/api/hermes/sessions") return route.fulfill({ json: { sessions: [], nextOffset: null } });
     return route.fulfill({
-      json: { session: { id: sid, title: "Chief of staff", pinned: false, archived: false }, children: [], links: [], timeline: thread },
+      json: { session: { id: sid, title: "Atlas", pinned: false, archived: false }, children: [], links: [], timeline: thread },
     });
   });
 }
@@ -64,8 +64,8 @@ test("Expand: the same thread at full size keeps the draft and the place; wide s
   const desktop = info.project.name === "desktop";
   await stubCoordinator(page);
   await page.goto("/more");
-  const panel = () => (desktop ? page.getByRole("complementary", { name: "Chief of staff" }) : page.getByRole("dialog", { name: "Chief of staff" }));
-  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Chief of staff", exact: true }).click();
+  const panel = () => (desktop ? page.getByRole("complementary", { name: "Atlas" }) : page.getByRole("dialog", { name: "Atlas" }));
+  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Atlas", exact: true }).click();
   await panel().getByRole("tab", { name: "Chat", exact: true }).click();
   const input = panel().getByTestId("gc-input");
   await input.fill("Whitebeam draft, half written");
@@ -80,7 +80,7 @@ test("Expand: the same thread at full size keeps the draft and the place; wide s
   });
   const reading = await body.evaluate((el) => el.scrollTop);
   expect(reading).toBeGreaterThan(0);
-  await panel().getByRole("button", { name: "Expand Chief of staff" }).click();
+  await panel().getByRole("button", { name: "Expand Atlas" }).click();
   await expect(page).toHaveURL(/\/chief$/);
 
   // Same panel, same words in the composer, same place in the thread.
@@ -118,18 +118,18 @@ test("Expand: the same thread at full size keeps the draft and the place; wide s
   // Leaving goes back to the page the owner came from, with the draft still there.
   await panel().getByRole("button", { name: "Leave full view" }).click();
   await expect(page).toHaveURL(/\/more$/);
-  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Chief of staff", exact: true }).click();
+  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Atlas", exact: true }).click();
   await expect(panel().getByTestId("gc-input")).toHaveValue("Whitebeam draft, half written");
 });
 
-test("the pinned Chief of staff thread's chat address leads to /chief; another conversation keeps its own", async ({ page }, info) => {
+test("the pinned Atlas thread's chat address leads to /chief; another conversation keeps its own", async ({ page }, info) => {
   const headers = { "x-jarvis-csrf": "1" };
   const readGlobal = async () => {
     const res = await page.request.get("/api/work/coordinator/global");
     expect(res.ok(), await res.text()).toBeTruthy();
     return (await res.json()) as { area: { id: string } | null; sessionId?: string | null; pinned?: boolean };
   };
-  // A database with no Chief of staff yet gets one for this test: a top-level area answered by chiefofstaff.
+  // A database with no Atlas yet gets one for this test: a top-level area answered by chiefofstaff.
   let created: string | null = null;
   let coordinator = await readGlobal();
   if (!coordinator.area) {
@@ -140,7 +140,7 @@ test("the pinned Chief of staff thread's chat address leads to /chief; another c
     expect(mode.ok(), await mode.text()).toBeTruthy();
     coordinator = await readGlobal();
   }
-  expect(coordinator.area, "a Chief of staff area").toBeTruthy();
+  expect(coordinator.area, "an Atlas area").toBeTruthy();
   const areaId = coordinator.area!.id;
   const make = async (title: string) => {
     const res = await appPost(page, "/api/hermes/sessions", { title, areaId });
@@ -156,7 +156,7 @@ test("the pinned Chief of staff thread's chat address leads to /chief; another c
   try {
     await page.goto(`/chat/${pinned}`);
     await expect(page).toHaveURL(/\/chief$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Chief of staff" })).toBeAttached();
+    await expect(page.getByRole("heading", { level: 1, name: "Atlas" })).toBeAttached();
     // A message link (feedback inbox: /chat/<id>#msg-<message>) keeps its target through the redirect. This thread
     // has no such message, so the target stays in the address for the thread to resolve.
     await page.goto(`/chat/${pinned}#msg-whitebeam-none`);

@@ -349,7 +349,7 @@ export function startRun(ctx: Ctx, input: { workflowId: string; values: Record<s
 
 /**
  * Run context sent with each turn (#119: Hermes /v1/runs has no per-session
- * system prompt in Jarvis yet, so instructions ride as run context ≤ 4000).
+ * system prompt in Atlas yet, so instructions ride as run context ≤ 4000).
  * The model only sees labels — never coordinates, never the People list.
  */
 export function runContext(def: WorkflowDefinition, version: number, capture: Capture): string {

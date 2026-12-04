@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * UX screenshot harness for the Chief of staff panel and chat, against a running Jarvis
+ * UX screenshot harness for Atlas panel and chat, against a running Atlas
  * (the local demo by default; seed it first with scripts/demo-seed-coordinator.mjs).
  *
  *   node scripts/ux-shots.mjs [--label before] [--out <dir>] [--only phone,desktop] [--seed] [--headed] [--touch]
@@ -50,7 +50,7 @@ const OUT = path.resolve(ROOT, option("out") ?? path.join("test-results", "ux-sh
 const ONLY = option("only")
   ?.split(",")
   .map((s) => s.trim());
-const PANEL_NAME = "Chief of staff";
+const PANEL_NAME = "Atlas";
 
 const VIEWPORTS = [
   // The owner’s device: a Galaxy Z Fold 6 at normal zoom, closed (cover screen) and unfolded.
@@ -129,7 +129,7 @@ async function signIn() {
   if (!passcode) throw new Error("No passcode: set JARVIS_PASSCODE");
   const api = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { "x-jarvis-csrf": "1", origin: BASE } });
   const res = await api.post("/api/auth/login", { data: { passcode } });
-  if (!res.ok()) throw new Error(`Sign-in failed (${res.status()}): is Jarvis running and onboarded at ${BASE}?`);
+  if (!res.ok()) throw new Error(`Sign-in failed (${res.status()}): is Atlas running and onboarded at ${BASE}?`);
   return api;
 }
 
@@ -325,7 +325,7 @@ async function runViewport(browser, vp, storageState, t, report) {
     await shot("home", "top of the page; the tray (phone) or rail (desktop) as it loads");
   });
 
-  await step("chief of staff", async () => {
+  await step("Atlas", async () => {
     await openPanel();
     await shot("cos-opened", vp.viewport.width >= 900 ? "right rail, expanded" : "after tapping the tray's main button");
     let tabs = panel().getByRole("tab");

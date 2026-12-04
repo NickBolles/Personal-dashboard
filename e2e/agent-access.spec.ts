@@ -3,7 +3,7 @@ import { appPost, openItemLog } from "./helpers";
 
 /**
  * Agent access (docs/agent-tools.md): mint a scoped token in Settings → Agents (shown once),
- * call Jarvis MCP with it (create an item), see "by @agent" on the item and in Activity, undo it,
+ * call Atlas MCP with it (create an item), see "by @agent" on the item and in Activity, undo it,
  * then revoke the token and see MCP refuse it. Words ("Spokeshave", "Drawknife") are unique to
  * this spec; names carry a nonce so retries/projects sharing the e2e DB don't collide.
  */

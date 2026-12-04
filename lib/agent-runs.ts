@@ -1,5 +1,5 @@
 /**
- * Agent runs on items (Work from Jarvis batch 2): who is on an item, the live
+ * Agent runs on items (Work from Atlas batch 2): who is on an item, the live
  * state of its linked Hermes runs and AI jobs, its PRs (CI + merge + deploy)
  * and the last report. Pure helpers (unit-tested in test/agent-runs.test.ts);
  * the server aggregates read-only from runs, ai_jobs, ai_reports and work_links.
@@ -19,7 +19,7 @@ export const RUN_LIVE_LABEL: Record<RunLive, string> = {
   idle: "No runs yet",
 };
 
-/** Jarvis `runs.status` (lib/hermes.ts RunPhase) → live state. */
+/** Atlas `runs.status` (lib/hermes.ts RunPhase) → live state. */
 export function liveOfRun(status: string): RunLive {
   switch (status) {
     case "waiting_for_approval":
@@ -71,7 +71,7 @@ export function liveLabel(live: RunLive, approval?: boolean): string {
   return live === "waiting" && approval ? "Waiting for approval" : RUN_LIVE_LABEL[live];
 }
 
-/** Runs an agent registered through Jarvis MCP (jarvis_run_start/update, agent_runs table). */
+/** Runs an agent registered through Atlas MCP (jarvis_run_start/update, agent_runs table). */
 export const AGENT_RUN_STATES = ["running", "waiting", "done", "failed", "interrupted"] as const;
 export type AgentRunState = (typeof AGENT_RUN_STATES)[number];
 export const AGENT_RUN_LABEL: Record<AgentRunState, string> = {
@@ -206,7 +206,7 @@ export type ItemAgentInfo = {
   approval?: boolean;
   /** when the deciding run started/finished */
   liveAt: string | null;
-  /** A turn is in flight in one of the task's chats right now (a run Jarvis started there), or an AI action on it: since when. */
+  /** A turn is in flight in one of the task's chats right now (a run Atlas started there), or an AI action on it: since when. */
   chatRunningAt?: string | null;
   /** the task's chat: its primary chat, else the conversation of the deciding run, else its first filed or linked one */
   sessionId: string | null;
@@ -217,7 +217,7 @@ export type ItemAgentInfo = {
   report: { title: string; summary: string; at: string; href: string | null } | null;
   /** direct non-container children done / total (null when it has none) */
   progress: { done: number; total: number } | null;
-  /** runs agents recorded on this item through Jarvis MCP, newest first (max 5) */
+  /** runs agents recorded on this item through Atlas MCP, newest first (max 5) */
   agentRuns?: ExternalRun[];
 };
 

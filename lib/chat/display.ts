@@ -29,8 +29,8 @@ export function parseUserMessage(raw: string): UserMessageParts {
   return { context, decision: null, text };
 }
 
-/** Separator the composers put between the typed message and the context/files Jarvis attached for the model. */
-export const ATTACHED_CONTEXT_MARK = "\n\n---\nContext from Jarvis:";
+/** Separator the composers put between the typed message and the context/files Atlas attached for the model. */
+export const ATTACHED_CONTEXT_MARK = "\n\n---\nContext from Atlas:";
 
 /** The typed part of a sent message, and the attached block (file markers, context lines) after it. */
 export function splitAttachedContext(text: string): { body: string; attached: string } {

@@ -310,7 +310,7 @@ const sameAgent = (a: ExecutionRecord, b: ExecutionRecord) =>
  *   A run that two could both be is neither's: each keeps its own card and controls, and the run is shown
  *   only by its own record, if it has one. A sub-agent nothing is known about yet may fold into the run's card;
  * - within a card the controls follow the best-informed record of the sub-agent it is about;
- * - a sub-agent the coordinator registered as a run is that run by identity, whatever the two are titled: Jarvis
+ * - a sub-agent the coordinator registered as a run is that run by identity, whatever the two are titled: Atlas
  *   asks for each sub-agent to be registered with `delegationId = <delegation id>:<subagent id>`
  *   (server/work/chat-context.ts), and the registration is matched the way the server matches it
  *   (server/work/delegated-runs.ts). An identity link outranks every title match.

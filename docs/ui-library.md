@@ -1,6 +1,6 @@
-# Jarvis UI library (`@/components/ui`)
+# Atlas UI library (`@/components/ui`)
 
-**Rule: every piece of Jarvis UI is built from `@/components/ui`. Lint enforces it.**
+**Rule: every piece of Atlas UI is built from `@/components/ui`. Lint enforces it.**
 The library implements the design system in [design-system.md](design-system.md) (owner's v0 "Command Center" spec + "pine to sea" theme: Tide orb, Lagoon `#4fd8c4` AI accent). Tokens live in `app/globals.css`; component styles are the `.k-*` classes there.
 
 - Import surface: `import { Button, SelectPicker, Field, Input, … } from "@/components/ui";` — never `./kit`, `./legacy`, `./IconAction` directly.
@@ -56,7 +56,7 @@ Menu rows accept an optional decorative `icon` (ReactNode). Use the shared SVG i
 
 Kit controls size themselves per device: phone (44px), tablet `sm:` (Button md 40 / sm 36, inputs 40) and desktop `dense:` (≥1024px + fine pointer). Don't hand-roll heights.
 
-**Sleek tier** (owner taste, 2026-11-12 — "compact, dense, premium"): put `data-density="sleek"` on a container (the Chief of staff rail and sheet do) and every kit `Button`, `IconButton`, chip picker (`.k-pick`) and menu item inside gets a small visual box (30px, `sm` 26px, icon 30/26px, 13px text) at every width. The **tap area stays at the house minimum** — 44px on phones/tablets, 40px with a fine pointer at ≥1024px — through an invisible `::after` hit-slop computed from the control's own box (`components/ui/density.css`, `--k-hit`). Controls that size themselves inside a sleek container (row bodies, answer option cards, a panel's close button) opt out with `data-density-skip`. Never copy sleek rules into a surface's CSS or override `.k-btn` sizes per panel; opt the container in. `/dev/ui` shows it ("Sleek density").
+**Sleek tier** (owner taste, 2026-11-12 — "compact, dense, premium"): put `data-density="sleek"` on a container (Atlas rail and sheet do) and every kit `Button`, `IconButton`, chip picker (`.k-pick`) and menu item inside gets a small visual box (30px, `sm` 26px, icon 30/26px, 13px text) at every width. The **tap area stays at the house minimum** — 44px on phones/tablets, 40px with a fine pointer at ≥1024px — through an invisible `::after` hit-slop computed from the control's own box (`components/ui/density.css`, `--k-hit`). Controls that size themselves inside a sleek container (row bodies, answer option cards, a panel's close button) opt out with `data-density-skip`. Never copy sleek rules into a surface's CSS or override `.k-btn` sizes per panel; opt the container in. `/dev/ui` shows it ("Sleek density").
 
 ## Anchored menu (cards, rows, the tray)
 

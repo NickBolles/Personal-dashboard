@@ -1,5 +1,5 @@
 /**
- * Skylight everywhere (owner request 2026-11-07): chores complete in place on Today, in the Chief of staff tray card
+ * Skylight everywhere (owner request 2026-11-07): chores complete in place on Today, in Atlas tray card
  * and by swipe on phones, all through the confirm card + Undo, with motion that collapses to instant under
  * prefers-reduced-motion. Runs on the strict Skylight mock only — nothing is written to real Skylight.
  */
@@ -104,7 +104,7 @@ test("skyall: completes a chore from Today with motion, then Undo restores it", 
   await expect.poll(() => completions(page, "88355001")).toEqual(["complete", "pending"]);
 });
 
-test("skyall: completes a chore from the Chief of staff tray card", async ({ page }) => {
+test("skyall: completes a chore from Atlas tray card", async ({ page }) => {
   await addChores(page, [{ id: "88355002", summary: "Skyall water the ferns", category: "13600771", start: today() }]);
   await page.route("**/api/smart/settings", (r) => r.fulfill({ json: { enabled: true, calendarWrites: false } }));
   const card = {

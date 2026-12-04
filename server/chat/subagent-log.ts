@@ -10,7 +10,7 @@ import { HttpError } from "@/server/http/errors";
  * Read-only access to a delegated sub-agent's live transcript log.
  *
  * Hermes writes `<HERMES_HOME>/profiles/<profile>/cache/delegation/live/<delegationId>/task-<n>.log`
- * (the default profile: `<HERMES_HOME>/cache/delegation/live/...`). The Jarvis container sees only those
+ * (the default profile: `<HERMES_HOME>/cache/delegation/live/...`). The Atlas container sees only those
  * `live` folders, mounted read-only per profile at `<root>/<profile>` (`<root>/default` for the default profile;
  * deploy.sh). Nothing else of the Hermes home is reachable from here.
  *

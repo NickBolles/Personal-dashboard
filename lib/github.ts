@@ -89,7 +89,7 @@ export function parseRepoList(text: string) {
 
 /** The prefilled fine-grained, read-only token form for an owner. */
 export function fineGrainedTokenUrl(ownerName: string) {
-  return `https://github.com/settings/personal-access-tokens/new?name=Jarvis%20read-only&target_name=${encodeURIComponent(ownerName || "<owner>")}&expires_in=365&pull_requests=read&issues=read`;
+  return `https://github.com/settings/personal-access-tokens/new?name=Atlas%20read-only&target_name=${encodeURIComponent(ownerName || "<owner>")}&expires_in=365&pull_requests=read&issues=read`;
 }
 
 export const WEBHOOK_PATH = "/api/work/github/webhook";
@@ -103,7 +103,7 @@ export const APP_CALLBACK_PATH = "/api/github/app/callback";
 export const APP_NAME_MAX = 34;
 
 export type GithubAppSetup = {
-  /** "Jarvis (<host>)", trimmed to 34 characters */
+  /** "Atlas (<host>)", trimmed to 34 characters */
   defaultName: string;
   origin: string;
   callbackUrl: string;
@@ -154,7 +154,7 @@ const webhookSecretField = z.string().trim().min(16, "Webhook secrets are at lea
 
 export const githubAppUpdateSchema = z
   .object({
-    /** accounts whose installations Jarvis uses; null = default (token owners + the App owner) */
+    /** accounts whose installations Atlas uses; null = default (token owners + the App owner) */
     allowlist: z.array(z.string().trim().regex(GITHUB_OWNER_RE, "GitHub user or organization names")).max(50).nullable().optional(),
     /** replace the App's webhook secret (write-only) */
     webhookSecret: webhookSecretField.optional(),
@@ -181,9 +181,9 @@ export function appInstallUrl(slug: string) {
 /** Callback outcomes shown on Settings → Connections (`?github_app=<code>`). */
 export const APP_CALLBACK_MESSAGES: Record<string, string> = {
   created: "GitHub App created. Next: install it on your account and organization.",
-  installed: "Installed on GitHub. Jarvis is reading the installations…",
+  installed: "Installed on GitHub. Atlas is reading the installations…",
   state: "That GitHub link expired or wasn't started from this session. Start again from “Create GitHub App”.",
-  forbidden: "Only an admin signed in to Jarvis can finish creating the GitHub App.",
+  forbidden: "Only an admin signed in to Atlas can finish creating the GitHub App.",
   exists: "A GitHub App is already set up. Forget it first to create another.",
   missing_code: "GitHub didn't send a code back. Start again.",
   conversion: "GitHub refused the code (it's single-use and expires after an hour). Start again.",

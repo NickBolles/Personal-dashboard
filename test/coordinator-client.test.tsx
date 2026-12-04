@@ -217,7 +217,7 @@ describe("shared coordinator thread", () => {
   it("offline: says so, keeps the draft and never sends", () => {
     makeClient();
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
-    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Chief of staff" />, { wrapper });
+    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Atlas" />, { wrapper });
     const input = screen.getByTestId("gc-input") as HTMLTextAreaElement;
     fireEvent.change(input, { target: { value: "Hello" } });
     expect((screen.getByRole("button", { name: "Send" }) as HTMLButtonElement).disabled).toBe(true);
@@ -247,14 +247,14 @@ describe("shared coordinator thread", () => {
       if (path === "/api/quick-actions") return { actions: [] };
       throw new Error(`Unexpected API path: ${path}`);
     });
-    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Chief of staff" />, { wrapper });
+    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Atlas" />, { wrapper });
     expect(await screen.findByText("Skip the weekly chores")).toBeTruthy();
     expect(screen.queryByText(/\[Viewing:/)).toBeNull();
     expect(screen.getByText("Sent while viewing Todos")).toBeTruthy();
     expect(screen.getByText("You decided · Feature names")).toBeTruthy();
     expect(screen.getByText("Keep plain names")).toBeTruthy();
     // Replies are signed by who the owner is talking to, not by an internal role name.
-    expect(screen.getByText("Chief of staff")).toBeTruthy();
+    expect(screen.getByText("Atlas")).toBeTruthy();
     expect(screen.queryByText("Coordinator")).toBeNull();
   });
   it("has a regular chat's status bar and In this chat sheet, fed by the thread's own background-work read", async () => {
@@ -289,7 +289,7 @@ describe("shared coordinator thread", () => {
       if (path === "/api/quick-actions") return { actions: [] };
       throw new Error(`Unexpected API path: ${path}`);
     });
-    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Chief of staff" />, { wrapper });
+    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Atlas" />, { wrapper });
     // One line for what is happening, as above any chat's composer.
     const status = await screen.findByTestId("chat-tray-status");
     expect(status.textContent).toContain("Running");
@@ -331,7 +331,7 @@ describe("shared coordinator thread", () => {
       if (path === "/api/quick-actions") return { actions: [] };
       throw new Error(`Unexpected API path: ${path}`);
     });
-    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Chief of staff" />, { wrapper });
+    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Atlas" />, { wrapper });
     const reply = (await screen.findByText("Two were still real, so I made them.")).closest("li")!;
     // One folded row for the turn's work, above the reply; it opens to the steps.
     const work = within(reply).getByTestId("gc-toolwork");
@@ -344,7 +344,7 @@ describe("shared coordinator thread", () => {
   });
   it("has the chat page's add menu (it is the same composer) and never uploads or sends by opening it", () => {
     makeClient();
-    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Chief of staff" />, { wrapper });
+    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Atlas" />, { wrapper });
     fireEvent.click(screen.getByRole("button", { name: "Add to message" }));
     const menu = screen.getByRole("menu", { name: "Add to message" });
     expect(
@@ -362,7 +362,7 @@ describe("shared coordinator thread", () => {
       path === "/api/hermes/sessions" ? new Promise(() => undefined) : Promise.resolve({ ok: true })) as typeof api.post);
     render(
       <ToastProvider>
-        <CoordinatorThread info={base} compact name="Chief of staff" />
+        <CoordinatorThread info={base} compact name="Atlas" />
       </ToastProvider>,
       { wrapper },
     );
@@ -399,7 +399,7 @@ describe("shared coordinator thread", () => {
       if (path === "/api/quick-actions") return { actions: [] };
       throw new Error(`Unexpected API path: ${path}`);
     });
-    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Chief of staff" />, { wrapper });
+    render(<CoordinatorThread info={{ ...base, sessionId: "s1" }} compact name="Atlas" />, { wrapper });
     expect(await screen.findByText("Here is the plan.")).toBeTruthy();
     expect(screen.queryByText(/"catalog"/)).toBeNull();
     expect(await screen.findByText(/This reply has an interactive part/)).toBeTruthy();
@@ -429,7 +429,7 @@ describe("global coordinator", () => {
     };
     qc.setQueryData(["smart-dynamic", null], { today: "2026-11-06", cards: [card] });
     render(globalView(), { wrapper });
-    fireEvent.click(wide ? await screen.findByRole("button", { name: "Fill in" }) : screen.getByRole("button", { name: "Chief of staff" }));
+    fireEvent.click(wide ? await screen.findByRole("button", { name: "Fill in" }) : screen.getByRole("button", { name: "Atlas" }));
     expect(await screen.findByTestId("dynamic-card")).toBeTruthy();
     expect(screen.queryByTestId("gc-input")).toBeNull();
     act(() => window.dispatchEvent(new CustomEvent(COORDINATOR_PROMPT, { detail: { text: "Plan my week" } })));
@@ -449,7 +449,7 @@ describe("global coordinator", () => {
     makeClient();
     nav.wide = false;
     render(globalView(), { wrapper });
-    await screen.findByRole("button", { name: "Chief of staff" });
+    await screen.findByRole("button", { name: "Atlas" });
     act(() => {
       window.dispatchEvent(new CustomEvent("jarvis:coordinator-prompt", { detail: { text: "Plan my week" } }));
     });
@@ -518,12 +518,12 @@ describe("global coordinator", () => {
     expect(separator.getAttribute("aria-valuenow")).toBe("520");
     fireEvent.keyDown(separator, { key: "ArrowRight" });
     expect(localStorage.getItem("jarvis.gc.width")).toBe("500");
-    fireEvent.click(screen.getByRole("button", { name: "Collapse Chief of staff" }));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse Atlas" }));
     expect(localStorage.getItem("jarvis.gc.open")).toBe("false");
     nav.path = "/decisions";
     view.rerender(globalView());
     expect(screen.getByTestId("gc-rail").getAttribute("data-open")).toBe("false");
-    fireEvent.click(screen.getByRole("button", { name: "Expand Chief of staff" }));
+    fireEvent.click(screen.getByRole("button", { name: "Expand Atlas" }));
     expect(localStorage.getItem("jarvis.gc.open")).toBe("true");
     nav.path = "/chat/s1";
     view.rerender(globalView());
@@ -531,7 +531,7 @@ describe("global coordinator", () => {
     expect(screen.getByTestId("gc-rail").style.width).toBe("500px");
     act(() => setPanelOwner("s1"));
     expect(screen.getByTestId("gc-rail").style.width).toBe("54px");
-    fireEvent.click(screen.getByRole("button", { name: "Expand Chief of staff" }));
+    fireEvent.click(screen.getByRole("button", { name: "Expand Atlas" }));
     expect(screen.getByTestId("gc-rail").style.width).toBe("500px");
     expect(document.querySelector<HTMLElement>(".jv-shell")?.style.getPropertyValue("--gc-w")).toBe("500px");
   });
@@ -546,7 +546,7 @@ describe("global coordinator", () => {
     if (path.startsWith("/chat/")) setPanelOwner(path);
     makeClient();
     render(globalView(), { wrapper });
-    if (path.startsWith("/chat/")) fireEvent.click(screen.getByRole("button", { name: "Expand Chief of staff" }));
+    if (path.startsWith("/chat/")) fireEvent.click(screen.getByRole("button", { name: "Expand Atlas" }));
     await screen.findByTestId("gc-input");
     await waitFor(() => expect(api.get).toHaveBeenCalledWith("/api/work/items"));
     expect(document.querySelector(".gc-context")).toBeNull();
@@ -558,17 +558,17 @@ describe("global coordinator", () => {
     nav.wide = false;
     makeClient();
     const view = render(globalView(), { wrapper });
-    const tray = screen.getByRole("button", { name: "Chief of staff" });
+    const tray = screen.getByRole("button", { name: "Atlas" });
     tray.focus();
     fireEvent.click(tray);
-    const sheet = screen.getByRole("dialog", { name: "Chief of staff" });
+    const sheet = screen.getByRole("dialog", { name: "Atlas" });
     expect(sheet.getAttribute("aria-modal")).toBe("true");
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledOnce();
-    fireEvent.click(within(sheet).getByRole("button", { name: "Close Chief of staff" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close Atlas" }));
     expect(document.activeElement).toBe(tray);
     nav.path = "/chat/s1";
     view.rerender(globalView());
-    expect(screen.queryByRole("button", { name: "Chief of staff" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Atlas" })).toBeNull();
   });
   it("the phone tray says in one sentence what is going on, and a tap lands on what it points at", async () => {
     nav.wide = false;
@@ -636,7 +636,7 @@ describe("global coordinator", () => {
     });
     const qc = makeClient();
     render(globalView(), { wrapper });
-    const tray = screen.getByRole("button", { name: "Chief of staff" });
+    const tray = screen.getByRole("button", { name: "Atlas" });
     const status = () => document.getElementById(tray.getAttribute("aria-describedby")!)!.textContent;
     // A failure newer than the last look leads and names the run; the rest follows in words, not glyphs.
     await waitFor(() => expect(status()).toBe("Ledger import failed · 2 need you · 1 working"));
@@ -644,7 +644,7 @@ describe("global coordinator", () => {
     expect(document.querySelector(".jv-shell")?.getAttribute("data-gc-dot")).toBe("red");
     expect(within(document.querySelector<HTMLElement>(".gc-tray")!).getAllByRole("button")).toHaveLength(1);
     fireEvent.click(tray);
-    const sheet = screen.getByRole("dialog", { name: "Chief of staff" });
+    const sheet = screen.getByRole("dialog", { name: "Atlas" });
     expect(within(sheet).getByRole("tab", { name: /Tasks/ }).getAttribute("aria-selected")).toBe("true");
     // Tasks is the task list: the failed task leads, then what is working. No run is a row of its own.
     const list = await within(sheet).findByTestId("task-list");
@@ -658,13 +658,13 @@ describe("global coordinator", () => {
     looked = new Date().toISOString();
     runRows = runRows.map((r) => ({ ...r }));
     await act(() => qc.invalidateQueries({ queryKey: ["work", "coordinator", "runs"] }));
-    fireEvent.click(within(sheet).getByRole("button", { name: "Close Chief of staff" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close Atlas" }));
     await waitFor(() => expect(status()).toBe("2 need you · 1 working · 1 needs a look"));
     expect(document.querySelector(".gc-tray")?.getAttribute("data-state")).toBe("needs");
     expect(document.querySelector(".jv-shell")?.getAttribute("data-gc-dot")).toBe("yellow");
     fireEvent.click(tray);
     expect(
-      within(screen.getByRole("dialog", { name: "Chief of staff" }))
+      within(screen.getByRole("dialog", { name: "Atlas" }))
         .getByRole("tab", { name: /Tasks/ })
         .getAttribute("aria-selected"),
     ).toBe("true");
@@ -678,8 +678,8 @@ describe("global coordinator", () => {
       tasks = listOf(...rows);
       makeClient();
       render(globalView(), { wrapper });
-      fireEvent.click(await screen.findByRole("button", { name: "Chief of staff" }));
-      const sheet = screen.getByRole("dialog", { name: "Chief of staff" });
+      fireEvent.click(await screen.findByRole("button", { name: "Atlas" }));
+      const sheet = screen.getByRole("dialog", { name: "Atlas" });
       await within(sheet).findByTestId("gc-input");
       fireEvent.click(within(sheet).getByRole("tab", { name: /Tasks/ }));
       await waitFor(() => expect(sheet.querySelector(`[data-task="${rows[0]!.id}"]`)).toBeTruthy());
@@ -716,7 +716,7 @@ describe("global coordinator", () => {
       expect(hermes()).toEqual([]);
     });
 
-    it("Stop is confirmed on the row, then stops the task; it never goes through the composer or the Chief of staff's chat", async () => {
+    it("Stop is confirmed on the row, then stops the task; it never goes through the composer or Atlas's chat", async () => {
       const sheet = await openTasks([taskRow("t1", "Ledger import", "working")]);
       fireEvent.click(rowOf(sheet, "t1").getByRole("button", { name: "Stop Ledger import" }));
       const confirm = () => within(sheet).getByRole("group", { name: "Stop work on Ledger import?" });
@@ -782,8 +782,8 @@ describe("global coordinator", () => {
       });
       makeClient();
       render(globalView(), { wrapper });
-      fireEvent.click(await screen.findByRole("button", { name: "Chief of staff" }));
-      const sheet = screen.getByRole("dialog", { name: "Chief of staff" });
+      fireEvent.click(await screen.findByRole("button", { name: "Atlas" }));
+      const sheet = screen.getByRole("dialog", { name: "Atlas" });
       await within(sheet).findByTestId("gc-input");
       await waitFor(() => expect(sheet.querySelector(`article[data-run-ref="${rows[0]!.ref}"]`)).toBeTruthy());
       return sheet;
@@ -844,7 +844,7 @@ describe("global coordinator", () => {
       fireEvent.click(rowOf(sheet, "R-1").getByRole("button", { name: "Steer R-1" }));
       fireEvent.click(within(sheet).getByRole("button", { name: "Remove R-1 from the message" }));
       expect(within(sheet).queryByTestId("gc-scope")).toBeNull();
-      expect(composer(sheet).placeholder).toBe("Ask your chief of staff…");
+      expect(composer(sheet).placeholder).toBe("Ask Atlas…");
       fireEvent.click(rowOf(sheet, "R-1").getByRole("button", { name: "Steer R-1" }));
       expect(within(sheet).getByTestId("gc-scope")).toBeTruthy();
       fireEvent.keyDown(composer(sheet), { key: "Backspace" });
@@ -1052,7 +1052,7 @@ describe("global coordinator", () => {
     info = { area: null };
     makeClient();
     render(globalView(), { wrapper });
-    expect(await screen.findByText(/No Chief of staff yet/)).toBeTruthy();
+    expect(await screen.findByText(/No Atlas yet/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Settings → Agents" }).getAttribute("href")).toBe("/settings/agents");
     expect(screen.queryByRole("textbox")).toBeNull();
   });

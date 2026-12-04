@@ -171,7 +171,7 @@ describe("reading the brief", () => {
 });
 
 describe("an AI build", () => {
-  it("runs as a hidden job, stores only the validated document and shows Jarvis' own titles", async () => {
+  it("runs as a hidden job, stores only the validated document and shows Atlas' own titles", async () => {
     addNote(owner, "Deep work before 10");
     const v = await build();
     expect(v.brief.source).toBe("ai");
@@ -386,7 +386,7 @@ describe("what the model is given", () => {
     expect(after.feedback).toMatch(/\| brief \| WHOLE_NOTE/);
     saveBriefSettings(owner, { share: { [share]: true } });
 
-    // A pick that is no longer open or completed is placed by where it came from; one Jarvis cannot place is left out.
+    // A pick that is no longer open or completed is placed by where it came from; one Atlas cannot place is left out.
     const row = latestBrief(owner, v.date)!;
     const doc = JSON.parse(row.docJson) as { first: Record<string, unknown> | null; then: Record<string, unknown>[] };
     const stored = [doc.first!, ...doc.then].find((p) => p.actionId === picked.actionId)!;
@@ -497,7 +497,7 @@ describe("feedback", () => {
   });
 });
 
-describe("what Jarvis knows about you", () => {
+describe("what Atlas knows about you", () => {
   const notes = () => call<{ notes: BriefNoteView[] }>(notesRoute.GET, owner).then((r) => r.body.notes);
 
   it("notes you write are used at once; the same note twice is one note", async () => {
@@ -801,10 +801,10 @@ describe("improve: handing a change to an agent", () => {
 
   it("files the request as an item, opens a conversation with the area's agent and sends it", async () => {
     const u = me();
-    const area = work.createItem(u, { kind: "area", title: "Jarvis" }, "t");
+    const area = work.createItem(u, { kind: "area", title: "Atlas" }, "t");
     const before = await view();
     expect(before.improve.available).toBe(true);
-    // Unless told otherwise it goes to the area called Jarvis.
+    // Unless told otherwise it goes to the area called Atlas.
     expect(before.improve.areaId).toBe(area.id);
     expect(before.improve.areas.map((a) => a.id)).toContain(area.id);
 
@@ -825,7 +825,7 @@ describe("improve: handing a change to an agent", () => {
     const run = getDb().select().from(schema.runs).where(eq(schema.runs.sessionId, made.sessionId)).get()!;
     expect(run.userId).toBe(owner);
     expect(run.idempotencyKey).toBe(`improve-${made.id}`);
-    expect(run.inputPreview ?? "").toContain("I want to change how Jarvis works for me");
+    expect(run.inputPreview ?? "").toContain("I want to change how Atlas works for me");
     const prompt = improvePrompt(text, item);
     expect(prompt).toContain(text);
     expect(prompt).toContain(item.id);
@@ -902,7 +902,7 @@ describe("improve: handing a change to an agent", () => {
 });
 
 describe("the rows under the picks", () => {
-  it("collapses what is not a pick into one card per theme, from Jarvis' own data", async () => {
+  it("collapses what is not a pick into one card per theme, from Atlas' own data", async () => {
     const v = await view();
     const kinds = v.deck.map((d) => d.kind);
     // Each theme at most once, never an empty card, and every card belongs to a row.
@@ -1120,7 +1120,7 @@ describe("the sparkle: an agent looks into one row", () => {
     };
     const r = await startAssist(u, { target: { kind: "item", id: p.id }, clientKey: key() }, "t", deps);
     expect(sent!.input).toContain("SCOPED_INITIATIVE");
-    expect(sent!.instructions).toContain("filed in Jarvis under: Scoped area › SCOPED_INITIATIVE");
+    expect(sent!.instructions).toContain("filed in Atlas under: Scoped area › SCOPED_INITIATIVE");
     // Not its child tasks, their next actions or its notes: the open-items snapshot a typed chat message carries is left out.
     expect(`${sent!.input}
 ${sent!.instructions}`).not.toContain("SCOPED_CHILD");

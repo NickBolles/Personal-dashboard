@@ -1,4 +1,4 @@
-import type { JarvisSpec, PropsOf } from "./catalog";
+import type { AtlasSpec, PropsOf } from "./catalog";
 import { decisionRefOf, isQuestionnaire } from "./live";
 
 export type AnswerQuestion = {
@@ -19,7 +19,7 @@ export type AnswerValue = { choice: string; other?: string };
 export type AnswerValues = Record<string, AnswerValue>;
 
 /** Only conversational controls. Mixed intent/non-intent cards are unsupported, never half-functional. */
-export function answerQuestions(spec: JarvisSpec, block: number): AnswerQuestion[] {
+export function answerQuestions(spec: AtlasSpec, block: number): AnswerQuestion[] {
   const result: AnswerQuestion[] = [];
   const sections = new Map<string, string[]>();
   const walk = (key: string, context: string[]) => {

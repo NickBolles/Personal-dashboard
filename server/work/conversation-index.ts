@@ -23,7 +23,7 @@ const T = schema.conversationIndex;
 const ms = (iso: string | null) => (iso ? Date.parse(iso) : null);
 
 /**
- * Per-person count of index changes made by Jarvis itself (patches, stale
+ * Per-person count of index changes made by Atlas itself (patches, stale
  * marks). A refresh compares it before and after its upstream call and drops a
  * result that started before such a change. In-memory is enough: one server
  * process owns the index, and a restart drops in-flight refreshes too.
@@ -88,7 +88,7 @@ export function touchIndex(userId: string, now = new Date()) {
 }
 
 /**
- * Apply a conversation Jarvis just changed or created (rename, archive,
+ * Apply a conversation Atlas just changed or created (rename, archive,
  * share, new chat) so the cached list doesn't show the old state until the
  * next refresh. No-op when the person has no index yet.
  */

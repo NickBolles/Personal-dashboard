@@ -357,7 +357,7 @@ describe("linkKind", () => {
 });
 
 describe("coordHref", () => {
-  it("opens the Chief of staff panel over the page at the decision or the run", () => {
+  it("opens Atlas panel over the page at the decision or the run", () => {
     expect(coordHref("wk_1", "needs", "D-5")).toBe("/areas?item=wk_1&coord=needs&d=D-5");
     expect(coordHref("wk 1", "running", "R-11")).toBe("/areas?item=wk%201&coord=running&r=R-11");
   });

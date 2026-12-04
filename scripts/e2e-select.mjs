@@ -24,7 +24,7 @@ const CODE = /\.(?:ts|tsx|js|jsx|mjs|cjs)$/;
 const EXT = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json", ".css"];
 const PARALLEL_FILES = new Set(["a11y.spec.ts", "visual.spec.ts"]);
 /**
- * The app shell wraps every page, so its closure (sidebar, palette, Chief of staff tray, …) would make every spec
+ * The app shell wraps every page, so its closure (sidebar, palette, Atlas tray, …) would make every spec
  * depend on half the repo. Page closures leave it out; a change that only the shell reaches is "chrome": it runs
  * the specs of a matching map rule, else the full suite.
  */

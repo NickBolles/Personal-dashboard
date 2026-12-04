@@ -27,7 +27,7 @@ import { event, ownedItem, recordOp, updateItem, type OpOut } from "./store";
  * Bots work in the task's chat (task threads, step 2). Three verbs, called by agents through MCP
  * (server/agent-access/task-tools.ts): start a task (open its chat with a brief and register the run there),
  * steer a task (post into its chat) and hand a task to another bot. Nothing here settles, spends, sends outside
- * Jarvis or touches a device: it only opens or continues a conversation with an agent about one task.
+ * Atlas or touches a device: it only opens or continues a conversation with an agent about one task.
  */
 
 type Viewer = CurrentUser & Capable;
@@ -55,7 +55,7 @@ const defaultDeps: TaskRunDeps = {
 
 const taskPath = (id: string) => `/areas?item=${encodeURIComponent(id)}&tab=chat`;
 
-/** The Hermes run that is in flight in this conversation, if any (Jarvis' own record of runs it started). */
+/** The Hermes run that is in flight in this conversation, if any (Atlas' own record of runs it started). */
 export function activeRun(userId: string, sessionId: string) {
   return (
     getDb()
@@ -93,7 +93,7 @@ function areaOf(user: CurrentUser, itemId: string) {
 
 /**
  * Who works on a task: the agent it is assigned to, else the agent that answers for its area, else (an area
- * without a coordinator) the Chief of staff, else the default assistant. Only profiles that are routed count.
+ * without a coordinator) Atlas, else the default assistant. Only profiles that are routed count.
  */
 export function workerFor(user: CurrentUser, item: Pick<WorkItem, "id" | "assignee">): string | null {
   const assigned = item.assignee?.startsWith("agent:") ? resolveAgent(item.assignee.slice(6)) : null;
@@ -125,7 +125,7 @@ function startsToday(userId: string, now: Date) {
 export function briefFooter(item: Pick<WorkItem, "id" | "title">, ref: string) {
   return [
     "---",
-    `Jarvis task: ${item.title} (item ${item.id}), run ${ref}. This conversation is the task's chat: do the work here.`,
+    `Atlas task: ${item.title} (item ${item.id}), run ${ref}. This conversation is the task's chat: do the work here.`,
     `Report each key moment with jarvis_run_event (runId ${ref}, type "progress", moment "found" | "made" | "blocked" | "handed_off"): one line of at most 140 characters each. Report at least one before you finish.`,
     `When you finish or fail, call jarvis_run_update (runId ${ref}) with state done or failed and a one-line summary.`,
     `To ask the owner, call jarvis_raise_decision (itemId ${item.id}, runId ${ref}).`,

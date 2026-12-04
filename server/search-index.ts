@@ -112,7 +112,7 @@ export function chatEntries(user: Viewer, items: WorkItem[] | null = null): Chat
   return out.sort((a, b) => (b.lastActiveAt ?? "").localeCompare(a.lastActiveAt ?? ""));
 }
 
-/** Session ids among `ids` archived in session_meta (where Jarvis records archive for Hermes and Claude-direct chats). */
+/** Session ids among `ids` archived in session_meta (where Atlas records archive for Hermes and Claude-direct chats). */
 function archivedIds(ids: string[]): Set<string> {
   const out = new Set<string>();
   for (let i = 0; i < ids.length; i += 500)

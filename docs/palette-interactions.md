@@ -8,7 +8,7 @@ Continuation of the shipped [Raycast palette](https://artifacts.ai.nickbolles.co
 | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | Orb tap / Ctrl or Cmd+K              | Search by default, existing actions and `/workflow` syntax still available                      |
 | `>` / Ctrl or Cmd+Shift+P            | Commands only; editable prefix remains in the same input                                        |
-| `?`                                  | **Proposed reversible default:** Ask Chief of staff, in the existing global/pinned Chief thread |
+| `?`                                  | **Proposed reversible default:** Ask Atlas, in the existing global/pinned Chief thread |
 | Typed action                         | Existing argument chips plus a visible `> Action` parent trail                                  |
 | Visible Back / empty-input Backspace | Move within the palette hierarchy                                                               |
 | Prominent Close / Esc / browser Back | Dismiss the entire popup, including subcommands, menu and confirmation                          |

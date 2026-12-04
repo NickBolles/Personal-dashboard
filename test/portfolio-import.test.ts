@@ -23,7 +23,7 @@ import type { WorkItem } from "@/lib/work";
 const MAP: PortfolioMap = {
   title: "Portfolio project map",
   projects: [
-    { id: "jarvis", name: "Jarvis", links: [["Repo", "https://github.com/NickBolles/Personal-dashboard"]] },
+    { id: "jarvis", name: "Atlas", links: [["Repo", "https://github.com/NickBolles/Personal-dashboard"]] },
     { id: "momentum", name: "Momentum Bets", links: [] },
     { id: "shopify", name: "Shopify", links: [] },
     { id: "garden", name: "Garden", summary: "Raised beds", links: [] },
@@ -84,7 +84,7 @@ const node = (id: string, parentId: string, title: string, kind = "thread", tags
 
 const TREE: ExistingItem[] = [
   area("gd", "General Dev"),
-  node("jv", "gd", "Jarvis", "project"),
+  node("jv", "gd", "Atlas", "project"),
   node("sh", "gd", "Shopify apps", "project"),
   area("mb", "Momentum bets"),
   node("v5", "mb", "Criteria evaluator V5", "project"),
@@ -98,7 +98,7 @@ describe("portfolio import planner (pure)", () => {
     expect(nodeTitle("Chat — 1 open")).toBe("Chat follow-ups");
     expect(nodeTitle("Phase 2 follow-ups — 3 open + 1 flaky test")).toBe("Phase 2 follow-ups");
     expect(titlesMatch("Results & grading", "Results and grading rollout acceptance")).toBe(true);
-    expect(titlesMatch("Jarvis", "Jarvis map")).toBe(false); // too short for a prefix match
+    expect(titlesMatch("Atlas", "Atlas map")).toBe(false); // too short for a prefix match
     expect(titlesMatch("Phase 2 — chat", "Phase 2 · Chat")).toBe(true);
     expect(laneTag("Master plan 2026-11-04 (rev 2 — Phases 0–2 LIVE)")).toBe("master-plan-2026-11-04");
     expect(laneTag("Original roadmap — not started")).toBe("original-roadmap");
@@ -115,7 +115,7 @@ describe("portfolio import planner (pure)", () => {
     const by = (k: string) => plan.entries.find((e) => e.key === k)!;
     // existing containers gain links only
     expect(by("project:jarvis")).toMatchObject({ action: "update", matchedId: "jv", links: [{ kind: "url" }] });
-    expect(by("project:momentum")).toMatchObject({ action: "skip", matchedId: "mb", reason: "already in Jarvis" });
+    expect(by("project:momentum")).toMatchObject({ action: "skip", matchedId: "mb", reason: "already in Atlas" });
     // a project with no container lands under Portfolio
     expect(by("project:garden")).toMatchObject({ action: "create", kind: "project", parentId: "pf", status: "in_progress" });
     const p1 = by("node:0");
@@ -162,7 +162,7 @@ describe("portfolio import planner (pure)", () => {
 
     const aliased = planPortfolioImport(
       MAP,
-      { items: [...TREE, node("gc", "jv", "Global coordinator — Chief of staff on every screen")], links: [] },
+      { items: [...TREE, node("gc", "jv", "Global coordinator — Atlas on every screen")], links: [] },
       {
         aliases: { "Phase 1 · Global coordinator + quick actions (LIVE)": "gc" },
       },
@@ -200,7 +200,7 @@ describe("portfolio import (server)", () => {
   const seed = () => {
     const u = userOf(owner);
     const gd = store.createItem(u, { kind: "area", title: "General Dev" }, cid);
-    const jv = store.createItem(u, { kind: "project", title: "Jarvis", parentId: gd.id }, cid);
+    const jv = store.createItem(u, { kind: "project", title: "Atlas", parentId: gd.id }, cid);
     store.createItem(u, { kind: "project", title: "Shopify apps", parentId: gd.id }, cid);
     const mb = store.createItem(u, { kind: "area", title: "Momentum bets" }, cid);
     const v5 = store.createItem(u, { kind: "project", title: "Criteria evaluator V5", parentId: mb.id }, cid);
@@ -308,7 +308,7 @@ describe("portfolio view rows (pure)", () => {
   const w = (o: Partial<WorkItem>): WorkItem => ({ ...base, ...o });
   const items = [
     w({ id: "gd", kind: "area", title: "General Dev" }),
-    w({ id: "jv", kind: "project", parentId: "gd", title: "Jarvis" }),
+    w({ id: "jv", kind: "project", parentId: "gd", title: "Atlas" }),
     w({ id: "a", parentId: "jv", status: "in_progress", tags: ["phase-4"], updatedAt: "2026-11-06T00:00:00.000Z" }),
     w({ id: "a2", parentId: "a", status: "ready" }),
     w({ id: "b", parentId: "jv", status: "settled" }),
@@ -322,7 +322,7 @@ describe("portfolio view rows (pure)", () => {
   ];
   it("groups work by nearest container into lanes, leaves Finance out, owner rows first", () => {
     const rows = portfolioRows(items);
-    expect(rows.map((r) => r.title)).toEqual(["Jarvis", "Home"]);
+    expect(rows.map((r) => r.title)).toEqual(["Atlas", "Home"]);
     const jv = rows[0];
     expect(jv.path).toBe("General Dev");
     expect(jv.lanes.owner.map((i) => i.id)).toEqual(["c"]);

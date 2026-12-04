@@ -10,7 +10,7 @@ import type { DecisionPack, RiskFlag } from "./cw-decisions";
 /**
  * A server-built, tappable next step for a decision (e.g. an agent's device
  * proposal → "Confirm on House"). Never accepted from request bodies: only
- * Jarvis code sets it, and only same-origin paths survive parsing.
+ * Atlas code sets it, and only same-origin paths survive parsing.
  */
 export type DecisionAction = { label: string; href: string };
 

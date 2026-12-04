@@ -1,13 +1,13 @@
 /**
  * Capture AI triage (owner request 2026-11-12): every capture is looked at by AI to see whether
- * Jarvis can resolve it. Shared, client-safe contract: the AI action schema (validated model
+ * Atlas can resolve it. Shared, client-safe contract: the AI action schema (validated model
  * output), the owner's settings, the pure gating rules (`decideTriage`) and the view types the
  * UI renders. Server logic: server/capture/triage.ts (apply) and server/ai/runner.ts (plan).
  *
  * Outcomes:
  * - auto: low-risk + reversible + confidently understood + allowed → done through the existing
- *   write paths (Skylight list add / calendar event, Jarvis task), capture becomes a ready-to-settle
- *   item with Undo. Never settled by Jarvis.
+ *   write paths (Skylight list add / calendar event, Atlas task), capture becomes a ready-to-settle
+ *   item with Undo. Never settled by Atlas.
  * - needs_input: something essential is missing (an appointment without a date/time) → one D-n.
  * - suggest: risky or outside the allowlist (devices, messages, money, deletes) → shown, never done.
  * - file: just a note/idea → filed with a next action (or left as a suggestion).
@@ -38,7 +38,7 @@ export const CAPTURE_ACTION_TYPES = [
 ] as const;
 export type CaptureActionType = (typeof CAPTURE_ACTION_TYPES)[number];
 
-/** Never done by Jarvis on its own: shown as a suggestion only. */
+/** Never done by Atlas on its own: shown as a suggestion only. */
 export const RISKY_ACTION_TYPES: readonly CaptureActionType[] = ["ha_device", "message", "purchase", "finance", "delete", "other"];
 
 const eventSchema = z
@@ -61,7 +61,7 @@ const baseAction = {
     .nullable()
     .catch(null)
     .default(null),
-  /** item text for a list add / title for a Jarvis task */
+  /** item text for a list add / title for an Atlas task */
   label: t(200).nullable().default(null),
   event: eventSchema.nullable().catch(null).default(null),
 };
@@ -77,7 +77,7 @@ export const triageActionSchema = z
   .object({
     ...baseAction,
     confidence: z.number().min(0).max(1).catch(0).default(0),
-    /** one line: what Jarvis would do */
+    /** one line: what Atlas would do */
     summary: t(200).default(""),
     /** essential fields that are missing (e.g. "date", "time") → needs input */
     missing: z.array(t(40)).max(5).catch([]).default([]),
@@ -216,7 +216,7 @@ export function describeAction(a: ResolvedAction): string {
     case "skylight_event_create":
       return `Add “${a.summary}” to the family calendar on ${a.date}${a.time ? ` at ${a.time}` : " (all day)"}`;
     case "jarvis_task":
-      return `Keep “${a.title}” as a Jarvis to-do`;
+      return `Keep “${a.title}” as an Atlas to-do`;
   }
 }
 
@@ -228,7 +228,7 @@ export function doneText(a: ResolvedAction): string {
     case "skylight_event_create":
       return `added “${a.summary}” to the family calendar on ${a.date}${a.time ? ` at ${a.time}` : " (all day)"}`;
     case "jarvis_task":
-      return `filed “${a.title}” as a Jarvis to-do`;
+      return `filed “${a.title}” as an Atlas to-do`;
   }
 }
 
@@ -279,11 +279,11 @@ function needsInput(
     const r = resolveAction(c, ctx);
     push(c.choice, r && r !== "no_list" ? r : null);
   }
-  // Sensible defaults: put it on a Skylight to-do list, or keep it as a Jarvis to-do. Never a guessed date.
+  // Sensible defaults: put it on a Skylight to-do list, or keep it as an Atlas to-do. Never a guessed date.
   const todo = ctx.lists.find((l) => l.kind === "to_do") ?? ctx.lists[0];
   if (todo && !choices.some((c) => c.action?.type === "skylight_list_add"))
     push(`Add “${name}” to ${todo.label} on Skylight`, { type: "skylight_list_add", listId: todo.id, listLabel: todo.label, label: name });
-  if (!choices.some((c) => c.action?.type === "jarvis_task")) push("Just keep it as a Jarvis to-do", { type: "jarvis_task", title: name, nextAction: name });
+  if (!choices.some((c) => c.action?.type === "jarvis_task")) push("Just keep it as an Atlas to-do", { type: "jarvis_task", title: name, nextAction: name });
   const question =
     action.question ||
     (action.type === "skylight_event_create"
@@ -320,7 +320,7 @@ export type CaptureTriageView = {
   openHref: string | null;
   openLabel: string | null;
   error: string | null;
-  /** a suggestion Jarvis can do once the owner confirms ("Do it") */
+  /** a suggestion Atlas can do once the owner confirms ("Do it") */
   canApply?: boolean;
   at: string;
 };

@@ -200,7 +200,7 @@ it("Stop asks once on the row: Cancel sends nothing, confirming calls onStop onc
   expect(stop.getAttribute("aria-expanded")).toBe("true");
   const confirm = () => screen.getByRole("group", { name: "Stop R-65 and its sub-agents?" });
   // The confirmation says what the second tap does.
-  expect(confirm().textContent).toContain("Stop R-65 and its sub-agents? The request goes to the Chief of staff as soon as you confirm.");
+  expect(confirm().textContent).toContain("Stop R-65 and its sub-agents? The request goes to Atlas as soon as you confirm.");
   fireEvent.click(within(confirm()).getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("group")).toBeNull();
   expect(onStop).not.toHaveBeenCalled();

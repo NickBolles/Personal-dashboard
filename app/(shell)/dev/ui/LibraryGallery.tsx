@@ -254,7 +254,7 @@ function AgentSurfaceDemo() {
         )}
         <AgentSurface
           variant="done"
-          who="Chief of staff · just now"
+          who="Atlas · just now"
           title="Created “Trace the three old links”"
           why="Filed under Portfolio › Preview audit and handed to the Ops bot."
           actions={
@@ -416,7 +416,7 @@ export function LibraryGallery() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <IconButton label="New item" icon={<Plus />} />
-            <IconButton label="Chief of staff" icon={<CoordinatorGlyph />} dot="running" />
+            <IconButton label="Atlas" icon={<CoordinatorGlyph />} dot="running" />
             <IconButton label="Coordinator" icon={<CoordinatorGlyph />} dot="waiting" />
             <IconButton label="Last run" icon={<CoordinatorGlyph />} dot="failed" />
             <ChipButton>Clear</ChipButton>

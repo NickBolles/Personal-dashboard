@@ -7,7 +7,7 @@ import com.nickbolles.jarvis.push.PushRegistrar
 import com.nickbolles.jarvis.widgets.WidgetUpdater
 import kotlinx.coroutines.runBlocking
 
-class JarvisApplication : Application() {
+class AtlasApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         val graph = AppGraph.get(this)

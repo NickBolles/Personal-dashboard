@@ -12,7 +12,7 @@ export function settingsSections(isAdmin: boolean, can: (cap: string) => boolean
       : []),
     ...(can("brief.use") ? [{ href: "/settings/values", label: "Values", desc: "What you value, how much, and which time counts toward it" }] : []),
     { href: "/settings/notifications", label: "Notifications", desc: "Push on this device, quiet hours, categories" },
-    { href: "/settings/phones", label: "Phones", desc: "Pair the Jarvis Android app, phone notifications" },
+    { href: "/settings/phones", label: "Phones", desc: "Pair the Atlas Android app, phone notifications" },
     ...(isAdmin ? [{ href: "/settings/ai", label: "AI", desc: "Budget, models and capture triage for background AI actions" }] : []),
     ...(isAdmin ? [{ href: "/settings/agents", label: "Agents", desc: "Which Hermes profile answers in each area" }] : []),
     { href: "/settings#appearance", label: "Appearance", desc: "Theme and density on this device" },

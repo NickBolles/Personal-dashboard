@@ -26,7 +26,7 @@ const bodySchema = z.object({
 });
 
 /**
- * Feedback on a Home card. Jarvis-local and per person: it changes how this
+ * Feedback on a Home card. Atlas-local and per person: it changes how this
  * person's Home ranks, never the item in its source. Idempotent per key.
  */
 export const POST = api<z.infer<typeof bodySchema>>(({ body, user }) => recordFeedback(user, body, { timezone: adapterContext().timezone, sourceVisible }), {

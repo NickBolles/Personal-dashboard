@@ -10,7 +10,7 @@
  * - Autonomy is per area: `propose` (default) or `low_risk`. Only
  *   AI-excluded areas are forced `off` (no AI at all).
  * - Low-risk = an explicit allowlist of intents. Everything else becomes a
- *   Needs-you decision; some intents are never done by Jarvis at all.
+ *   Needs-you decision; some intents are never done by Atlas at all.
  */
 import { z } from "zod";
 import { addDays, localDate, localMinutes, localTimeToInstant, MINUTE, parseHHMM, inWindow } from "./time";
@@ -165,7 +165,7 @@ export type AwayRun = {
   sessionId: string | null;
   agentRunId: string | null;
   profile: string | null;
-  /** low-risk changes Jarvis applied (each undoable from Activity) */
+  /** low-risk changes Atlas applied (each undoable from Activity) */
   changes: { intent: ProposalIntent; label: string; itemId: string | null; itemTitle: string | null }[];
   /** proposals turned into Needs-you decisions (still open ones only count in `needsYou`) */
   decisions: {
@@ -178,7 +178,7 @@ export type AwayRun = {
     targetId?: string;
     targetTitle?: string;
   }[];
-  /** proposals Jarvis refused outright (merge/deploy/spend/send) */
+  /** proposals Atlas refused outright (merge/deploy/spend/send) */
   refused: { intent: string; label: string }[];
 };
 
@@ -378,7 +378,7 @@ export const PROPOSAL_INTENTS = [
   "supersede",
   "archive",
   "move",
-  // never (Jarvis refuses; the owner does these outside Jarvis)
+  // never (Atlas refuses; the owner does these outside Atlas)
   "merge",
   "deploy",
   "spend",
@@ -434,7 +434,7 @@ export function effectiveAutonomy(area: {
   return area.settings?.autonomy === "low_risk" ? "low_risk" : "propose";
 }
 
-/** The policy matrix: what Jarvis does with one proposal in an area. */
+/** The policy matrix: what Atlas does with one proposal in an area. */
 export function policyFor(mode: EffectiveAutonomy, intent: ProposalIntent): PolicyOutcome {
   if (mode === "off") return "refuse";
   if (NEVER_INTENTS.includes(intent)) return "refuse";
@@ -479,11 +479,11 @@ export const isSilentReport = (report: string, proposals: Proposal[]) => proposa
 /** Policy text appended to every scheduled run's prompt. */
 export function policyInstructions(mode: EffectiveAutonomy) {
   return [
-    "You are running unattended on a schedule (the owner is away). Do not make changes yourself with tools: Jarvis refuses direct write tools from this profile while the run is active.",
+    "You are running unattended on a schedule (the owner is away). Do not make changes yourself with tools: Atlas refuses direct write tools from this profile while the run is active.",
     `At the end, list proposed changes as a fenced block \`\`\`${PROPOSALS_FENCE}\\n[ {"intent": …, "itemId"?: …, "title"?: …, "text"?: …, "why"?: …} ]\\n\`\`\` (JSON array, at most ${MAX_PROPOSALS_PER_RUN}).`,
     `Intents: ${PROPOSAL_INTENTS.join(", ")}.`,
     mode === "low_risk"
-      ? `This area allows Jarvis to apply low-risk proposals (${LOW_RISK_INTENTS.join(", ")}) automatically with undo; everything else goes to the owner as a decision.`
+      ? `This area allows Atlas to apply low-risk proposals (${LOW_RISK_INTENTS.join(", ")}) automatically with undo; everything else goes to the owner as a decision.`
       : "Every proposal goes to the owner as a decision; nothing is applied automatically.",
     "Never settle, abandon, supersede, merge, deploy, spend money or message anyone; propose instead. Never include credentials, tokens or full account numbers. Device changes (Home Assistant) are device_control proposals with {entityId, service, data?}; the owner confirms them.",
     `If nothing changed since your last check-in, reply exactly ${NOTHING_NEW}.`,

@@ -96,7 +96,7 @@ describe("chat notices", () => {
 });
 
 describe("sub-agent sessions", () => {
-  it("folds Hermes delegate_task children under their parent, keeps Jarvis forks", () => {
+  it("folds Hermes delegate_task children under their parent, keeps Atlas forks", () => {
     const list: { id: string; title: string; parentSessionId?: string; source?: string; subagentCount?: number }[] = [
       { id: "p", title: "Parent", source: "webui" },
       { id: "c1", title: "Subagent: compare quotes", parentSessionId: "p", source: "webui" },

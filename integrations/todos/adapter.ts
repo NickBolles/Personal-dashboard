@@ -32,7 +32,7 @@ export type TodoItem = {
   completedAt?: string;
   updatedAt?: string;
   url?: string;
-  /** Source chip text: "Google Tasks · <list>", "Home Assistant · <list>", "Jarvis". */
+  /** Source chip text: "Google Tasks · <list>", "Home Assistant · <list>", "Atlas". */
   sourceLabel?: string;
   provenance?: NextAction["provenance"];
 };
@@ -138,7 +138,7 @@ function listLocal(ctx: AdapterContext): TodoItem[] {
       completed: Boolean(t.completedAt),
       completedAt: t.completedAt ?? undefined,
       updatedAt: t.updatedAt,
-      sourceLabel: "Jarvis",
+      sourceLabel: "Atlas",
       ...(t.createdVia ? { provenance: { via: t.createdVia, ...(agentProfileOf(t.createdVia) ? { agent: agentProfileOf(t.createdVia)! } : {}) } } : {}),
     }));
 }
@@ -246,7 +246,7 @@ export const todosAdapter: SourceAdapter = {
     const p = provider();
     let lists: { id: string; title: string }[] = [];
     if (p === "jarvis") {
-      return runChecks([{ name: "Built-in list", run: async () => "Todos are stored in Jarvis" }]);
+      return runChecks([{ name: "Built-in list", run: async () => "Todos are stored in Atlas" }]);
     }
     if (p === "home_assistant") {
       return runChecks([
@@ -296,7 +296,7 @@ export const todosAdapter: SourceAdapter = {
 };
 
 /**
- * Smart-UI undo: reopen a todo Jarvis completed (or "dropped"). Readback
+ * Smart-UI undo: reopen a todo Atlas completed (or "dropped"). Readback
  * before reporting success, like every other todo write.
  */
 export async function reopenTodo(id: string, opts: { actor: string; correlationId: string }) {
@@ -338,7 +338,7 @@ export async function reopenTodo(id: string, opts: { actor: string; correlationI
 
 /**
  * "Drop" (owner decision D3): never delete. Complete with readback, record an
- * audited `todos.drop`, and on Jarvis-local todos prefix the note so the list shows why.
+ * audited `todos.drop`, and on Atlas-local todos prefix the note so the list shows why.
  */
 export async function dropTodo(id: string, note: string | undefined, opts: { actor: string; correlationId: string }) {
   await todosAdapter.act!(id, "complete", { actor: opts.actor, correlationId: opts.correlationId });

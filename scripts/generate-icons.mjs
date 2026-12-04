@@ -8,8 +8,7 @@ const maskable = Buffer.from(
   svg
     .toString()
     .replace('rx="112"', 'rx="0"')
-    .replace('<circle cx="256"', '<g transform="translate(51.2 51.2) scale(0.8)"><circle cx="256"')
-    .replace("</svg>", "</g></svg>"),
+    .replace('<g id="glyph">', '<g id="glyph" transform="translate(51.2 51.2) scale(0.8)">'),
 );
 const out = [
   ["icon-192.png", svg, 192],
@@ -31,8 +30,7 @@ const glyph = Buffer.from(
   svg
     .toString()
     .replace(/<rect[^>]*\/>/, "")
-    .replace('<circle cx="256"', '<g transform="translate(256 256) scale(0.62) translate(-256 -256)"><circle cx="256"')
-    .replace("</svg>", "</g></svg>"),
+    .replace('<g id="glyph">', '<g id="glyph" transform="translate(256 256) scale(0.62) translate(-256 -256)">'),
 );
 const densities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 for (const [d, k] of Object.entries(densities)) {

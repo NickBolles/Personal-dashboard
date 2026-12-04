@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Jarvis dashboard — standalone Next.js server + SQLite (WAL) on a volume.
+# Atlas dashboard — standalone Next.js server + SQLite (WAL) on a volume.
 
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app

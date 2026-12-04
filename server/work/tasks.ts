@@ -17,7 +17,7 @@ import { event, listItems, ownedItem, updateItem, type OpOut } from "./store";
 
 /**
  * The task list (lib/task-list.ts): what In flight, a bot's Tasks tab, a project's Tasks section and the review
- * queue all read. From Jarvis's own records only (items, registered runs and their events, open decisions, pull
+ * queue all read. From Atlas's own records only (items, registered runs and their events, open decisions, pull
  * request links): it never calls the assistant, so a list can be polled on a timer.
  */
 

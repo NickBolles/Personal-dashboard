@@ -3,7 +3,7 @@ import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from
 import type { ExecSource, ExecState } from "@/lib/chat-execution";
 
 /**
- * Jarvis-owned persistence only. Hermes sessions/messages, Paperclip issues and
+ * Atlas-owned persistence only. Hermes sessions/messages, Paperclip issues and
  * other source records stay in their source systems; we keep links, caches,
  * preferences, notification state and audit records.
  */
@@ -203,7 +203,7 @@ export const pushSubscriptions = sqliteTable("push_subscriptions", {
   p256dh: text("p256dh").notNull(),
   auth: text("auth").notNull(),
   userAgent: text("user_agent"),
-  /** "android-app" when subscribed inside the Jarvis Android app (TWA); skipped when that phone gets FCM. */
+  /** "android-app" when subscribed inside the Atlas Android app (TWA); skipped when that phone gets FCM. */
   source: text("source"),
   createdAt: text("created_at").notNull().default(now),
   lastSuccessAt: text("last_success_at"),
@@ -239,7 +239,7 @@ export const sessionMeta = sqliteTable("session_meta", {
   pinned: integer("pinned", { mode: "boolean" }).notNull().default(false),
   archived: integer("archived", { mode: "boolean" }).notNull().default(false),
   forkedFromSessionId: text("forked_from_session_id"),
-  /** Immediate Hermes delegation parent (distinct from a Jarvis fork). */
+  /** Immediate Hermes delegation parent (distinct from an Atlas fork). */
   parentSessionId: text("parent_session_id"),
   forkedFromMessageId: text("forked_from_message_id"),
   titleOverride: text("title_override"),
@@ -281,7 +281,7 @@ export const chatExecRecords = sqliteTable(
   ],
 );
 
-/** Runs Jarvis started, tracked until Hermes confirms a terminal state. */
+/** Runs Atlas started, tracked until Hermes confirms a terminal state. */
 export const runs = sqliteTable(
   "runs",
   {
@@ -302,7 +302,7 @@ export const runs = sqliteTable(
   (t) => [index("runs_status_idx").on(t.status)],
 );
 
-/** Jarvis-local per-action preferences (pin). Never a copy of upstream state. */
+/** Atlas-local per-action preferences (pin). Never a copy of upstream state. */
 /** Per-person pins and acknowledgements of Home actions. */
 export const actionPrefs = sqliteTable(
   "action_prefs",
@@ -378,7 +378,7 @@ export const homeMilestones = sqliteTable(
   (t) => [index("home_milestones_user_idx").on(t.userId)],
 );
 
-/** Built-in todo store — only used when "Jarvis" is the canonical todo provider. */
+/** Built-in todo store — only used when "Atlas" is the canonical todo provider. */
 export const localTodos = sqliteTable("local_todos", {
   id: text("id").primaryKey(),
   title: text("title").notNull(),
@@ -390,7 +390,7 @@ export const localTodos = sqliteTable("local_todos", {
   updatedAt: text("updated_at").notNull().default(now),
 });
 
-/** Jarvis-native Daily Compass check-ins (used when no external store is configured). */
+/** Atlas-native Daily Compass check-ins (used when no external store is configured). */
 export const compassEntries = sqliteTable("compass_entries", {
   date: text("date").primaryKey(),
   completedAt: text("completed_at"),
@@ -487,7 +487,7 @@ export const briefNotes = sqliteTable(
 /**
  * A change the person asked an agent for from the brief ("Improve"): the item
  * that tracks it and the conversation the agent works in. The request text
- * lives on the item; state is read from Jarvis' own run records, never stored here.
+ * lives on the item; state is read from Atlas' own run records, never stored here.
  */
 export const briefImprovements = sqliteTable(
   "brief_improvements",
@@ -933,7 +933,7 @@ export const finComments = sqliteTable(
 /* -------------------------------------------------------------- assistant
  * Conversations with a direct model (Claude) instead of Hermes. Ownership,
  * pin/archive/share live in session_meta like Hermes sessions; runs use the
- * shared runs table. Hermes keeps its own transcripts; these are Jarvis's.
+ * shared runs table. Hermes keeps its own transcripts; these are Atlas's.
  */
 // Private workout documents and retry receipts; no upstream/canonical data is mutated.
 export const workoutSessions = sqliteTable(
@@ -1282,7 +1282,7 @@ export const githubConnections = sqliteTable(
     tokenLast4: text("token_last4").notNull(),
     /** JSON array of repository names under `owner`; empty = every repo the token can see */
     repos: text("repos").notNull().default("[]"),
-    /** the Jarvis person whose Work inbox receives this token's assigned issues */
+    /** the Atlas person whose Work inbox receives this token's assigned issues */
     createdBy: text("created_by")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -1417,7 +1417,7 @@ export const aiJobs = sqliteTable(
   ],
 );
 
-/** Validated AI reports (research, plan, schedule, draft, investigate), owned by Jarvis and exportable. */
+/** Validated AI reports (research, plan, schedule, draft, investigate), owned by Atlas and exportable. */
 export const aiReports = sqliteTable(
   "ai_reports",
   {
@@ -1520,7 +1520,7 @@ export const captureTokens = sqliteTable(
 );
 
 /**
- * The read-only GitHub App Jarvis created through the manifest flow (Settings
+ * The read-only GitHub App Atlas created through the manifest flow (Settings
  * → Connections → GitHub → Create GitHub App). At most one. Client secret,
  * private key (PEM) and webhook secret are AES-256-GCM encrypted
  * (server/crypto.ts) and never leave the server.
@@ -1930,7 +1930,7 @@ export const agentTokens = sqliteTable(
 
 /**
  * Suggestions a coordinator wrote for its channel (task threads H1-H7): a card the owner may Start or Send.
- * Never applied by Jarvis; Start and Send are the owner's tap. Evidence is the owner's own tasks the reason comes
+ * Never applied by Atlas; Start and Send are the owner's tap. Evidence is the owner's own tasks the reason comes
  * from, and a suggestion goes stale once any of it stops being true.
  */
 export const suggestions = sqliteTable(
@@ -2065,7 +2065,7 @@ export const agentRuns = sqliteTable(
     hermesSessionId: text("hermes_session_id"),
     /** the coordinator's own handle for the delegation (Hermes delegate_task id/batch); run_start is idempotent on it */
     delegationId: text("delegation_id"),
-    /** where the sub-agent transcript lives on the agent's host (shown as copyable text, never read by Jarvis) */
+    /** where the sub-agent transcript lives on the agent's host (shown as copyable text, never read by Atlas) */
     transcriptPath: text("transcript_path"),
     /** JSON [{title, state, summary?}] child summaries of a delegation batch (max 20) */
     childrenJson: text("children_json"),

@@ -7,7 +7,7 @@ import * as route from "@/app/.well-known/assetlinks.json/route";
 const CI_KEY = "8d6031eb7847ef2e7002992dd2710222978a8ba2394c5ee2ebcbf94a0b3e0bb1";
 
 describe("assetlinks", () => {
-  it("defaults to the Jarvis package and the persistent CI signing key", () => {
+  it("defaults to the Atlas package and the persistent CI signing key", () => {
     expect(normalizeFingerprint(CI_KEY)).toBe(DEFAULT_ANDROID_CERT_SHA256);
     expect(assetLinks({})).toEqual([
       {

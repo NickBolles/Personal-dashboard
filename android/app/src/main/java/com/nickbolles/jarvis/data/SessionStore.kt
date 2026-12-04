@@ -69,10 +69,10 @@ class SessionStore(private val context: Context, private val crypto: TokenCrypto
         cacheDir().listFiles()?.forEach { it.delete() }
     }
 
-    suspend fun pushConfig(): PushConfig? = context.dataStore.data.first()[K.push]?.let { runCatching { JarvisJson.decodeFromString(PushConfig.serializer(), it) }.getOrNull() }
+    suspend fun pushConfig(): PushConfig? = context.dataStore.data.first()[K.push]?.let { runCatching { AtlasJson.decodeFromString(PushConfig.serializer(), it) }.getOrNull() }
 
     suspend fun savePushConfig(c: PushConfig?) {
-        context.dataStore.edit { if (c == null) it.remove(K.push) else it[K.push] = JarvisJson.encodeToString(PushConfig.serializer(), c) }
+        context.dataStore.edit { if (c == null) it.remove(K.push) else it[K.push] = AtlasJson.encodeToString(PushConfig.serializer(), c) }
     }
 
     /** Latest registration token Firebase gave us (onRegistered). */
@@ -93,13 +93,13 @@ class SessionStore(private val context: Context, private val crypto: TokenCrypto
     private fun cacheDir() = File(context.filesDir, "cache").apply { mkdirs() }
 
     fun <T> readCache(name: String, serializer: KSerializer<T>): T? =
-        runCatching { File(cacheDir(), "$name.json").takeIf { it.exists() }?.readText()?.let { JarvisJson.decodeFromString(serializer, it) } }.getOrNull()
+        runCatching { File(cacheDir(), "$name.json").takeIf { it.exists() }?.readText()?.let { AtlasJson.decodeFromString(serializer, it) } }.getOrNull()
 
     fun <T> writeCache(name: String, serializer: KSerializer<T>, value: T) {
         runCatching {
             val f = File(cacheDir(), "$name.json")
             val tmp = File(cacheDir(), "$name.json.tmp")
-            tmp.writeText(JarvisJson.encodeToString(serializer, value))
+            tmp.writeText(AtlasJson.encodeToString(serializer, value))
             tmp.renameTo(f)
         }
     }

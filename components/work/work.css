@@ -1,6 +1,6 @@
 /*
  * Work hub: Command center density (design artifact "Direction C").
- * Scoped to .work-ui so nothing leaks into the rest of Jarvis. Tokens come from
+ * Scoped to .work-ui so nothing leaks into the rest of Atlas. Tokens come from
  * app/globals.css; violet = the AI hue from the v1 tokens.
  *
  * Density rules: compact only for fine pointers (mouse/trackpad). Touch keeps

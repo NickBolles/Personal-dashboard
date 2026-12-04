@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { BuiltInWorkflowKind } from "@/lib/jarvis-ui/types";
 import { WorkflowSurface } from "./WorkflowSurface";
 
-/** /areas/brief and /areas/plan: one Jarvis-built workflow surface per page, reachable from Today. */
+/** /areas/brief and /areas/plan: one Atlas-built workflow surface per page, reachable from Today. */
 export function WorkflowPage({ kind, title, subtitle }: { kind: BuiltInWorkflowKind; title: string; subtitle: string }) {
   return (
     <div className="mx-auto w-full max-w-6xl min-w-0 px-3 py-3 sm:px-5 lg:px-6 lg:py-5">

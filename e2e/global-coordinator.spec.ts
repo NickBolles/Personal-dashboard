@@ -56,12 +56,12 @@ test.beforeEach(async ({ page }) => {
   await stubCoordinator(page);
 });
 
-test("phone opens the Chief of staff sheet on two pages with fresh Viewing context", async ({ page }, testInfo) => {
+test("phone opens Atlas sheet on two pages with fresh Viewing context", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "Phone layout");
   await page.goto("/areas");
-  const tray = page.getByRole("button", { name: "Chief of staff", exact: true });
+  const tray = page.getByRole("button", { name: "Atlas", exact: true });
   await tray.click();
-  let sheet = page.getByRole("dialog", { name: "Chief of staff" });
+  let sheet = page.getByRole("dialog", { name: "Atlas" });
   await expect(sheet).toBeVisible();
   await expect(sheet.locator(".gc-context")).toContainText("Viewing: Areas");
   // Native showModal keeps the rest of the shell inert and wraps keyboard focus.
@@ -79,7 +79,7 @@ test("phone opens the Chief of staff sheet on two pages with fresh Viewing conte
   await expect(tray).toBeFocused();
   await page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link", { name: "More", exact: true }).click();
   await tray.click();
-  sheet = page.getByRole("dialog", { name: "Chief of staff" });
+  sheet = page.getByRole("dialog", { name: "Atlas" });
   await expect(sheet.locator(".gc-context")).toContainText("Viewing: More");
   await expectNoHorizontalOverflow(page);
 });
@@ -91,27 +91,27 @@ test("phone sheet reflows at 320px with 200 percent text", async ({ page }, test
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "200%";
   });
-  await page.getByRole("button", { name: "Chief of staff", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Chief of staff" })).toBeVisible();
+  await page.getByRole("button", { name: "Atlas", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Atlas" })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
 
 test("desktop rail collapse, expansion and width survive navigation and reload", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Desktop layout");
   await page.goto("/areas");
-  const rail = page.getByRole("complementary", { name: "Chief of staff" });
+  const rail = page.getByRole("complementary", { name: "Atlas" });
   await expect(rail).toHaveAttribute("data-open", "true");
-  const separator = rail.getByRole("separator", { name: "Resize Chief of staff" });
+  const separator = rail.getByRole("separator", { name: "Resize Atlas" });
   await separator.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(separator).toHaveAttribute("aria-valuenow", "380");
-  await rail.getByRole("button", { name: "Collapse Chief of staff" }).click();
+  await rail.getByRole("button", { name: "Collapse Atlas" }).click();
   await expect(rail).toHaveAttribute("data-open", "false");
   await page.getByRole("navigation", { name: "Sidebar", exact: true }).getByRole("link", { name: "Needs you", exact: true }).click();
   await expect(rail).toHaveAttribute("data-open", "false");
   await page.reload();
   await expect(rail).toHaveAttribute("data-open", "false");
-  await rail.getByRole("button", { name: "Expand Chief of staff" }).click();
+  await rail.getByRole("button", { name: "Expand Atlas" }).click();
   await expect(rail).toHaveAttribute("data-open", "true");
   await page.reload();
   await expect(rail).toHaveAttribute("data-open", "true");
@@ -124,7 +124,7 @@ test("desktop chat panel temporarily owns the coordinator rail", async ({ page }
   await page.setViewportSize({ width: 1800, height: 900 });
   await page.addInitScript(() => localStorage.setItem("jarvis.gc.open", "true"));
   await page.goto("/chat/gc-test");
-  const rail = page.getByRole("complementary", { name: "Chief of staff" });
+  const rail = page.getByRole("complementary", { name: "Atlas" });
   await expect(rail).toHaveAttribute("data-open", "false");
   await expect(rail).toHaveCSS("width", "54px");
   await page.getByRole("button", { name: "Collapse chat panel" }).click();

@@ -1,4 +1,4 @@
-/** Work from Jarvis batch 1: map rollups, decisions aggregation, answer logging + undo. */
+/** Work from Atlas batch 1: map rollups, decisions aggregation, answer logging + undo. */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { __setTestDatabase, getDb, schema } from "@/server/db";
 import { claimInstance, createSession, resolveUser } from "@/server/auth";
@@ -50,7 +50,7 @@ describe("map rollups (pure)", () => {
   });
   it("rolls items up per area, skipping containers, conversations and archived rows", () => {
     const items = [
-      it_({ id: "a", kind: "area", title: "Jarvis", updatedAt: "2026-10-01T00:00:00.000Z" }),
+      it_({ id: "a", kind: "area", title: "Atlas", updatedAt: "2026-10-01T00:00:00.000Z" }),
       it_({ id: "p", parentId: "a", kind: "project", title: "Map" }),
       it_({ id: "i1", parentId: "p", status: "in_progress", updatedAt: "2026-11-02T10:00:00.000Z" }),
       it_({ id: "i2", parentId: "p", status: "ready", decision: { question: "Q", choices: [], askedAt: "" } }),

@@ -2,7 +2,7 @@ ALTER TABLE `work_items` ADD `primary_session_id` text;--> statement-breakpoint
 CREATE UNIQUE INDEX `work_items_primary_session_idx` ON `work_items` (`user_id`,`primary_session_id`);--> statement-breakpoint
 -- Backfill: record which chat is a task's primary chat. Only the pointer is written; no chat is moved, linked or renamed.
 -- A chat is promoted only where it served ONE task: every place it is filed (outside Miscellaneous), linked or named by an
--- agent run counts as an item it served. A chat that only an agent run names is promoted only when Jarvis knows the session.
+-- agent run counts as an item it served. A chat that only an agent run names is promoted only when Atlas knows the session.
 -- Per task the order is: a chat filed under it, then a linked chat, then a run's chat; newest first within each.
 WITH cand(user_id, item_id, sid, src, at) AS (
   SELECT c.user_id, c.parent_id, c.session_id, 0, c.created_at

@@ -29,7 +29,7 @@ export function decisionPushActions(userId: string, dedupeKey: string | null | u
   if (!choices.length) return null;
   const ordered = d.recommended && choices.includes(d.recommended) ? [d.recommended, ...choices.filter((c) => c !== d.recommended)] : choices;
   const picked = ordered.slice(0, MAX_ACTIONS);
-  // Choice text leaves Jarvis in the push payload: a credential-like or account-number choice suppresses the
+  // Choice text leaves Atlas in the push payload: a credential-like or account-number choice suppresses the
   // actions (never a masked answer, which the answer route would reject); the push still opens the detail.
   if (picked.some((c) => detectSensitivity(c) === "credentials" || maskAccountNumbers(c) !== c)) return null;
   return {

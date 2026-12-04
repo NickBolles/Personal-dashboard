@@ -1,6 +1,6 @@
 # Workflows
 
-A workflow is a reusable, named way of working with Jarvis: its own instructions, a capture shape, start/mid/end forms with
+A workflow is a reusable, named way of working with Atlas: its own instructions, a capture shape, start/mid/end forms with
 smart defaults, routing (area, agent profile, model tier) and triggers (`/slug` in the palette, share, area page, schedule).
 W1 ships the definition format, validation, the gallery (`/workflows`), import/export and starting a workflow from the
 palette. The run screen, form sheets and outputs land in W2–W4 (spec: `jarvis-workflows-spec.md`).
@@ -93,7 +93,7 @@ A minimal workflow (the full Teaching notes example is `lib/workflows/fixtures/t
 ```
 
 Import it from the gallery (**Import JSON** → pick the file; it arrives as a draft), press **Turn on**, then type `/standup Platform` in the
-palette (Ctrl K): Jarvis starts a chat titled "Standup – Platform" with the workflow's instructions attached.
+palette (Ctrl K): Atlas starts a chat titled "Standup – Platform" with the workflow's instructions attached.
 
 ## Known W1 limits
 
@@ -155,7 +155,7 @@ always a separate tap in the gallery.
 (structured run, throwaway session, no provider keys) for a proposal: basics, instructions, capture fields and a start form,
 each shown in its own dashed card with **Keep / Edit / Drop**. The assembled draft is validated live (issues are flagged on
 the part that caused them) and **Save as draft** creates it as a draft — never active. Chats filed under AI-excluded
-areas are refused before any transcript leaves Jarvis (`403 ai_excluded_area`). Finance chats are allowed; credentials are blocked and account numbers masked to last 4.
+areas are refused before any transcript leaves Atlas (`403 ai_excluded_area`). Finance chats are allowed; credentials are blocked and account numbers masked to last 4.
 
 **Test a turn** (builder side panel) sends one message against the unsaved draft as a sandbox: the reply and the capture
 changes the model would make are shown, validated against the draft's capture schema, then discarded — no
@@ -176,7 +176,7 @@ API: `POST /api/workflows/validate` (dry run) · `POST /api/workflows/draft` `{k
   it as `summary_state: proposed` (dashed). Nothing counts until _Accept summary_ (`PUT …/summary` `{summary}`;
   `null` discards). Only an accepted summary goes into exports.
 - **Exports:** _Download Markdown_ / _Copy_ (`GET …/export` → `{fileName, markdown}`; local). **Save to Drive is not
-  available**: Jarvis has no Drive scope (follow-up #141).
+  available**: Atlas has no Drive scope (follow-up #141).
 - **Actions → items:** tick actions → _Create N items_ → confirm sheet with the exact titles, destination area and
   optional due → `POST …/promote` `{indices, parentId, due?, titles}`. The server re-derives titles and returns 409
   `stale_plan` if they differ from what was confirmed; items are created through the normal work-item path (audited,
@@ -196,13 +196,13 @@ API: `POST /api/workflows/validate` (dry run) · `POST /api/workflows/draft` `{k
 
 **Save to Google Drive** (flag `JARVIS_ENABLE_DRIVE_EXPORT`, default off)
 
-- Scope: `https://www.googleapis.com/auth/drive.file` only. Jarvis sees only the files it creates. The scope is requested by **Settings → Connections → Google Drive → Connect Google Drive**, never at sign-in.
+- Scope: `https://www.googleapis.com/auth/drive.file` only. Atlas sees only the files it creates. The scope is requested by **Settings → Connections → Google Drive → Connect Google Drive**, never at sign-in.
 - Every save opens a confirm sheet with the exact folder (`My Drive › Teaching notes › <year>`, taken from the definition's `drive` export `folder`; `{yyyy}`, `{mm}` and `{dd}` come from the run's local start date) and the file name. The server rejects a save whose path or name differs from what was confirmed. Missing folders are created. The file is a Google Doc; if Drive refuses the conversion, it is saved as `.md`. The link is stored on the run and in the audit log (`workflow.export.drive`).
 - OAuth client: the Google Tasks client (`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` or Connections → Todos). `JARVIS_DRIVE_CLIENT_ID`/`_SECRET` override it. The client needs the redirect URI `<origin>/api/integrations/drive/oauth/callback` and the Google Drive API enabled in its project.
 - Disconnect revokes the token at Google (best effort) and deletes it.
 
 **Offline Bible** (off until downloaded)
 
-- **Settings → Connections → Offline Bible → Download** fetches the pinned `engwebp_vpl.zip` once from this repo's own GitHub release asset (tag `bible-web-<version>`, a byte-identical mirror of eBible.org's file) and checks its SHA-256 against the pin before reading it. Jarvis converts it to `<data>/bible/web.json` and records that file's own SHA-256, which is checked again before each load. eBible.org republishing no longer affects downloads. To move to a newer upload: download it from eBible.org, `gh release create bible-web-<version> -R NickBolles/Personal-dashboard --latest=false engwebp_vpl.zip` (never replace an existing asset), then bump `url`/`sha256`/`bytes`/`version` in `lib/bible/web.ts`.
+- **Settings → Connections → Offline Bible → Download** fetches the pinned `engwebp_vpl.zip` once from this repo's own GitHub release asset (tag `bible-web-<version>`, a byte-identical mirror of eBible.org's file) and checks its SHA-256 against the pin before reading it. Atlas converts it to `<data>/bible/web.json` and records that file's own SHA-256, which is checked again before each load. eBible.org republishing no longer affects downloads. To move to a newer upload: download it from eBible.org, `gh release create bible-web-<version> -R NickBolles/Personal-dashboard --latest=false engwebp_vpl.zip` (never replace an existing asset), then bump `url`/`sha256`/`bytes`/`version` in `lib/bible/web.ts`.
 - Verse text appears under the Scripture field in the start form and under Scripture rows in the outline. Lookups are local (`GET /api/bible/passage?ref=`) and make no network calls. The World English Bible is public domain; the attribution is shown with the text.
 - It is not included in backups: the file is public and can be downloaded again.

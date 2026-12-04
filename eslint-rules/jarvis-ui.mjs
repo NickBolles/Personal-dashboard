@@ -1,5 +1,5 @@
 /**
- * Jarvis UI rules (docs/ui-library.md). UI is built from `@/components/ui` only:
+ * Atlas UI rules (docs/ui-library.md). UI is built from `@/components/ui` only:
  *  - no-native-controls: no raw <select>/<button>/<input>/<textarea> outside the library
  *  - no-legacy-imports: no imports of superseded primitives (`@/components/ui/legacy`) or
  *    non-canonical library paths (`@/components/ui/kit`, `/IconAction`, `/LoadingState`)

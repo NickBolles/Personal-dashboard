@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#F6F6F3</color>
-    <color name="brand">#2749D8</color>
-    <color name="icon_background">#2749D8</color>
+    <color name="brand">#3A54D6</color>
+    <color name="icon_background">#3A54D6</color>
     <color name="dark_background">#111210</color>
 </resources>

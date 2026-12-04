@@ -1,6 +1,6 @@
 /**
  * Scoped agent tokens (docs/agent-tools.md): client-safe scope list, labels and the mint schema.
- * A token lets one Hermes profile act for the owner through Jarvis MCP (/api/mcp) only.
+ * A token lets one Hermes profile act for the owner through Atlas MCP (/api/mcp) only.
  * AI-excluded subtrees are invisible. No scope maps to finance.* module capabilities.
  */
 import { z } from "zod";

@@ -19,7 +19,7 @@ type Props = {
   backLabel?: string;
 };
 /**
- * One decision in the Chief of staff panel: the shared card (components/decisions) paging through the queue
+ * One decision in Atlas panel: the shared card (components/decisions) paging through the queue
  * ("1 of N", j / k), and moving to the next decision 600 ms after an answer. The receipt keeps its Undo in the panel.
  */
 export function DecisionDetail(props: Props) {

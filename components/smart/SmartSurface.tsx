@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { JSONUIProvider, Renderer } from "@json-render/react";
 import type { Spec } from "@json-render/core";
 import { api, ApiError, newIdempotencyKey } from "@/lib/client/api";
-import { LIMITS, type JarvisSpec } from "@/lib/jarvis-ui/catalog";
+import { LIMITS, type AtlasSpec } from "@/lib/jarvis-ui/catalog";
 import { describeIntent, intentInSpec, intentKey, intentSchema, intentTarget, isExternal, type Intent } from "@/lib/jarvis-ui/intents";
 import { smartLabel } from "@/lib/jarvis-ui/labels";
 import { canonicalJson, specRefs } from "@/lib/jarvis-ui/validator";
@@ -26,7 +26,7 @@ function localToday() {
 const STAGING = new Set(["TaskList", "DecisionCard", "ApprovalChips", "WeekPlan", "DecisionMatrix", "Gantt", "Form"]);
 
 /** One canonical surface: ref hydration, durable drafts, confirmed Apply and recorded Undo. */
-export function SmartSurface({ spec, sessionId, blockIndex, dropped }: { spec: JarvisSpec; sessionId: string; blockIndex: number; dropped: number }) {
+export function SmartSurface({ spec, sessionId, blockIndex, dropped }: { spec: AtlasSpec; sessionId: string; blockIndex: number; dropped: number }) {
   const qc = useQueryClient();
   const hasAnswerBatch = useContext(BatchedAnswers);
   const { toast } = useToast();
@@ -254,8 +254,8 @@ export function SmartSurface({ spec, sessionId, blockIndex, dropped }: { spec: J
       <div className="smart-surface my-2" data-testid="smart-surface">
         <div className="svh border-b border-line">
           {/* The root's human label; never the component's internal name. */}
-          <span className="sv-tag">{smartLabel(spec.elements[spec.root]?.type) ?? "Jarvis"}</span>
-          <span className="sv-label">{stageable ? "Proposed changes" : "Jarvis view"}</span>
+          <span className="sv-tag">{smartLabel(spec.elements[spec.root]?.type) ?? "Atlas"}</span>
+          <span className="sv-label">{stageable ? "Proposed changes" : "Atlas view"}</span>
           <span className="sv-meta">
             Proposed by <span className="text-ai">@jarvis</span>
           </span>
@@ -342,7 +342,7 @@ export function SmartSurface({ spec, sessionId, blockIndex, dropped }: { spec: J
           open
           onClose={() => setConfirmApply(false)}
           title={`Apply ${n} ${n === 1 ? "change" : "changes"}?`}
-          description="These changes write to your Jarvis items. You can Undo after applying."
+          description="These changes write to your Atlas items. You can Undo after applying."
           footer={
             <>
               <Button onClick={() => setConfirmApply(false)}>Cancel</Button>
@@ -364,7 +364,7 @@ export function SmartSurface({ spec, sessionId, blockIndex, dropped }: { spec: J
           open
           onClose={() => setApproveCal(false)}
           title={`Add ${external.length} ${external.length === 1 ? "block" : "blocks"} to the calendar?`}
-          description="These are written to the household calendar in Home Assistant and read back. Jarvis can't remove them later; delete them in the calendar if you change your mind."
+          description="These are written to the household calendar in Home Assistant and read back. Atlas can't remove them later; delete them in the calendar if you change your mind."
           footer={
             <>
               <Button onClick={() => setApproveCal(false)}>Cancel</Button>

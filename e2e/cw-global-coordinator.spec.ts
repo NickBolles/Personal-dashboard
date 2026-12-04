@@ -36,9 +36,9 @@ async function openTasks(page: Page, desktop: boolean): Promise<Locator> {
     const tray = page.locator(".gc-tray");
     // The tray's one sentence says something is waiting before we open it.
     await expect(tray.locator(".gc-tray-status")).toContainText(/needs? you|Needs you:/);
-    await tray.getByRole("button", { name: "Chief of staff", exact: true }).click();
+    await tray.getByRole("button", { name: "Atlas", exact: true }).click();
   }
-  const scope = desktop ? page.getByRole("complementary", { name: "Chief of staff" }) : page.getByRole("dialog", { name: "Chief of staff" });
+  const scope = desktop ? page.getByRole("complementary", { name: "Atlas" }) : page.getByRole("dialog", { name: "Atlas" });
   await scope.getByRole("tab", { name: /^Tasks/ }).click();
   return scope;
 }
@@ -209,8 +209,8 @@ test("coordinator chat: one Since divider after 2 h away, D-n/R-n chips, run not
   const desktop = info.project.name === "desktop";
   await stubCoordinatorChat(page);
   await page.goto("/more");
-  const scope = desktop ? page.getByRole("complementary", { name: "Chief of staff" }) : page.getByRole("dialog", { name: "Chief of staff" });
-  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Chief of staff", exact: true }).click();
+  const scope = desktop ? page.getByRole("complementary", { name: "Atlas" }) : page.getByRole("dialog", { name: "Atlas" });
+  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Atlas", exact: true }).click();
   await scope.getByRole("tab", { name: "Chat", exact: true }).click();
   const divider = scope.getByRole("separator", { name: /^Since / });
   await expect(divider).toHaveCount(1);

@@ -265,7 +265,7 @@ const NOT_TASKS = new Set(["area", "conversation", "note"]);
 
 /**
  * The Insights page's week: done against added, finished by day, open by area, workouts, the nightly
- * check-ins and how the week's insights went. Read from Jarvis' own tables; nothing upstream, no model.
+ * check-ins and how the week's insights went. Read from Atlas' own tables; nothing upstream, no model.
  */
 export function insightWeek(user: CurrentUser, now = new Date()): InsightWeek {
   const tz = getPreferences().timezone;

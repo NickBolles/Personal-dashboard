@@ -1,7 +1,7 @@
-import { CATALOG_ID, COMPONENTS, CONTAINERS, LIMITS, type ComponentName, type JarvisSpec, type UIElement } from "./catalog";
+import { CATALOG_ID, COMPONENTS, CONTAINERS, LIMITS, type ComponentName, type AtlasSpec, type UIElement } from "./catalog";
 
 export type ValidateResult =
-  { ok: true; spec: JarvisSpec; dropped: number } | { ok: false; reason: "json" | "too_large" | "shape" | "catalog" | "too_many" | "root" };
+  { ok: true; spec: AtlasSpec; dropped: number } | { ok: false; reason: "json" | "too_large" | "shape" | "catalog" | "too_many" | "root" };
 
 const KEY = /^[A-Za-z0-9_-]{1,60}$/;
 
@@ -79,7 +79,7 @@ export function canonicalJson(v: unknown): string {
 }
 
 /** Every ref a spec mentions (for one hydrate call). */
-export function specRefs(spec: JarvisSpec): string[] {
+export function specRefs(spec: AtlasSpec): string[] {
   const refs = new Set<string>();
   for (const el of Object.values(spec.elements)) {
     const p = el.props as Record<string, unknown>;
@@ -114,7 +114,7 @@ export function specRefs(spec: JarvisSpec): string[] {
   return [...refs];
 }
 
-/** The hydration ref for a week plan's fixed calendar events (synthesized by Jarvis; never written by the model). */
+/** The hydration ref for a week plan's fixed calendar events (synthesized by Atlas; never written by the model). */
 export function calendarRef(weekOf: string, days: 5 | 7) {
   return `cal:week:${weekOf}:${days}`;
 }

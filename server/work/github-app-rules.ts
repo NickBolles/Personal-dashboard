@@ -23,7 +23,7 @@ export const APP_EVENTS = ["pull_request", "pull_request_review", "issues", "che
 /** How long a manifest `state` stays valid (GitHub's code itself is valid for an hour). */
 export const STATE_TTL_MS = 10 * 60_000;
 
-/** "Jarvis (jarvis.example.com)", trimmed to GitHub's 34-character limit. */
+/** "Atlas (jarvis.example.com)", trimmed to GitHub's 34-character limit. */
 export function defaultAppName(origin: string) {
   let host = origin;
   try {
@@ -31,7 +31,7 @@ export function defaultAppName(origin: string) {
   } catch {
     /* keep as is */
   }
-  const name = `Jarvis (${host})`;
+  const name = `Atlas (${host})`;
   return name.length <= APP_NAME_MAX ? name : `${name.slice(0, APP_NAME_MAX - 2)}…)`;
 }
 
@@ -39,7 +39,7 @@ export function buildManifest(origin: string, name: string) {
   return {
     name,
     url: origin,
-    description: "Read-only access for the Jarvis Work hub: pull request, issue and CI state. Jarvis never writes to GitHub.",
+    description: "Read-only access for the Atlas Work hub: pull request, issue and CI state. Atlas never writes to GitHub.",
     hook_attributes: { url: `${origin}${WEBHOOK_PATH}`, active: true },
     redirect_url: `${origin}${APP_CALLBACK_PATH}`,
     // After installing, GitHub sends the browser back to Settings, which refreshes the installations.
@@ -187,7 +187,7 @@ export type InstallationEvent = {
 const repoNames = (v: unknown) =>
   (Array.isArray(v) ? v : []).map((r) => str(obj(r)?.name) ?? str(obj(r)?.full_name)?.split("/")[1] ?? null).filter((x): x is string => !!x);
 
-/** installation / installation_repositories payloads → what Jarvis keeps (null if malformed). */
+/** installation / installation_repositories payloads → what Atlas keeps (null if malformed). */
 export function parseInstallationEvent(event: string, payload: unknown): InstallationEvent | null {
   const p = obj(payload);
   const inst = obj(p?.installation);

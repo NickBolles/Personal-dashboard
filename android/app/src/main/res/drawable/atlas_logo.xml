@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- public/icons/icon.svg as a vector drawable: the sky's arc as an A, with the sun. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp" android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#3A54D6" android:pathData="M112,0H400A112,112 0,0 1,512 112V400A112,112 0,0 1,400 512H112A112,112 0,0 1,0 400V112A112,112 0,0 1,112 0Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="40" android:strokeLineCap="round" android:pathData="M112,372Q256,20 400,372" />
+    <path android:strokeColor="#8CFFFFFF" android:strokeWidth="32" android:strokeLineCap="round" android:pathData="M172,300H340" />
+    <path android:fillColor="#FFFFFF" android:pathData="M354,142a30,30 0,1 0,60 0a30,30 0,1 0,-60 0" />
+</vector>

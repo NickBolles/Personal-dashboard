@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { mock } from "./helpers";
 
-// Jarvis-built workflow surfaces (no model): the morning brief stages
+// Atlas-built workflow surfaces (no model): the morning brief stages
 // Today/Snooze/Skip and applies with readback; the week plan lays blocks out
 // around the calendar. Both are off unless Smart replies are on.
 
@@ -35,7 +35,7 @@ test("workflow pages explain that Smart replies are off", async ({ page }) => {
 
 test("morning brief: stage Today on an overdue task → apply → readback", async ({ page }) => {
   await smart(page, true);
-  // Load the todos so Jarvis' snapshot has the overdue tasks.
+  // Load the todos so Atlas' snapshot has the overdue tasks.
   await page.goto("/todos");
   await expect(page.getByText("Wfbrief pay plumber").first()).toBeVisible({ timeout: 15_000 });
 

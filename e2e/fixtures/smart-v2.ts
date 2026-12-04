@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { DynamicCard } from "@/lib/jarvis-ui/dynamic";
-import type { JarvisSpec } from "@/lib/jarvis-ui/catalog";
+import type { AtlasSpec } from "@/lib/jarvis-ui/catalog";
 import type { AppliedEntry, SurfaceView } from "@/lib/jarvis-ui/types";
 import { chatVisual } from "./chat-alerts";
 import { EMPTY_AWAY } from "../../lib/client/away";
@@ -18,7 +18,7 @@ export const prismMatrix = {
     { id: "replace", label: "Replace Prismv2", scores: { speed: 1, quality: 5 } },
   ],
 };
-export const prismCharts: JarvisSpec = {
+export const prismCharts: AtlasSpec = {
   v: 1,
   catalog: "jarvis-ui@1",
   root: "r",
@@ -106,7 +106,7 @@ export async function stubPrismV2(page: Page, cards: DynamicCard[] = [prismWeekl
             kind: "metric",
             label: "Done",
             unit: "count",
-            note: "from Jarvis work items",
+            note: "from Atlas work items",
             series: [
               { label: "M", value: 2 },
               { label: "T", value: 4 },

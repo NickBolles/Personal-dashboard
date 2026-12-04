@@ -62,7 +62,7 @@ async function stubParity(page: Page, active = false) {
     route.fulfill({
       json: {
         ...chatVisual,
-        session: { ...chatVisual.session, id: sid, title: "Jarvis coordinator", ...(active ? { activeRun: { runId: "run_parity", status: "running" } } : {}) },
+        session: { ...chatVisual.session, id: sid, title: "Atlas coordinator", ...(active ? { activeRun: { runId: "run_parity", status: "running" } } : {}) },
         timeline,
       },
     }),
@@ -80,12 +80,12 @@ async function stubParity(page: Page, active = false) {
   await page.route(/\/api\/work\/agent-runs(?:\?.*)?$/, (route) => route.fulfill({ json: { items: {}, active: [] } }));
   await page.route(/\/api\/work\/conversations(?:\/unfiled)?(?:\?.*)?$/, (route) => route.fulfill({ json: { conversations: [], total: 0, unavailable: [] } }));
   await page.route(/\/api\/work\/items\/ma_j\/coordinator(?:\?.*)?$/, (route) =>
-    route.fulfill({ json: { ...coordinatorDemo, sessionId: sid, sessionTitle: "Jarvis coordinator" } }),
+    route.fulfill({ json: { ...coordinatorDemo, sessionId: sid, sessionTitle: "Atlas coordinator" } }),
   );
 }
 async function openAreaPane(page: Page) {
   await page.goto("/areas");
-  const card = page.getByTestId("map-area-card").filter({ hasText: "Jarvis" });
+  const card = page.getByTestId("map-area-card").filter({ hasText: "Atlas" });
   await page.getByRole("listitem").filter({ has: card }).getByTestId("coordinator-open").click();
   const pane = page.getByTestId("coordinator-pane");
   await expect(pane).toBeVisible();

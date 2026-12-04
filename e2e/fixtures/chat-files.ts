@@ -36,7 +36,7 @@ export const chatFilesVisual = {
     {
       kind: "user" as const,
       id: "files-user",
-      text: "Which shelf fits this corner?\n\n---\nContext from Jarvis:\njarvis-file:cf_visual_photo1\njarvis-file:cf_visual_photo2\njarvis-file:cf_visual_notes1",
+      text: "Which shelf fits this corner?\n\n---\nContext from Atlas:\njarvis-file:cf_visual_photo1\njarvis-file:cf_visual_photo2\njarvis-file:cf_visual_notes1",
       at: visualNow,
     },
     {

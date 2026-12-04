@@ -5,7 +5,7 @@ import { buildCustomWidgetSrcdoc, CUSTOM_WIDGET_SANDBOX, SNAPSHOT_MESSAGE_TYPE, 
 
 /**
  * User-authored HTML, isolated: rendered only as an iframe srcdoc with
- * sandbox="allow-scripts" (opaque origin: no cookies, storage or Jarvis APIs)
+ * sandbox="allow-scripts" (opaque origin: no cookies, storage or Atlas APIs)
  * and a CSP meta that blocks every network request. It never touches the app
  * document. The optional snapshot is pushed in with postMessage; nothing the
  * frame sends back is listened to.

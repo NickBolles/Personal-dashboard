@@ -114,7 +114,7 @@ test.beforeEach(async ({ request, page }) => {
   await page.route(/\/api\/work\/decisions(?:\?.*)?$/, (route) => route.fulfill({ json: { entries: [], count: 0 } }));
   // Agent runs (map cards, Today rail, item panel) would show other specs' runs: empty unless a test stubs it.
   await page.route(/\/api\/work\/agent-runs(?:\?.*)?$/, (route) => route.fulfill({ json: { items: {}, active: [] } }));
-  // Global Chief of staff (rail/tray on every page): a fixed coordinator with no conversation, no
+  // Global Atlas (rail/tray on every page): a fixed coordinator with no conversation, no
   // @chiefofstaff activity and no quick actions, so other specs' data never shows in any baseline.
   await page.route(/\/api\/work\/coordinator\/global(?:\?.*)?$/, (route) => route.fulfill({ json: globalCoordinatorVisual }));
   await page.route(/\/api\/work\/activity\?actor=agent&q=chiefofstaff/, (route) => route.fulfill({ json: { items: [], nextCursor: null, latestAt: null } }));
@@ -219,7 +219,7 @@ for (const [name, path] of [
 ] as const) {
   test(`visual: ${name}`, async ({ page }) => {
     if (name === "home") {
-      // /__mock/reset cannot undo Jarvis-owned Compass completion from pages.spec.
+      // /__mock/reset cannot undo Atlas-owned Compass completion from pages.spec.
       // Isolate the visual contract, including cached/live reads, from that DB and
       // wall-clock freshness. Real provider/selector behavior is tested separately.
       await page.clock.setFixedTime(new Date(homeVisual.generatedAt));
@@ -367,7 +367,7 @@ const workflowsVisual = {
       hue: null,
       status: "draft",
       currentVersion: 1,
-      area: "Work/Jarvis",
+      area: "Work/Atlas",
       areaId: null,
       description: "Reproduce, classify and file a bug.",
       triggers: ["/bugtriage"],
@@ -905,7 +905,7 @@ for (const theme of ["light", "dark"] as const) {
   test(`visual: tide orb phone bar + radial (${theme})`, async ({ page }, info) => {
     test.skip(info.project.name !== "mobile", "phone bar orb is shot once at 390");
     // A failed/quiet run or open decision left by another spec on this worker adds the orb's attention dot
-    // and a red Chief of staff tray line to both shots: pin the coordinator sources empty.
+    // and a red Atlas tray line to both shots: pin the coordinator sources empty.
     const never = { chat: null, needs: null, running: null, changes: null, context: null };
     await page.route("**/api/coordinator/runs", (r) => r.fulfill({ json: { runs: [], events: [], lastLooked: never } }));
     await page.route("**/api/coordinator/decisions*", (r) => r.fulfill({ json: { decisions: [], counts: { open: 0, deferred: 0 } } }));
@@ -1271,7 +1271,7 @@ async function openPaletteVisual(page: Page) {
   await page.addInitScript(() => localStorage.removeItem("jarvis.palette.recent"));
   await page.goto("/more");
   await page.locator("h1").first().waitFor();
-  const box = page.getByRole("combobox", { name: "Search Jarvis" });
+  const box = page.getByRole("combobox", { name: "Search Atlas" });
   await expect(async () => {
     await page.keyboard.press("Control+k");
     await expect(box).toBeFocused({ timeout: 1000 });
@@ -1560,7 +1560,7 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-/** Work from Jarvis: /map overview + drill-down and the Decisions inbox, from the demo fixture. */
+/** Work from Atlas: /map overview + drill-down and the Decisions inbox, from the demo fixture. */
 for (const scheme of ["light", "dark"] as const) {
   for (const [name, path, h1] of [
     ["map", "/areas", "Areas"],
@@ -1630,7 +1630,7 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-/** Work from Jarvis 2: the area coordinator pane (side pane on desktop, sheet on phones) after "Catch me up" (nothing sent). */
+/** Work from Atlas 2: the area coordinator pane (side pane on desktop, sheet on phones) after "Catch me up" (nothing sent). */
 for (const scheme of ["light", "dark"] as const) {
   test(`visual: coordinator pane (${scheme})`, async ({ page }) => {
     await freezeMiddayCT(page);
@@ -1645,13 +1645,13 @@ for (const scheme of ["light", "dark"] as const) {
     await page.route(/\/api\/hermes\/sessions(\/.*)?$/, (route) => (route.request().method() === "POST" ? (sent++, route.abort()) : route.fallback()));
     await page.goto("/areas");
     await expect(page.getByRole("heading", { level: 1, name: "Areas" })).toBeVisible();
-    const card = page.getByTestId("map-area-card").filter({ hasText: "Jarvis" });
+    const card = page.getByTestId("map-area-card").filter({ hasText: "Atlas" });
     await expect(card.getByTestId("agents-strip")).toBeVisible();
     await page.getByRole("listitem").filter({ has: card }).getByTestId("coordinator-open").click();
     const pane = page.getByTestId("coordinator-pane");
     await expect(pane.getByTestId("coordinator-agent")).toBeVisible();
     await pane.getByTestId("coordinator-catch-up").click();
-    await expect(pane.getByTestId("coordinator-input")).toHaveValue(/Catch me up on the "Jarvis" area/);
+    await expect(pane.getByTestId("coordinator-input")).toHaveValue(/Catch me up on the "Atlas" area/);
     expect(sent).toBe(0);
     await page.evaluate((s) => document.documentElement.setAttribute("data-theme", s), scheme);
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -1668,7 +1668,7 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-/** Global Chief of staff (Phase 1): desktop rail open / collapsed / chat strip, 1000 px, phone tray + sheet tabs, quick actions. */
+/** Global Atlas (Phase 1): desktop rail open / collapsed / chat strip, 1000 px, phone tray + sheet tabs, quick actions. */
 const gcQuick = (id: string, label: string, prompt: string, extra: Record<string, unknown> = {}) => ({
   id,
   userId: "owner",
@@ -1743,12 +1743,12 @@ async function gcTheme(page: Page, scheme: "light" | "dark") {
 }
 
 for (const scheme of ["light", "dark"] as const) {
-  test(`visual: chief of staff rail open, collapsed and chat strip (${scheme})`, async ({ page }, info) => {
+  test(`visual: Atlas rail open, collapsed and chat strip (${scheme})`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "Desktop rail");
     await page.emulateMedia({ colorScheme: scheme });
     await stubGlobalCoordinator(page);
     await page.goto("/more");
-    const rail = page.getByRole("complementary", { name: "Chief of staff" });
+    const rail = page.getByRole("complementary", { name: "Atlas" });
     await expect(rail).toHaveAttribute("data-open", "true");
     await expect(rail.getByTestId("quick-action-proposal")).toContainText("Weekly review");
     await expect(rail.getByTestId("quick-actions-row").getByRole("button", { name: "Daily brief", exact: true })).toBeVisible();
@@ -1762,13 +1762,13 @@ for (const scheme of ["light", "dark"] as const) {
     await page.waitForTimeout(400);
     await expectNoHorizontalOverflow(page);
     await withoutTray(page, () => expect(rail).toHaveScreenshot(`gc-rail-open-${scheme}.png`, { animations: "disabled", mask: gcMask(rail) }));
-    await rail.getByRole("button", { name: "Collapse Chief of staff" }).click();
+    await rail.getByRole("button", { name: "Collapse Atlas" }).click();
     await expect(rail).toHaveAttribute("data-open", "false");
     await page.waitForTimeout(300);
     await expect(page).toHaveScreenshot(`gc-rail-collapsed-${scheme}.png`, { animations: "disabled", mask: MASK.map((m) => page.locator(m)) });
     await t.evaluate((el) => (el as Element).remove());
     // The chat panel owns the right-hand slot when its container is wide enough.
-    await rail.getByRole("button", { name: "Expand Chief of staff" }).click();
+    await rail.getByRole("button", { name: "Expand Atlas" }).click();
     await page.setViewportSize({ width: 1800, height: 900 });
     await page.route(/\/api\/hermes\/sessions\/sess_morning$/, (route) => route.fulfill({ json: chatVisual }));
     await page.goto("/chat/sess_morning");
@@ -1781,13 +1781,13 @@ for (const scheme of ["light", "dark"] as const) {
     await t2.evaluate((el) => (el as Element).remove());
   });
 
-  test(`visual: chief of staff at 1000px (${scheme})`, async ({ page }, info) => {
+  test(`visual: Atlas at 1000px (${scheme})`, async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "1000px band (rail beside content, header wraps)");
     await page.setViewportSize({ width: 1000, height: 800 });
     await page.emulateMedia({ colorScheme: scheme });
     await stubGlobalCoordinator(page);
     await page.goto("/more");
-    const rail = page.getByRole("complementary", { name: "Chief of staff" });
+    const rail = page.getByRole("complementary", { name: "Atlas" });
     await expect(rail).toHaveAttribute("data-open", "true");
     await expect(rail.getByTestId("quick-action-proposal")).toBeVisible();
     await gcTheme(page, scheme);
@@ -1798,12 +1798,12 @@ for (const scheme of ["light", "dark"] as const) {
     await t.evaluate((el) => (el as Element).remove());
   });
 
-  test(`visual: chief of staff phone tray and sheet (${scheme})`, async ({ page }, info) => {
+  test(`visual: Atlas phone tray and sheet (${scheme})`, async ({ page }, info) => {
     test.skip(info.project.name === "desktop", "Phone tray + sheet");
     await page.emulateMedia({ colorScheme: scheme });
     await stubGlobalCoordinator(page);
     await page.goto("/more");
-    const tray = page.getByRole("button", { name: "Chief of staff", exact: true });
+    const tray = page.getByRole("button", { name: "Atlas", exact: true });
     await expect(tray).toBeVisible();
     await expect(tray.locator(".gc-dot:visible")).toBeVisible();
     const pinned = page.getByTestId("quick-actions-tray");
@@ -1825,14 +1825,14 @@ for (const scheme of ["light", "dark"] as const) {
     await t.evaluate((el) => (el as Element).remove());
     // A pinned chip opens the sheet with the composer filled (nothing sent).
     await pinned.getByRole("button", { name: "Daily brief", exact: true }).click();
-    const sheet = page.getByRole("dialog", { name: "Chief of staff" });
+    const sheet = page.getByRole("dialog", { name: "Atlas" });
     await expect(sheet.getByTestId("gc-input")).toHaveValue("Brief me on today");
     await expect(sheet.getByTestId("quick-action-proposal")).toBeVisible();
     await gcTheme(page, scheme);
     await page.waitForTimeout(400);
     await expectNoHorizontalOverflow(page);
     await withoutTray(page, () => expect(sheet).toHaveScreenshot(`gc-sheet-chat-${scheme}.png`, { animations: "disabled", mask: gcMask(sheet) }));
-    // Tasks = the task list, then what the Chief of staff changed (with Undo).
+    // Tasks = the task list, then what Atlas changed (with Undo).
     await sheet.getByRole("tab", { name: /^Tasks/ }).click();
     await expect(sheet.getByRole("button", { name: /^Undo Created task/ })).toBeVisible();
     await page.waitForTimeout(200);
@@ -1840,7 +1840,7 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-test("chief of staff tray never overlaps the tablet dock (640–900px)", async ({ page }, info) => {
+test("Atlas tray never overlaps the tablet dock (640–900px)", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "Tablet band");
   await stubGlobalCoordinator(page);
   for (const width of [640, 700, 768, 820, 899]) {
@@ -1868,7 +1868,7 @@ test("chief of staff tray never overlaps the tablet dock (640–900px)", async (
   }
 });
 
-test("chief of staff phone tray: a long failing line truncates inside the viewport and the composer stays reachable (#257)", async ({ page }, info) => {
+test("Atlas phone tray: a long failing line truncates inside the viewport and the composer stays reachable (#257)", async ({ page }, info) => {
   test.skip(info.project.name === "desktop", "Phone tray");
   const frozen = await stubGlobalCoordinator(page);
   // Prod state that overflowed release 65: 21 stalled runs + 44 decisions. They stalled since the owner last looked, so the
@@ -1913,7 +1913,7 @@ test("chief of staff phone tray: a long failing line truncates inside the viewpo
   for (const zoom of [false, true]) {
     await page.goto("/home");
     if (zoom) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-    const tray = page.getByRole("button", { name: "Chief of staff", exact: true });
+    const tray = page.getByRole("button", { name: "Atlas", exact: true });
     await expect(tray).toContainText("21 runs stalled");
     await expect(tray.locator(".gc-tray-status")).toContainText("44 need you");
     await expect(page.locator(".gc-tray").getByRole("button")).toHaveCount(1);
@@ -1939,7 +1939,7 @@ test("chief of staff phone tray: a long failing line truncates inside the viewpo
     await expectNoHorizontalOverflow(page);
     // The sheet's composer is on screen and takes a tap (nothing is sent).
     await tray.click();
-    const sheet = page.getByRole("dialog", { name: "Chief of staff" });
+    const sheet = page.getByRole("dialog", { name: "Atlas" });
     // The tray opens where its sentence points (Tasks, for stuck work); the composer is on the Chat tab.
     await sheet.getByRole("tab", { name: "Chat", exact: true }).click();
     const input = sheet.getByTestId("gc-input");
@@ -2238,7 +2238,7 @@ for (const scheme of ["light", "dark"] as const) {
     await withoutTray(page, () =>
       expect(section).toHaveScreenshot(`skylight-today-done-${scheme}.png`, { animations: "disabled", mask: MASK.map((m) => section.locator(m)) }),
     );
-    // The Chief of staff tray's Chores card: the same rows, completable in place.
+    // Atlas tray's Chores card: the same rows, completable in place.
     await page.route("**/api/smart/settings", (r) => r.fulfill({ json: { enabled: true, calendarWrites: false } }));
     const card = {
       id: `chores:${day}`,
@@ -2272,7 +2272,7 @@ async function openDemoArea(page: Page) {
   await page.route(/\/api\/work\/inbox(?:\?.*)?$/, (route) => route.fulfill({ json: inboxVisual }));
   await page.route(/\/api\/work\/conversations\/unfiled(?:\?.*)?$/, (route) => route.fulfill({ json: { conversations: [], total: 0, unavailable: [] } }));
   await page.goto("/areas?item=ma_j");
-  await expect(page.getByRole("heading", { level: 2, name: "Jarvis" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Atlas" })).toBeVisible();
   await expect(page.getByTestId("area-project-card")).toHaveCount(2);
 }
 
@@ -2353,7 +2353,7 @@ for (const scheme of ["light", "dark"] as const) {
               tokens: [
                 {
                   id: "agt_v1",
-                  name: "Chief of staff",
+                  name: "Atlas",
                   profile: "chiefofstaff",
                   scopes: ["work.read", "work.write", "decisions.write", "runs.write"],
                   hint: "x7Qe",
@@ -2476,7 +2476,7 @@ for (const scheme of ["light", "dark"] as const) {
     if (testInfo.project.name === "desktop") await page.locator(".gc-priority").getByRole("button", { name: "Fill in", exact: true }).click();
     else {
       // Tap only once the tray shows the card line: an earlier tap opens the sheet without the card.
-      const tray = page.getByRole("button", { name: "Chief of staff", exact: true });
+      const tray = page.getByRole("button", { name: "Atlas", exact: true });
       await expect(tray).toContainText("Weekly review");
       await tray.click();
     }
@@ -2653,7 +2653,7 @@ for (const scheme of ["light", "dark"] as const) {
       route.fulfill({
         json: {
           ...chatVisual,
-          session: { ...chatVisual.session, id: sid, title: "Jarvis coordinator", startedAt: at, lastActiveAt: at },
+          session: { ...chatVisual.session, id: sid, title: "Atlas coordinator", startedAt: at, lastActiveAt: at },
           timeline: [
             { kind: "user", id: "actions-user", text: "Create the retry policy and dispatch an audit.", at },
             {

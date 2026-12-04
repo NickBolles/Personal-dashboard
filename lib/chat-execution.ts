@@ -1,6 +1,6 @@
 /**
  * Phase 2 shared contract: execution records (child agents, delegations, background
- * processes, Jarvis runs/jobs) that belong to ONE parent chat.
+ * processes, Atlas runs/jobs) that belong to ONE parent chat.
  *
  * Server: GET /api/hermes/sessions/[id]/execution -> ChatExecutionResponse.
  * Client: Running tab, tray counts and inline child links render these records.
@@ -9,15 +9,15 @@
  * - `state: "unknown"` when the source does not say; never infer success from parent completion.
  * - a source that could not be read is reported in `sources` as "unavailable"/"stale",
  *   never as an empty list.
- * - `href` is an INTERNAL Jarvis path only (/chat/<id>, /areas?item=<id>); host transcript
+ * - `href` is an INTERNAL Atlas path only (/chat/<id>, /areas?item=<id>); host transcript
  *   paths go in `transcriptPath` and are rendered as copyable text, never as links.
  */
 
 export type ExecSource =
   | "subagent" // Hermes delegate_task child agent (subagent.* events / Subagent: child sessions)
   | "process" // Hermes background process (terminal background, process notices)
-  | "fork" // Jarvis fork of this chat (session_meta.forked_from_session_id)
-  | "jarvis_run" // Jarvis-started run recorded against a work item
+  | "fork" // Atlas fork of this chat (session_meta.forked_from_session_id)
+  | "jarvis_run" // Atlas-started run recorded against a work item
   | "registered_run"; // MCP jarvis_run_start registration naming this session
 
 export type ExecState = "running" | "waiting" | "completed" | "failed" | "cancelled" | "unknown";
@@ -54,7 +54,7 @@ export type ExecutionRecord = {
   delegationId?: string | null;
   /** Hermes' own sub-agent handle (`delegate_task` subagent_id) when known; steer/stop must use it. */
   subagentId?: string | null;
-  /** Internal Jarvis link (child chat or work item); null when not navigable. */
+  /** Internal Atlas link (child chat or work item); null when not navigable. */
   href?: string | null;
   links?: ExecLink[];
   /** Copyable host path; never rendered as a link. */

@@ -122,7 +122,7 @@ async function execute(user: CurrentUser, c: Checked, correlationId: string): Pr
       return { message: "Created", undo: { type: "archive", itemId: item.id } };
     }
     case "calendar.block":
-      // The title is the live one from Jarvis, never client- or model-supplied.
+      // The title is the live one from Atlas, never client- or model-supplied.
       return addCalendarBlock(user, i, c.hydrated[i.ref]!.title, correlationId);
   }
 }

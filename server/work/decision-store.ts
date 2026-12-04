@@ -394,7 +394,7 @@ export function answerDecisionRef(
     // A push action answers in one tap, so it may only answer a low-risk decision with one of its own choices;
     // risk-flagged ones always open the detail and need Confirm in the app.
     if (via === "push" && (parseRisk(r.riskJson).length > 0 || !parseChoices(r.choicesJson).includes(text)))
-      throw new HttpError(409, "confirm_in_app", `${decisionRef(r.seq)} needs a confirmed answer in Jarvis`);
+      throw new HttpError(409, "confirm_in_app", `${decisionRef(r.seq)} needs a confirmed answer in Atlas`);
     if (!nextState(r.state as DecisionState, "answer"))
       throw new HttpError(409, "decision_closed", `${decisionRef(r.seq)} is already ${r.state}${r.answeredChoice ? ` (${r.answeredChoice})` : ""}`);
     const wasDeferred = r.state === "deferred";
@@ -640,7 +640,7 @@ export function listDecisionRows(userId: string, opts: { states?: DecisionState[
 
 /**
  * Where an answer goes (task threads E3): the task's primary chat, else the chat of the run that asked. Null when
- * there is no chat to post in (the agent reads the answer from Jarvis as before).
+ * there is no chat to post in (the agent reads the answer from Atlas as before).
  */
 function deliveryTarget(tx: Tx, userId: string, r: Row): string | null {
   const item = tx

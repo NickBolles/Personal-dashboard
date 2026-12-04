@@ -8,7 +8,7 @@ import { getAiSettings } from "./settings";
  * Subscription usage meter. A Hermes cron (`hermes usage --json`, see
  * deployments/jarvis/hermes-usage-export.sh) writes a snapshot with each
  * provider's weekly-window used %; deploy.sh mounts its directory read-only.
- * Jarvis never calls the provider itself and the file holds no secrets.
+ * Atlas never calls the provider itself and the file holds no secrets.
  */
 export const USAGE_STALE_MS = 2 * 3600_000;
 export const usageFile = () => process.env.JARVIS_HERMES_USAGE_FILE || "/hermes-usage/usage.json";

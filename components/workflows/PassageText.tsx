@@ -6,7 +6,7 @@ import { api } from "@/lib/client/api";
 
 /**
  * #142 Verse text for a Scripture reference from the offline WEB pack on this
- * Jarvis (no third-party lookups). Renders nothing extra until the owner has
+ * Atlas (no third-party lookups). Renders nothing extra until the owner has
  * downloaded the pack; then a collapsed quote with the translation label.
  */
 export type BibleStatus = { installed: boolean; translation: string; name: string; version: string };

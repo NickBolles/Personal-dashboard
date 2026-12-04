@@ -19,7 +19,7 @@ const bodySchema = z.object({
 
 /**
  * Execute a supported action. Upstream mutations report success only after the
- * adapter confirms via readback. acknowledge/pin are Jarvis-local preferences.
+ * adapter confirms via readback. acknowledge/pin are Atlas-local preferences.
  */
 export const POST = api<z.infer<typeof bodySchema>>(
   async ({ body, user, correlationId }) => {

@@ -31,7 +31,7 @@
 
 /* ==== sleek controls ====
    Owner taste (AGENTS.md: "compact, dense, premium: no chonky inputs"), same approach as the chat page
-   (components/chat/things/things.css) and the Chief of staff panel: small visual boxes (about 30px, 13px text),
+   (components/chat/things/things.css) and Atlas panel: small visual boxes (about 30px, 13px text),
    quiet icons, one strong control (send). Sizes are in rem, so they grow with text zoom; an ::after hit-slop
    keeps the tap area comfortable. */
 .cv-root :is(.cv-icon-btn, .seg-item, .quick-send, .wk-suggest-inline) {
@@ -87,7 +87,7 @@
 .cv-root .quick-capture textarea:focus-visible {
   outline: none;
 }
-/* Send: the same control as the chat composer and the Chief of staff sheet. */
+/* Send: the same control as the chat composer and Atlas sheet. */
 .cv-root .quick-send {
   width: 2rem;
   min-width: 2rem;

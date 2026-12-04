@@ -8,7 +8,7 @@
 
 ## Boundaries
 
-Workouts save privately in Jarvis SQLite. No Notion synchronization or canonical artifact writes. Imports preserve raw provenance, including aliases for reference only; aliases never establish exercise equivalence. Unknown equipment/load is not a comparable personal record. Records compare exact exercise, equipment, unit and side, using completed sets only. Highest load and reps at the suggested load are distinct. Generator uses recent working sets, not maximal loads; no-history loads must be entered by the user. Neck-friendly filtering is not a medical guarantee: stop/modify painful movement and prioritize form over records.
+Workouts save privately in Atlas SQLite. No Notion synchronization or canonical artifact writes. Imports preserve raw provenance, including aliases for reference only; aliases never establish exercise equivalence. Unknown equipment/load is not a comparable personal record. Records compare exact exercise, equipment, unit and side, using completed sets only. Highest load and reps at the suggested load are distinct. Generator uses recent working sets, not maximal loads; no-history loads must be entered by the user. Neck-friendly filtering is not a medical guarantee: stop/modify painful movement and prioritize form over records.
 
 Rollback: disable the workouts capability; preserve the additive tables until backups and retention requirements are addressed. No existing user data is rewritten by migration.
 

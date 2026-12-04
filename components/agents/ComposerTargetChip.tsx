@@ -1,21 +1,21 @@
 "use client";
 
 import { ChipButton, cx } from "@/components/ui";
-import { setComposerJarvis, type ComposerTargetState } from "./useComposerTarget";
+import { setComposerAtlas, type ComposerTargetState } from "./useComposerTarget";
 
 /**
  * "✦ momentumchief · Momentum bets": who the global composer asks. Inside an area it is a toggle,
- * so the owner can ask plain Jarvis instead (and back). Outside Areas it is a quiet "Jarvis" label.
+ * so the owner can ask plain Atlas instead (and back). Outside Areas it is a quiet "Atlas" label.
  */
 export function ComposerTargetChip({ target, className }: { target: ComposerTargetState; className?: string }) {
   if (!target.available)
     return (
-      <span className={cx("chip shrink-0", className)} data-testid="composer-target" data-agent="Jarvis">
-        <span aria-hidden="true">✦</span> Jarvis
+      <span className={cx("chip shrink-0", className)} data-testid="composer-target" data-agent="Atlas">
+        <span aria-hidden="true">✦</span> Atlas
       </span>
     );
   const area = target.node?.title ?? "";
-  const label = target.switchedToJarvis ? `Asking Jarvis. Switch to ${area}'s agent` : `Asking ${target.agent} in ${area}. Switch to Jarvis`;
+  const label = target.switchedToAtlas ? `Asking Atlas. Switch to ${area}'s agent` : `Asking ${target.agent} in ${area}. Switch to Atlas`;
   return (
     <ChipButton
       type="button"
@@ -24,14 +24,14 @@ export function ComposerTargetChip({ target, className }: { target: ComposerTarg
       data-testid="composer-target"
       data-agent={target.agent}
       data-routed={target.routed ? "1" : "0"}
-      aria-pressed={!target.switchedToJarvis}
+      aria-pressed={!target.switchedToAtlas}
       aria-label={label}
       title={label}
-      onClick={() => setComposerJarvis(!target.switchedToJarvis)}
+      onClick={() => setComposerAtlas(!target.switchedToAtlas)}
     >
       <span aria-hidden="true">✦</span>
-      <span className="truncate font-semibold">{target.switchedToJarvis ? "Jarvis" : target.agent}</span>
-      {!target.switchedToJarvis ? <span className="hidden truncate text-muted sm:inline">· {area}</span> : null}
+      <span className="truncate font-semibold">{target.switchedToAtlas ? "Atlas" : target.agent}</span>
+      {!target.switchedToAtlas ? <span className="hidden truncate text-muted sm:inline">· {area}</span> : null}
     </ChipButton>
   );
 }

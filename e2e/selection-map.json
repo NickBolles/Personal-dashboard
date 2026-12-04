@@ -75,13 +75,13 @@
       }
     },
     {
-      "why": "Chief of staff / coordinator: app-shell chrome, so only its own specs and shots",
+      "why": "Atlas / coordinator: app-shell chrome, so only its own specs and shots",
       "replaceGraph": true,
       "files": ["components/coordinator/**", "lib/coordinator/**"],
       "specs": ["coordinator-*.spec.ts", "cw-global-coordinator.spec.ts", "global-coordinator.spec.ts", "smart-ui-v2.spec.ts"],
       "titles": {
-        "visual.spec.ts": "coordinator|chief of staff|tray|rail|needs you",
-        "a11y.spec.ts": "coordinator|chief of staff|tray|rail|needs you|Prismv2"
+        "visual.spec.ts": "coordinator|Atlas|tray|rail|needs you",
+        "a11y.spec.ts": "coordinator|Atlas|tray|rail|needs you|Prismv2"
       }
     },
     {
@@ -127,7 +127,7 @@
     "why": "always run: sign-in (setup), sending a chat, the global coordinator, the phone width guard and one shot per main page",
     "grep": [
       "chat\\.spec\\.ts the Send button sends a multi-line message",
-      "global-coordinator\\.spec\\.ts phone opens the Chief of staff sheet on two pages",
+      "global-coordinator\\.spec\\.ts phone opens Atlas sheet on two pages",
       "a11y\\.spec\\.ts phone width guard",
       "visual\\.spec\\.ts visual: (?:home|chat|alerts|more)$",
       "visual\\.spec\\.ts visual: (?:settings|todos) page \\(light\\)$"

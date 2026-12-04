@@ -39,7 +39,7 @@ export const BUILT_IN_WORKFLOWS: BuiltInWorkflow[] = BUILT_IN_SURFACE_KINDS.map(
 
 const db = () => getDb();
 
-/** Area paths ("Faith", "Work/Jarvis") → item id, plus the areas AI can't use (aiPolicy=excluded). */
+/** Area paths ("Faith", "Work/Atlas") → item id, plus the areas AI can't use (aiPolicy=excluded). */
 function areaIndex(userId: string) {
   const items = listItems(userId);
   const byId = new Map(items.map((i) => [i.id, i]));
