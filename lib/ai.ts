@@ -4,7 +4,7 @@
  * server/ai/rules.ts. Per-area AI exclusions and credentials are guarded (docs/security.md).
  */
 import { z } from "zod";
-import { CONTEXT_SOURCES } from "@/lib/work";
+import { contextSourcesSchema } from "@/lib/work";
 import { captureActionSettingsSchema, DEFAULT_CAPTURE_ACTIONS, triageActionSchema, type CaptureActionSettings } from "@/lib/capture-triage";
 import { briefOutput } from "@/lib/brief";
 
@@ -112,7 +112,7 @@ export const aiActionSchema = z
     model: modelId.optional(),
     deep: z.boolean().optional(),
     instructions: z.string().trim().max(1000).optional(),
-    contextSources: z.array(z.enum(CONTEXT_SOURCES)).max(CONTEXT_SOURCES.length).optional(),
+    contextSources: contextSourcesSchema.optional(),
     draftKind: z.enum(DRAFT_KINDS).optional(),
     durationHint: z
       .number()

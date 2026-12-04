@@ -15,7 +15,7 @@ Atlas (Next.js 16 standalone, one container)
  └─ Integration adapters        ← integrations/<source>/ (upstream DTOs stay inside)
         │ internal Docker network / LAN
         ▼
- Hermes API Server · Paperclip · Home Assistant · Google Tasks · Skylight · (Daily Compass)
+ Hermes API Server · Home Assistant · Google Tasks · Skylight · (Daily Compass)
  Anthropic API (optional chat backend) · Monarch (optional balances)
 ```
 
@@ -24,7 +24,6 @@ Atlas (Next.js 16 standalone, one container)
 | System                 | Owns                                                                                                                                                                            | Atlas keeps                                                                                                                                                                |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hermes                 | sessions, messages, runs, approvals, memory, cron                                                                                                                               | run tracking rows (until terminal), lineage for "fork from here", drafts (browser)                                                                                         |
-| Paperclip              | initiatives, issues, status, blockers, assignments                                                                                                                              | `entity_links` (conversation ↔ issue) only                                                                                                                                 |
 | Google Tasks / HA todo | todo records                                                                                                                                                                    | nothing (optional _built-in_ list when "Atlas" is the canonical provider)                                                                                                  |
 | Home Assistant         | device state                                                                                                                                                                    | exception snapshots, health counts, audit of controls (never shared with Hermes)                                                                                           |
 | Skylight (via Hermes)  | calendar, chores                                                                                                                                                                | validated structured-answer snapshots (`hermes_snapshot:skylight`)                                                                                                         |

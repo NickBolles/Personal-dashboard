@@ -8,7 +8,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError, newIdempotencyKey } from "@/lib/client/api";
 import { kvDel, kvGet, kvSet, rememberSession } from "@/lib/client/idb";
 import { takeFirstRun } from "@/lib/client/first-run";
-import type { EntityLink } from "@/lib/contracts";
 import { maskedNotice, type RunPhase, type RunView, type SessionSummary, type TimelineItem } from "@/lib/hermes";
 import { ErrorNote, IconButton, useOnline, useToast } from "@/components/ui";
 import { Badge, Button, OverflowMenu, Spinner, type Tone } from "@/components/ui/legacy";
@@ -19,7 +18,7 @@ import { useAccess } from "@/components/access";
 import { useRunStream, type RunState } from "./useRunStream";
 import { SMART_CAPABILITY } from "@/lib/jarvis-ui/types";
 import { SmartScope } from "@/components/smart/SmartScope";
-import { ForkDialog, RenameDialog, TrackDialog } from "./dialogs";
+import { ForkDialog, RenameDialog } from "./dialogs";
 import { ContextSheet, type ContextChip } from "./ContextSheet";
 import { usePanelLinks } from "./LinksPanel";
 import { useFollowScroll } from "./useFollowScroll";
@@ -66,7 +65,6 @@ type Detail = {
   timeline: TimelineItem[];
   parent?: SessionSummary;
   children: SessionSummary[];
-  links: EntityLink[];
 };
 
 const PHASE_LABEL: Record<RunPhase, { label: string; tone: Tone }> = {
@@ -171,7 +169,7 @@ export function ChatThread({ sessionId, initialRunId, frame = "page", scroll = "
     setSeenPrefill(prefill.at);
     setRestore({ text: prefill.text, key: newIdempotencyKey("draft"), at: prefill.at });
   }
-  const [dialog, setDialog] = useState<null | "rename" | "fork" | "track" | "model" | "context" | "file">(null);
+  const [dialog, setDialog] = useState<null | "rename" | "fork" | "model" | "context" | "file">(null);
   const router = useRouter();
   const newChat = useAskHermes();
   const [forkFrom, setForkFrom] = useState<TimelineItem>();
@@ -565,7 +563,6 @@ export function ChatThread({ sessionId, initialRunId, frame = "page", scroll = "
         ...(canAreas && can("work.ai")
           ? [{ label: "Save chat as workflow", onSelect: () => router.push(`/workflows/new?fromChat=${encodeURIComponent(sessionId)}`), disabled: !online }]
           : []),
-        ...(can("paperclip.track") ? [{ label: "Track in Paperclip", onSelect: () => setDialog("track"), disabled: !online }] : []),
         {
           label: session!.pinned ? "Unpin" : "Pin",
           onSelect: () => patch({ pinned: !session!.pinned }, session!.pinned ? "Unpinned" : "Pinned"),
@@ -842,17 +839,6 @@ export function ChatThread({ sessionId, initialRunId, frame = "page", scroll = "
                                   ))}
                                 </span>
                               ) : null}
-                              {[...new Map(detail.links.map((l) => [l.targetId, l])).values()].map((l) => (
-                                <Link
-                                  key={l.targetId}
-                                  href="/initiatives"
-                                  data-dynamic
-                                  className="rounded-[6px] border border-line px-1.5 font-mono"
-                                  title={l.targetTitle}
-                                >
-                                  {l.targetIdentifier}
-                                </Link>
-                              ))}
                               {model.model ? <span>Model: {model.model}</span> : null}
                               {fromCache ? <span className="text-warn">Saved copy</span> : null}
                             </div>
@@ -990,7 +976,6 @@ export function ChatThread({ sessionId, initialRunId, frame = "page", scroll = "
 
                     <RenameDialog open={dialog === "rename"} onClose={() => setDialog(null)} session={session!} />
                     <ForkDialog open={dialog === "fork"} onClose={() => setDialog(null)} session={session!} fromMessage={forkFrom} onForked={onForked} />
-                    <TrackDialog open={dialog === "track"} onClose={() => setDialog(null)} session={session!} />
                     {dialog === "model" ? (
                       <ModelSelectDialog
                         open

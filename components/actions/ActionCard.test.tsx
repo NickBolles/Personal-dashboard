@@ -47,9 +47,9 @@ it("keeps critical alerts explainable and acknowledgeable without ineffective de
 
 it("renders saved waiting pins as Pinned/Unpin and sends unpin, then restores Pin to top", () => {
   const action: NextAction = {
-    id: "paperclip:waiting",
+    id: "todos:waiting",
     sourceId: "waiting",
-    source: "paperclip",
+    source: "todos",
     title: "Waiting task",
     status: "waiting",
     priorityReason: "upcoming",

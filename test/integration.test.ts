@@ -20,7 +20,6 @@ import { ADAPTERS } from "@/integrations";
 import { adapterContext, getHome, refreshSource } from "@/server/sources";
 import { evaluateException, homeHealth, parseAllowlist } from "@/integrations/home-assistant/adapter";
 import { __resetControlRateLimits, executeControl, listControls, stateToken } from "@/integrations/home-assistant/controls";
-import { track, trackIdempotencyKey } from "@/integrations/paperclip/service";
 import { alertIntegrationFailures, tick } from "@/server/worker";
 import { updatePreferences } from "@/server/settings";
 import { clearSnapshot, extractJson, parseStructured, saveSnapshot } from "@/integrations/hermes/structured";
@@ -309,15 +308,6 @@ describe("adapters against the mock upstreams", () => {
     }
   });
 
-  it("paperclip: tracking the same initiative from two conversations creates it once", async () => {
-    const a = await track({ mode: "create", sessionId: "s1", title: "Enable v6" }, userById(userId)!, "t1");
-    const b = await track({ mode: "create", sessionId: "s2", title: "enable v6 " }, userById(userId)!, "t2");
-    expect(b.issue.id).toBe(a.issue.id);
-    expect(a.created).toBe(true);
-    expect(b.deduplicated).toBe(true);
-    expect(trackIdempotencyKey({ title: "Enable v6" })).toBe(trackIdempotencyKey({ title: " enable V6" }));
-  });
-
   it("home composition survives a failing source and reports it honestly", async () => {
     await refreshSource("todos");
     await mock("/fail", { services: ["todos"] });
@@ -460,37 +450,36 @@ describe("sources owned by Hermes (structured requests)", () => {
 describe("worker", () => {
   it("raises a sustained-failure alert after the threshold and a critical home alert", async () => {
     updatePreferences({ integrationFailureAlertMinutes: 5 });
-    await mock("/fail", { services: ["paperclip"] });
+    await mock("/fail", { services: ["todos"] });
     await setHa("alarm_control_panel.wausau_alarm", "triggered");
     await tick();
     getDb()
       .update(schema.sourceSnapshots)
       .set({ firstFailureAt: new Date(Date.now() - 10 * 60000).toISOString() })
-      .where(eq(schema.sourceSnapshots.source, "paperclip"))
+      .where(eq(schema.sourceSnapshots.source, "todos"))
       .run();
     await tick();
     const titles = listNotifications(userId).map((n) => n.title);
-    expect(titles).toContain("Paperclip is failing");
+    expect(titles).toContain("Todos is failing");
     expect(titles.some((t) => t.startsWith("House alarm"))).toBe(true);
-    await mock("/fail", { restore: ["paperclip"] });
+    await mock("/fail", { restore: ["todos"] });
   });
 
   it("alerts on sustained failures without the worker (production dispatcher path), once per streak", async () => {
     updatePreferences({ integrationFailureAlertMinutes: 5 });
-    await mock("/fail", { services: ["paperclip"] });
-    await refreshSource("paperclip", adapterContext());
+    await mock("/fail", { services: ["todos"] });
+    await refreshSource("todos", adapterContext());
     const since = new Date(Date.now() - 20 * 60000).toISOString();
-    getDb().update(schema.sourceSnapshots).set({ firstFailureAt: since }).where(eq(schema.sourceSnapshots.source, "paperclip")).run();
+    getDb().update(schema.sourceSnapshots).set({ firstFailureAt: since }).where(eq(schema.sourceSnapshots.source, "todos")).run();
     const count = () =>
-      listNotifications(userId).filter((n) => n.type === "integration.failure" && n.source === "paperclip" && n.dedupeKey === `integration:paperclip:${since}`)
-        .length;
-    expect(alertIntegrationFailures()).toContain("paperclip");
+      listNotifications(userId).filter((n) => n.type === "integration.failure" && n.source === "todos" && n.dedupeKey === `integration:todos:${since}`).length;
+    expect(alertIntegrationFailures()).toContain("todos");
     expect(count()).toBe(1);
     alertIntegrationFailures();
     expect(count()).toBe(1);
-    await mock("/fail", { restore: ["paperclip"] });
-    await refreshSource("paperclip", adapterContext());
-    expect(alertIntegrationFailures()).not.toContain("paperclip");
+    await mock("/fail", { restore: ["todos"] });
+    await refreshSource("todos", adapterContext());
+    expect(alertIntegrationFailures()).not.toContain("todos");
   });
 });
 

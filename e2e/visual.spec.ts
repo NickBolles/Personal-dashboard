@@ -242,7 +242,6 @@ for (const [name, path] of [
     await page.locator("h1").first().waitFor();
     if (name === "chat") {
       await expect(page.getByText(chatVisual.timeline[2].text!, { exact: true })).toBeVisible();
-      await expect(page.locator('header a[href^="/initiatives"]')).toHaveCount(0);
       // First-message time divider + the two (tap-to-reveal) message meta times.
       await expect(page.getByText("8:15 AM", { exact: true })).toHaveCount(3);
     }

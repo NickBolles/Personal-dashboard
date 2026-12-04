@@ -463,7 +463,6 @@ enum class ContextSource(val id: String, val label: String) {
     HomeAssistant("home_assistant", "Home"),
     Todos("todos", "Todos"),
     DailyCompass("daily_compass", "Daily Compass"),
-    Paperclip("paperclip", "Initiatives"),
     ;
 
     companion object {

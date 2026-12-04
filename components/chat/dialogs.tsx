@@ -2,12 +2,12 @@
 import { refreshSessionLists } from "@/lib/client/session-lists";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, newIdempotencyKey } from "@/lib/client/api";
 import type { RunView, SessionSummary, TimelineItem } from "@/lib/hermes";
-import { Dialog, Field, cx, useToast } from "@/components/ui";
-import { Button, Spinner, inputCls } from "@/components/ui/legacy";
+import { Dialog, Field, useToast } from "@/components/ui";
+import { Button, inputCls } from "@/components/ui/legacy";
 
 export function RenameDialog({ open, onClose, session }: { open: boolean; onClose: () => void; session: SessionSummary }) {
   const [title, setTitle] = useState(session.title);
@@ -156,136 +156,6 @@ export function ForkDialog({
           <textarea id="fork-prompt" rows={3} className={inputCls} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
         </Field>
       </div>
-    </Dialog>
-  );
-}
-
-type SearchResult = { id: string; identifier: string; title: string; status: string; url: string; parentId?: string };
-
-/** Search-first "Track in Paperclip": link existing, create initiative, or create bounded child. */
-export function TrackDialog({ open, onClose, session }: { open: boolean; onClose: () => void; session: SessionSummary }) {
-  const qc = useQueryClient();
-  const { toast } = useToast();
-  const [q, setQ] = useState("");
-  const [debounced, setDebounced] = useState("");
-  const [mode, setMode] = useState<"search" | "create" | "child">("search");
-  const [parent, setParent] = useState<SearchResult>();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const listId = useId();
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(q), 250);
-    return () => clearTimeout(t);
-  }, [q]);
-  useEffect(() => {
-    if (open) {
-      setMode("search");
-      setQ(session.title);
-      setTitle(session.title);
-      setParent(undefined);
-    }
-  }, [open, session.title]);
-  const results = useQuery({
-    queryKey: ["paperclip", "search", debounced],
-    queryFn: () => api.get<{ results: SearchResult[] }>(`/api/paperclip/search?q=${encodeURIComponent(debounced)}`),
-    enabled: open && debounced.trim().length >= 2,
-  });
-  const m = useMutation({
-    mutationFn: (body: Record<string, unknown>) =>
-      api.post<{ issue: { identifier: string }; created: boolean; deduplicated: boolean }>("/api/paperclip/track", { sessionId: session.id, ...body }),
-    onSuccess: (res) => {
-      qc.invalidateQueries({ queryKey: ["session", session.id] });
-      qc.invalidateQueries({ queryKey: ["initiatives"] });
-      toast(
-        res.created ? `Created ${res.issue.identifier} and linked it` : `Linked to ${res.issue.identifier}${res.deduplicated ? " (already existed)" : ""}`,
-        "ok",
-      );
-      onClose();
-    },
-    onError: (e) => toast((e as Error).message, "danger"),
-  });
-
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      size="lg"
-      title="Track in Paperclip"
-      description="Search first so the same initiative is reused across conversations."
-    >
-      {mode === "search" ? (
-        <div className="space-y-3">
-          <Field id="pc-search" label="Search Paperclip issues">
-            <input id="pc-search" data-autofocus className={inputCls} value={q} onChange={(e) => setQ(e.target.value)} aria-controls={listId} />
-          </Field>
-          {results.isFetching ? <Spinner label="Searching…" /> : null}
-          {results.error ? <p className="text-sm text-danger">{(results.error as Error).message}</p> : null}
-          <ul id={listId} className="max-h-72 space-y-1 overflow-y-auto" aria-label="Search results">
-            {(results.data?.results ?? []).map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-2">
-                <span className="min-w-0 flex-1 text-sm">
-                  <span className="font-mono text-xs text-muted">{r.identifier}</span> {r.title}{" "}
-                  <span className="text-xs text-muted">· {r.status.replace("_", " ")}</span>
-                </span>
-                <Button
-                  size="sm"
-                  onClick={() => m.mutate({ mode: "link", issueId: r.id, relationship: "related_to" })}
-                  busy={m.isPending}
-                  aria-label={`Link to ${r.identifier}`}
-                >
-                  Link
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    setParent(r);
-                    setMode("child");
-                  }}
-                  aria-label={`Create child under ${r.identifier}`}
-                >
-                  Add child
-                </Button>
-              </li>
-            ))}
-          </ul>
-          {results.data && !results.data.results.length ? <p className="text-sm text-muted">No matching issues.</p> : null}
-          <div className="flex justify-between gap-2 border-t border-line pt-3">
-            <Button variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button onClick={() => setMode("create")}>Create new initiative</Button>
-          </div>
-        </div>
-      ) : (
-        <form
-          className="space-y-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            m.mutate(mode === "child" ? { mode: "child", parentId: parent!.id, title, description } : { mode: "create", title, description });
-          }}
-        >
-          {mode === "child" && parent ? (
-            <p className="text-sm">
-              Child of <span className="font-mono">{parent.identifier}</span> {parent.title}
-            </p>
-          ) : null}
-          <Field id="pc-title" label="Title">
-            <input id="pc-title" data-autofocus required minLength={3} className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} />
-          </Field>
-          <Field id="pc-desc" label="Description (optional)" hint="Paperclip gets one backlink to this conversation.">
-            <textarea id="pc-desc" rows={3} className={inputCls} value={description} onChange={(e) => setDescription(e.target.value)} />
-          </Field>
-          <div className={cx("flex justify-between gap-2 border-t border-line pt-3")}>
-            <Button type="button" variant="ghost" onClick={() => setMode("search")}>
-              Back to search
-            </Button>
-            <Button type="submit" variant="primary" busy={m.isPending}>
-              {mode === "child" ? "Create child and link" : "Create and link"}
-            </Button>
-          </div>
-        </form>
-      )}
     </Dialog>
   );
 }

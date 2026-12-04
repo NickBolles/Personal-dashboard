@@ -6,7 +6,6 @@ import { todosAdapter } from "./todos/adapter";
 import { dailyCompassAdapter } from "./daily-compass/adapter";
 import { homeAssistantAdapter } from "./home-assistant/adapter";
 import { skylightAdapter } from "./skylight/adapter";
-import { paperclipAdapter } from "./paperclip/service";
 import { financeAdapter } from "./finance/adapter";
 
 export const ADAPTERS: Record<AdapterSource, SourceAdapter> = {
@@ -15,7 +14,6 @@ export const ADAPTERS: Record<AdapterSource, SourceAdapter> = {
   daily_compass: dailyCompassAdapter,
   home_assistant: homeAssistantAdapter,
   skylight: skylightAdapter,
-  paperclip: paperclipAdapter,
   finance: financeAdapter,
 };
 

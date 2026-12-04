@@ -18,18 +18,6 @@
       "href": "/home-control?entity=cover.garage_door"
     },
     {
-      "id": "paperclip:cbea9dde-656b-4c30-a666-31561fc19e89",
-      "source": "paperclip",
-      "title": "PAP-221 Decide config token storage",
-      "detail": "Waiting for your review in Paperclip",
-      "priorityReason": "awaiting_user",
-      "primaryAction": {
-        "kind": "open",
-        "label": "Open in Paperclip"
-      },
-      "href": "https://paperclip.example.com/PAP/issues/PAP-221"
-    },
-    {
       "id": "daily_compass:2026-10-11",
       "source": "daily_compass",
       "title": "Daily Compass check-in",
