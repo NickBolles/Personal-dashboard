@@ -43,8 +43,8 @@ export function DriveConnection() {
         asks first and shows the folder.
       </p>
       <p className="text-muted">
-        Access: only files Atlas creates (<code className="break-all">drive.file</code>). Atlas can&apos;t read or change anything else in your Drive. This is
-        a separate permission from any other Google access.
+        Access: only files Atlas creates (<code className="break-all">drive.file</code>). Atlas can&apos;t read or change anything else in your Drive. This is a
+        separate permission from any other Google access.
       </p>
       {result === "error" && message ? <ErrorNote error={message} /> : null}
       {!s.available ? (
