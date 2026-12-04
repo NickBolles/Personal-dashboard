@@ -114,6 +114,25 @@
       }
     },
     {
+      "why": "Sessions and Make: the sheet opens from the shell, the views reuse the coordinator's run card",
+      "files": [
+        "components/sessions/**",
+        "components/make/**",
+        "app/(shell)/sessions/**",
+        "app/(shell)/make/**",
+        "app/api/sessions/**",
+        "app/api/artifacts/**",
+        "server/sessions/**",
+        "server/artifacts/**",
+        "lib/sessions.ts",
+        "lib/artifacts.ts"
+      ],
+      "specs": ["sessions.spec.ts"],
+      "titles": {
+        "a11y.spec.ts": "sessions|make"
+      }
+    },
+    {
       "why": "Workflows run from the palette, chats and Areas",
       "files": ["components/workflows/**", "server/workflows/**", "lib/workflows/**"],
       "specs": ["workflow*.spec.ts", "smart-workflows.spec.ts"],

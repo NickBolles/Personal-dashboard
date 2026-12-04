@@ -21,7 +21,14 @@ import { sessionIdFromRoute } from "@/lib/composer-target";
 import { usePanelOwner } from "@/lib/client/panel-owner";
 import { AgentChip } from "@/components/agents/AgentChip";
 import { WhileAwayCard } from "@/components/agents/WhileAwayCard";
-import { COORDINATOR_PINNED_THREAD, OPEN_COORDINATOR_EVENT, OPEN_PALETTE_EVENT, OVERLAY_CLOSED_EVENT } from "@/components/navigation/commands";
+import {
+  COORDINATOR_COMPOSE_EVENT,
+  COORDINATOR_PINNED_THREAD,
+  COORDINATOR_STOP_EVENT,
+  OPEN_COORDINATOR_EVENT,
+  OPEN_PALETTE_EVENT,
+  OVERLAY_CLOSED_EVENT,
+} from "@/components/navigation/commands";
 import { CoordinatorThread, type CoordinatorResponse } from "./CoordinatorThread";
 import { CHIEF_THREAD, type ThreadSelection } from "@/lib/coordinator/thread";
 import { QuickActionChips } from "@/components/quick-actions/QuickActionChips";
@@ -542,6 +549,34 @@ export function GlobalCoordinator() {
       restore?.focus();
     };
   }, [wide, phoneOpen, covered]);
+  // The session view (/sessions/[id]) steers, replies, retries and stops through the same composer and stop command.
+  const composeFromPage = useEffectEvent((next: ComposeScope) => {
+    setOpen(true);
+    setChatExpandedOn(pageKey);
+    setPhoneOpen(true);
+    compose(next);
+  });
+  const stopFromPage = useEffectEvent((run: CoordinatorRunRow) => {
+    setOpen(true);
+    setPhoneOpen(true);
+    void stopRun(run);
+  });
+  useEffect(() => {
+    const onCompose = (e: Event) => {
+      const scope = (e as CustomEvent<ComposeScope | undefined>).detail;
+      if (scope?.kind && typeof scope.title === "string") composeFromPage(scope);
+    };
+    const onStop = (e: Event) => {
+      const run = (e as CustomEvent<CoordinatorRunRow | undefined>).detail;
+      if (run?.ref && typeof run.title === "string") stopFromPage(run);
+    };
+    window.addEventListener(COORDINATOR_COMPOSE_EVENT, onCompose);
+    window.addEventListener(COORDINATOR_STOP_EVENT, onStop);
+    return () => {
+      window.removeEventListener(COORDINATOR_COMPOSE_EVENT, onCompose);
+      window.removeEventListener(COORDINATOR_STOP_EVENT, onStop);
+    };
+  }, []);
   const coord = search.get("coord");
   const coordRef = search.get("d") ?? search.get("r") ?? undefined;
   const openedCoord = useRef<string | null>(null);

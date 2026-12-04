@@ -33,6 +33,12 @@ describe("the orb's Jump to grid", () => {
     expect(keys).not.toContain("workflows");
     expect(keys.at(-1)).toBe("settings");
   });
+  it("sends Make to its page and Sessions to its own home, each listed once", () => {
+    const spaces = jumpSpaces(["work.use"]);
+    expect(spaces.find((d) => d.key === "make")?.href).toBe("/make");
+    expect(spaces.find((d) => d.key === "sessions")?.href).toBe("/sessions");
+    expect(spaces.filter((d) => d.key === "make" || d.key === "sessions")).toHaveLength(2);
+  });
   it("shows people without Areas only what they can open", () => {
     const keys = jumpSpaces(["hermes.chat"]).map((d) => d.key);
     expect(keys).toEqual(["home", "alerts", "settings"]);

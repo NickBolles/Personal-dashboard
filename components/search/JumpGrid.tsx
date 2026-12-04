@@ -5,8 +5,8 @@ import { useAccess } from "@/components/access";
 import { BellIcon, ChatIcon, GearIcon, HomeIcon, SessionsIcon, TodoIcon, ToolIcon } from "@/components/icons";
 import { allowed, DESTINATIONS, type Dest } from "@/components/navigation/destinations";
 
-/** Spaces the new shell folds in elsewhere: In flight is Sessions, Workflows is Make, the Atlas page is the pill. */
-const FOLDED = new Set(["resume", "chief", "workflows", "initiatives"]);
+/** Spaces the new shell folds in elsewhere: In flight is Sessions, Workflows is Make (under Routines), the Atlas page is the pill. */
+const FOLDED = new Set(["resume", "chief", "workflows", "make", "sessions", "initiatives"]);
 
 /** The orb's "Jump to" grid (objects plan): every space, one tap away, above the palette's list. */
 export function jumpSpaces(capabilities: string[]): Dest[] {
@@ -16,8 +16,8 @@ export function jumpSpaces(capabilities: string[]): Dest[] {
     ...(work
       ? [
           { key: "tasks", href: "/resume", label: "Tasks", icon: TodoIcon, match: () => false },
-          { key: "make", href: "/workflows", label: "Make", icon: ToolIcon, match: () => false },
-          { key: "sessions", href: "/resume?view=flight", label: "Sessions", icon: SessionsIcon, match: () => false },
+          { key: "make", href: "/make", label: "Make", icon: ToolIcon, match: () => false },
+          { key: "sessions", href: "/sessions", label: "Sessions", icon: SessionsIcon, match: () => false },
           { key: "atlas", href: "/chief", label: "Atlas chat", icon: ChatIcon, match: () => false },
         ]
       : []),

@@ -52,6 +52,8 @@ const PAGES = [
   "/areas/activity",
   "/decisions",
   "/resume",
+  "/sessions",
+  "/make",
   "/capture",
   "/settings/ai",
   "/settings/agents",
