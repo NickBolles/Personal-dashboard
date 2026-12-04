@@ -200,19 +200,6 @@ export const MODULES: ModuleDef[] = [
     ],
   },
   {
-    id: "paperclip",
-    label: "Initiatives",
-    description: "Paperclip initiatives linked to conversations.",
-    sources: ["paperclip"],
-    viewCapability: "paperclip.view",
-    routes: [{ href: "/initiatives", label: "Initiatives" }],
-    contextSource: "paperclip",
-    capabilities: [
-      { id: "paperclip.view", label: "See initiatives", description: "", roles: [] },
-      { id: "paperclip.track", label: "Track conversations in Paperclip", description: "", roles: [] },
-    ],
-  },
-  {
     id: "finance",
     label: "Finance",
     description: "Monthly check-in, card payments, reserve, purpose funds and the long-term plan.",

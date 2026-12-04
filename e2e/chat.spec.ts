@@ -195,33 +195,6 @@ test("rename and archive via the conversation menu", async ({ page }) => {
   await expect(page.getByRole("status").filter({ hasText: "Archived" })).toBeVisible();
 });
 
-test("Track in Paperclip: create once, reuse from another conversation", async ({ page }) => {
-  await page.goto("/chat/sess_morning");
-  await page.getByRole("button", { name: "Conversation actions" }).click();
-  await page.getByRole("menuitem", { name: "Track in Paperclip" }).click();
-  const dialog = page.getByRole("dialog", { name: "Track in Paperclip" });
-  await dialog.getByLabel("Search Paperclip issues").fill("Enable v5");
-  await expect(dialog.getByText("Enable v5 across the platform")).toBeVisible();
-  await dialog
-    .getByRole("button", { name: /Link to PAP-/ })
-    .first()
-    .click();
-  await expect(page.getByRole("status").filter({ hasText: /Linked to PAP-/ })).toBeVisible();
-
-  // Create a brand-new initiative twice from two conversations → one issue.
-  for (const s of ["sess_morning", "sess_v5"]) {
-    await page.goto(`/chat/${s}`);
-    await page.getByRole("button", { name: "Conversation actions" }).click();
-    await page.getByRole("menuitem", { name: "Track in Paperclip" }).click();
-    await page.getByRole("button", { name: "Create new initiative" }).click();
-    await page.getByLabel("Title").fill("Household budget automation v2");
-    await page.getByRole("button", { name: "Create and link" }).click();
-    await expect(page.getByRole("status").filter({ hasText: /PAP-\d+/ })).toBeVisible();
-  }
-  await page.goto("/initiatives");
-  await expect(page.getByRole("heading", { name: "Household budget automation v2" })).toHaveCount(1);
-});
-
 test("new chat budget: Ask opens the conversation before Hermes answers the run or the detail read", async ({ page }) => {
   // Hold the first run and the transcript read: the page must not wait for either.
   let releaseRun!: () => void;

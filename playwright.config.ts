@@ -10,7 +10,7 @@ const WORKERS = serverCount();
 process.env.E2E_WORKERS = String(WORKERS);
 
 /**
- * E2E runs the production build against the bundled mock upstreams (Hermes, Paperclip, Home Assistant, Skylight,
+ * E2E runs the production build against the bundled mock upstreams (Hermes, Home Assistant, Skylight,
  * Google Tasks). Every worker gets its OWN app server + mock upstream with a fresh data dir and its own signed-in
  * state (e2e/servers.ts), so `--workers N` (or E2E_WORKERS=N) runs N isolated stacks side by side. Files keep their
  * test order inside a worker (fullyParallel off); a11y/visual opt into test-level parallelism (they stub what they

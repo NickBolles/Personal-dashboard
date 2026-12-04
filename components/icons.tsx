@@ -251,7 +251,7 @@ export const WorkIcon = ({ className }: P) =>
     className,
   );
 
-/** Workouts (distinct from Initiatives' flag). */
+/** Workouts. */
 export const DumbbellIcon = ({ className }: P) =>
   base(
     <>

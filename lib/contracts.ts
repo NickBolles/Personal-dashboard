@@ -5,17 +5,16 @@
  */
 
 /** Sources with an integration adapter (fetched, snapshotted, status-reported). */
-export type AdapterSource = "hermes" | "paperclip" | "todos" | "skylight" | "daily_compass" | "home_assistant" | "finance";
+export type AdapterSource = "hermes" | "todos" | "skylight" | "daily_compass" | "home_assistant" | "finance";
 /** Everything that can put a card on Home: the adapters plus Atlas' own per-person Work hub. */
 export type ActionSource = AdapterSource | "work";
 
-export const ACTION_SOURCES: AdapterSource[] = ["hermes", "paperclip", "todos", "skylight", "daily_compass", "home_assistant", "finance"];
+export const ACTION_SOURCES: AdapterSource[] = ["hermes", "todos", "skylight", "daily_compass", "home_assistant", "finance"];
 /** Every Home card source, for feedback and tuning (Work is computed per person, not fetched). */
 export const HOME_SOURCES: ActionSource[] = [...ACTION_SOURCES, "work"];
 
 export const SOURCE_LABELS: Record<ActionSource, string> = {
   hermes: "Hermes",
-  paperclip: "Paperclip",
   todos: "Todos",
   skylight: "Skylight",
   daily_compass: "Daily Compass",
@@ -375,23 +374,6 @@ export type AtlasNotification = {
   occurrences: number;
   deepLink: string;
   source: ActionSource | "jarvis";
-};
-
-export type EntityLinkRelationship = "originated_from" | "related_to" | "implements" | "blocked_by" | "evidence_for";
-
-export type EntityLink = {
-  id: string;
-  sourceType: "hermes_session" | "todo" | "calendar_item" | "daily_compass_entry";
-  sourceId: string;
-  targetSystem: "paperclip";
-  targetType: "issue" | "project";
-  targetId: string;
-  targetIdentifier: string;
-  targetTitle?: string;
-  relationship: EntityLinkRelationship;
-  createdAt: string;
-  createdBy: "user" | "agent";
-  lastVerifiedAt: string;
 };
 
 export type ApiError = { error: string; code?: string; detail?: unknown };

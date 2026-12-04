@@ -1,5 +1,7 @@
 # Upstream integration APIs: research notes
 
+> Historical: the Paperclip integration was removed from Atlas (2026-12); its section is kept for reference only.
+
 Researched 2026-09-30 for the dashboard's server-side adapters. These notes cover auth, endpoints, request and response shapes, and deep links for Paperclip, Skylight, Todoist, Home Assistant and Web Push (VAPID).
 
 ## Evidence legend

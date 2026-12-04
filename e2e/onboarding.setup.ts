@@ -38,7 +38,7 @@ async function onboard(page: Page, i: number) {
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/step=welcome/);
 
-  for (const name of ["Hermes", "Todos", "Daily Compass", "Home Assistant", "Skylight", "Paperclip"]) {
+  for (const name of ["Hermes", "Todos", "Daily Compass", "Home Assistant", "Skylight"]) {
     await page.getByRole("button", { name: "Continue" }).last().click();
     await expect(page.getByRole("heading", { level: 1, name: new RegExp(`^${name}`) })).toBeVisible();
     await page.getByRole("button", { name: "Use demo values" }).click();

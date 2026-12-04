@@ -5,16 +5,9 @@ test.beforeEach(async ({ request }) => {
   await mock(request, "/reset");
 });
 
-test("initiative card shows Paperclip-derived progress, blockers and next child", async ({ page }) => {
+test("old /initiatives links land on Home (the Paperclip page was removed)", async ({ page }) => {
   await page.goto("/initiatives");
-  const card = page.getByRole("article", { name: "Enable v5 across the platform" });
-  await expect(card).toBeVisible();
-  await expect(card).toContainText(/1 of 6 done/);
-  await expect(card).toContainText("Blocked (1)");
-  await expect(card).toContainText("Configuration migration");
-  await expect(card).toContainText("waiting on");
-  await expect(card).toContainText("Next:");
-  await expect(card.getByRole("link", { name: /Open in Paperclip/ })).toHaveAttribute("href", /\/PAP\/issues\/PAP-200$/);
+  await expect(page).toHaveURL(/\/home(?:[?#].*)?$/);
 });
 
 test("todos page groups by due state and supports snooze", async ({ page }) => {

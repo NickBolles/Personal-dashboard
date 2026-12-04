@@ -193,7 +193,6 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
 
 const SOURCE_DOT: Record<string, string> = {
   hermes: "bg-[#6d4aff]",
-  paperclip: "bg-[#0e8a74]",
   todos: "bg-[#2749d8]",
   skylight: "bg-[#d06b00]",
   daily_compass: "bg-[#a0287a]",
@@ -206,7 +205,7 @@ export function SourceBadge({ source, label }: { source: ActionSource | "jarvis"
   return (
     <span data-testid="source-chip" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
       <span aria-hidden="true" className={cx("h-2 w-2 rounded-full", SOURCE_DOT[source])} />
-      {label || (source === "jarvis" ? "Atlas" : SOURCE_LABELS[source])}
+      {label || (source === "jarvis" ? "Atlas" : (SOURCE_LABELS[source] ?? source))}
     </span>
   );
 }
