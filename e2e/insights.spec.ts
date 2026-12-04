@@ -112,3 +112,45 @@ test("archive by dragging, put off with the arrow key, and turn two steps into t
   expect(week.insights.acted).toBeGreaterThanOrEqual(1);
   await expectNoHorizontalOverflow(page);
 });
+
+test("Focus reads the week's calendar, and Up next lists Ready tasks and what is coming", async ({ page }) => {
+  const nonce = Date.now().toString(36);
+  const area = await api<{ item: { id: string } }>(page, "post", "/api/work/items", { kind: "area", title: `Plover dunes ${nonce}` });
+  const today = new Date().toISOString().slice(0, 10);
+  const task = await api<{ item: { id: string } }>(page, "post", "/api/work/items", {
+    kind: "thread",
+    title: `Rake the plover path ${nonce}`,
+    parentId: area.item.id,
+  });
+  const r = await page.request.patch(`/api/work/items/${task.item.id}`, {
+    data: { nextAction: "Find the rake", status: "ready", targetDate: today },
+    headers: { "x-jarvis-csrf": "1" },
+  });
+  expect(r.ok(), await r.text()).toBeTruthy();
+  try {
+    const ahead = await api<{
+      focus: { byDay: { label: string; hours: number | null }[]; hours: number } | null;
+      upNext: { ready: { items: { title: string }[] } | null; coming: { title: string }[] };
+    }>(page, "get", "/api/insights/ahead");
+    // The mock calendars have events, so Focus has the working week; days still to come are empty.
+    expect(ahead.focus?.byDay.map((d) => d.label)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri"]);
+    expect(ahead.upNext.ready?.items.map((i) => i.title)).toContain(`Rake the plover path ${nonce}`);
+
+    await page.goto("/insights");
+    const focus = page.getByTestId("ins-focus");
+    await expect(focus.getByRole("heading", { name: "Focus" })).toBeVisible();
+    await expect(focus.getByRole("list", { name: "Unbroken hours each working day this week" }).getByRole("listitem")).toHaveCount(5);
+    await expect(focus.getByText(/between 8 and 6/)).toBeVisible();
+    const next = page.getByTestId("ins-next");
+    await expect(next.getByRole("heading", { name: "Up next" })).toBeVisible();
+    await expect(next.getByRole("link", { name: `Rake the plover path ${nonce}` })).toHaveAttribute("href", `/areas?item=${task.item.id}`);
+    if (ahead.upNext.coming.length) await expect(next.getByText(ahead.upNext.coming[0]!.title, { exact: true }).first()).toBeVisible();
+    else await expect(next.getByText("Nothing with a date or time in the next week.")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    const results = await new AxeBuilder({ page: page as never }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  } finally {
+    for (const id of [task.item.id, area.item.id])
+      await page.request.patch(`/api/work/items/${id}`, { data: { archived: true }, headers: { "x-jarvis-csrf": "1" } });
+  }
+});

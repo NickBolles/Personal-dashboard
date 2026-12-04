@@ -85,6 +85,27 @@
       }
     },
     {
+      "why": "Home's Atlas call-out sends through the coordinator panel's own send, and its running strip reads the coordinator's runs",
+      "files": [
+        "components/coordinator/GlobalCoordinator.tsx",
+        "components/coordinator/CoordinatorThread.tsx",
+        "components/coordinator/running/useCoordinatorRuns.ts",
+        "components/brief/HomeDash.tsx",
+        "lib/home-dash.ts"
+      ],
+      "specs": ["home-dash.spec.ts"]
+    },
+    {
+      "why": "Home's sky shows Home Assistant's weather and today's sunset, read server-side from the cached source",
+      "files": ["integrations/home-assistant/**", "lib/outside.ts", "server/brief/outside.ts"],
+      "specs": ["home-sky.spec.ts"]
+    },
+    {
+      "why": "Insights' Focus and Up next read the calendar, the Ready queue and the cached sources server-side",
+      "files": ["server/insights/**", "lib/insights-ahead.ts", "server/values/**"],
+      "specs": ["insights.spec.ts"]
+    },
+    {
       "why": "Sidebar, command dock and navigation: app-shell chrome",
       "replaceGraph": true,
       "files": ["components/navigation/**"],

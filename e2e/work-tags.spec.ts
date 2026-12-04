@@ -31,7 +31,7 @@ const undoBar = (page: Page) =>
 
 test("item detail: assign and tag inline, Undo restores", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { one } = await makeTree(page, nonce);
   await page.goto(`/areas?item=${one}`);
   await expect(page.locator("#work-item-title")).toHaveText(`Tinsmith gate ${nonce}`);
@@ -93,7 +93,7 @@ test("item detail: assign and tag inline, Undo restores", async ({ page }) => {
 
 test("palette: Assign to and Tag confirm before writing", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { two } = await makeTree(page, nonce);
   await page.goto(`/areas?item=${two}`);
   await expect(page.locator("#work-item-title")).toHaveText(`Tinsmith trellis ${nonce}`);
@@ -141,7 +141,7 @@ test("palette: Assign to and Tag confirm before writing", async ({ page }) => {
 
 test("filters: project work list and activity timeline by tag and assignee", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   // Area pages show project cards + a tree; the filterable row list lives on project pages, so build the tree under a project.
   const a = await appPost(page, "/api/work/items", { kind: "area", title: `Brambleworth yard ${nonce}` });
   expect(a.ok(), await a.text()).toBeTruthy();
@@ -192,7 +192,7 @@ test("filters: project work list and activity timeline by tag and assignee", asy
 
 test("settings: rename a tag, Undo restores it (#154)", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { one } = await makeTree(page, nonce);
   const from = `quince-hedge-${nonce}`;
   const to = `quince-row-${nonce}`;

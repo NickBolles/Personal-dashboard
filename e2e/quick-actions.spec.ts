@@ -32,7 +32,7 @@ test("Quasarling chip fills only; explicit Send posts the run", async ({ page })
   const title = `Quasarling observatory ${nonce}`;
   // Install the broad guard before any app navigation.
   await stubCoordinator(page, "pending", title);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const area = await makeArea(page, title);
   await stubCoordinator(page, area, title);
   const label = `Quasarling beacon ${nonce}`;
@@ -56,7 +56,7 @@ test("Nebulark MCP proposal needs Add and Undo removes the active chip", async (
   const nonce = Date.now().toString(36);
   const title = `Nebulark observatory ${nonce}`;
   await stubCoordinator(page, "pending", title);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const area = await makeArea(page, title);
   await stubCoordinator(page, area, title);
   const minted = await appPost(page, "/api/settings/agents/tokens", { name: `Nebulark ${nonce}`, profile: `qa${nonce}`.slice(0, 30), scopes: ["work.write"] });
@@ -96,7 +96,7 @@ test("Pulsarlet Manage reorder and delete persist after reload", async ({ page }
   const nonce = Date.now().toString(36);
   const title = `Pulsarlet observatory ${nonce}`;
   await stubCoordinator(page, "pending", title);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const area = await makeArea(page, title);
   await stubCoordinator(page, area, title);
   const first = `Pulsarlet amber ${nonce}`;

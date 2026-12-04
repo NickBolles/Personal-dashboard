@@ -80,7 +80,7 @@ test("scheduled run: low-risk change, owner decision, refused deploy and dismiss
   await confirm.getByRole("button", { name: "Run now", exact: true }).click();
   expect((await started).status()).toBe(202);
   await expect(confirm).toBeHidden();
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const card = page.locator("main").getByTestId("while-away").first();
   const runRow = card.getByTestId("away-run").filter({ hasText: title });
   await expect(async () => {
@@ -100,7 +100,7 @@ test("scheduled run: low-risk change, owner decision, refused deploy and dismiss
   await runRow.getByRole("link", { name: "1 needs you", exact: true }).click();
   await expect(page).toHaveURL(/\/decisions$/);
   await expect(page.getByTestId("decision-row").filter({ hasText: "Lantern" }).first()).toBeVisible();
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await card.getByRole("button", { name: "Dismiss while you were away" }).click();
   await expect(card).toHaveCount(0);
   const hidden = await page.request.get("/api/agents/away");

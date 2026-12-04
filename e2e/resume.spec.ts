@@ -174,7 +174,7 @@ test("review queue: grouped by project with the result and the pull request; sev
 });
 
 test("Today strip picks up the first three rows and links to In flight", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const strip = page.getByTestId("pick-up-strip");
   await expect(strip.getByRole("heading", { name: "Pick up where you left off" })).toBeVisible();
   await expect(strip.getByTestId("pick-up-row")).toHaveCount(3);

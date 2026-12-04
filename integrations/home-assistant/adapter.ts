@@ -5,6 +5,7 @@ import { resolveIntegration } from "@/integrations/store";
 import { runChecks } from "@/integrations/testing";
 import { baseAction } from "@/integrations/actions";
 import type { AdapterContext, SourceAdapter } from "@/integrations/types";
+import { sunTimes, weatherFromStates, type Outside } from "@/lib/outside";
 import { haConn, HomeAssistantClient, type HaState } from "./client";
 
 const STALE = 5 * MINUTE;
@@ -119,6 +120,25 @@ function eventFromHa(e: import("zod").infer<typeof import("./client").haCalendar
   };
 }
 
+/**
+ * Weather and today's sunrise and sunset for Home's sky. Only the times are kept, never the
+ * coordinates they were worked out from.
+ */
+export function outsideNow(
+  states: HaState[],
+  config: { latitude?: number; longitude?: number } | undefined,
+  ctx: Pick<AdapterContext, "today">,
+  weatherEntity?: string,
+): Outside & { date: string } {
+  const weather = weatherFromStates(states, weatherEntity?.trim() || undefined);
+  const sun = typeof config?.latitude === "number" && typeof config.longitude === "number" ? sunTimes(ctx.today, config.latitude, config.longitude) : null;
+  return {
+    date: ctx.today,
+    ...(weather ? { weather } : {}),
+    ...(sun ? { sunrise: sun.sunrise.toISOString(), sunset: sun.sunset.toISOString() } : {}),
+  };
+}
+
 export const homeAssistantAdapter: SourceAdapter = {
   source: "home_assistant",
   staleAfterMs: STALE,
@@ -127,10 +147,12 @@ export const homeAssistantAdapter: SourceAdapter = {
     const cfg = resolveIntegration("home_assistant").config;
     const watch = new Set(parseLines(cfg.watchEntities));
     const calendars = parseLines(cfg.calendarEntities);
-    const [states, entries] = await Promise.all([
+    const [states, entries, haConfig] = await Promise.all([
       HomeAssistantClient.states(conn),
       // Health is best-effort: a failure here must not hide home state.
       HomeAssistantClient.configEntries(conn).catch(() => undefined),
+      // So is the location, which only gives Home's sky its sunrise and sunset.
+      HomeAssistantClient.config(conn).catch(() => undefined),
     ]);
     const exceptions = states
       .filter((s) => watch.has(s.entity_id))
@@ -171,7 +193,12 @@ export const homeAssistantAdapter: SourceAdapter = {
         }
       }),
     );
-    return { actions, homeExceptions: exceptions, events, extra: { health: homeHealth(states, entries, ctx.now) } };
+    return {
+      actions,
+      homeExceptions: exceptions,
+      events,
+      extra: { health: homeHealth(states, entries, ctx.now), outside: outsideNow(states, haConfig, ctx, cfg.weatherEntity) },
+    };
   },
   async test() {
     let version = "";

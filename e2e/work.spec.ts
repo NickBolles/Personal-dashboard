@@ -53,7 +53,7 @@ test.beforeEach(async ({ page }) => {
 
 test("work: organize, hand off, merge, validate, settle and reopen", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Areas", exact: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Areas" })).toBeVisible();
   await expect(treeItem(page, "Miscellaneous")).toBeVisible();

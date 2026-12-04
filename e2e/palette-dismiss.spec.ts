@@ -8,10 +8,10 @@ async function open(page: Page, command = false) {
 }
 
 test("browser Back dismisses all nested palette state, preserves route, and does not swallow another Back on reopen", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("heading", { name: "Now" }).waitFor();
   // Real same-document route history underneath the overlay, not a synthetic keydown/popstate.
-  await page.evaluate(() => history.pushState(history.state, "", "/home?palette-back=1#kept"));
+  await page.evaluate(() => history.pushState(history.state, "", "/home?view=list&palette-back=1#kept"));
   const route = page.url();
   for (let i = 0; i < 2; i++) {
     await open(page);
@@ -22,11 +22,11 @@ test("browser Back dismisses all nested palette state, preserves route, and does
     await expect(page).toHaveURL(route);
   }
   await page.goBack();
-  await expect(page).toHaveURL(/\/home$/);
+  await expect(page).toHaveURL(/\/home\?view=list$/);
 });
 
 test("Esc and prominent Close dismiss typed subcommands, restore opener focus, and leave no history stop", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("heading", { name: "Now" }).waitFor();
   const opener = page.locator('[data-testid="dock-orb"]:visible').first();
   // Desktop has a different opener; preserve whichever element owned focus before the shortcut.
@@ -44,11 +44,11 @@ test("Esc and prominent Close dismiss typed subcommands, restore opener focus, a
   await open(page);
   await page.getByRole("button", { name: "Close search (Esc)" }).click();
   await expect(box(page)).toHaveCount(0);
-  await expect(page).toHaveURL(/\/home$/);
+  await expect(page).toHaveURL(/\/home\?view=list$/);
 });
 
 test("explicit prefixes edit and switch without sending; commands shortcut and IME are safe", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("heading", { name: "Now" }).waitFor();
   let sends = 0;
   page.on("request", (r) => {
@@ -90,20 +90,20 @@ test("shell Search resets a previously dismissed Commands mode", async ({ page }
 });
 
 test("reload while palette is open leaves no invisible Back stop", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("heading", { name: "Now" }).waitFor();
-  await page.evaluate(() => history.pushState(history.state, "", "/home?palette-reload=1"));
+  await page.evaluate(() => history.pushState(history.state, "", "/home?view=list&palette-reload=1"));
   await open(page);
   await page.reload();
   await page.getByRole("heading", { name: "Now" }).waitFor();
   await expect(box(page)).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => Boolean(history.state?.jarvisPalette))).toBe(false);
   await page.goBack();
-  await expect(page).toHaveURL(/\/home$/);
+  await expect(page).toHaveURL(/\/home\?view=list$/);
 });
 
 test("palette mode surfaces reflow with visible close at phone widths and desktop 200% text", async ({ page }, info) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("heading", { name: "Now" }).waitFor();
   if (info.project.name === "desktop") await page.addStyleTag({ content: "html { font-size: 200%; }" });
   await open(page);

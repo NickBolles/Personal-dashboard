@@ -63,7 +63,8 @@ async function onboard(page: Page, i: number) {
 
   await page.getByRole("button", { name: "Open Atlas" }).click();
   await expect(page).toHaveURL(/\/home/);
-  await expect(page.getByRole("heading", { name: "Now" })).toBeVisible();
+  // Home is the dashboard (the brief, rules-only until the AI brief is turned on).
+  await expect(page.getByTestId("brief")).toBeVisible();
 
   fs.mkdirSync("e2e/.auth", { recursive: true });
   await page.context().storageState({ path: authState(i) });
