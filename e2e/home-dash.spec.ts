@@ -132,7 +132,11 @@ test("the Atlas call-out sends what you type to Atlas", async ({ page }, info) =
   const send = callout.getByRole("button", { name: "Send to Atlas" });
   await expect(send).toBeDisabled();
   const text = `What should I start with today ${Date.now().toString(36)}?`;
-  await field.fill(text);
+  // Typing before hydration leaves React's state empty and Send disabled; fill again until Send wakes.
+  await expect(async () => {
+    await field.fill(text);
+    await expect(send).toBeEnabled({ timeout: 1000 });
+  }).toPass();
   const sent = page.waitForRequest((r) => r.method() === "POST" && /\/api\/hermes\/sessions\/[^/]+\/runs$/.test(new URL(r.url()).pathname));
   await send.click();
   expect(((await sent).postDataJSON() as { input: string }).input).toBe(text);
