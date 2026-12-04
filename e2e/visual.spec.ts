@@ -2551,7 +2551,9 @@ for (const scheme of ["light", "dark"] as const) {
         await page.route(/\/api\/home(?:\?.*)?$/, (route) => route.fulfill({ json: homeVisual }));
         await page.route("**/api/home/pulse", (route) => route.fulfill({ json: homePulseVisual }));
       }
-      await page.goto(surface === "schedules" ? "/settings/agents#schedules" : "/home");
+      // The ranked list view: its data is all stubbed above, so the card is the same on every run (the brief view
+      // around it reads live data the other specs change).
+      await page.goto(surface === "schedules" ? "/settings/agents#schedules" : "/home?view=list");
       const pane = surface === "schedules" ? page.locator("#schedules") : page.locator("main").getByTestId("while-away").first();
       await expect(pane.getByText("Lantern morning check", { exact: true })).toBeVisible();
       const overlays = await page.addStyleTag({

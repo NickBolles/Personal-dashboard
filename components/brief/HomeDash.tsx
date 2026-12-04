@@ -2,25 +2,61 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Button, Dot, Input } from "@/components/ui";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api, newIdempotencyKey } from "@/lib/client/api";
+import type { SessionSummary } from "@/lib/hermes";
+import { SMART_CAPABILITY } from "@/lib/jarvis-ui/types";
+import { Button, Dot, Input, useToast } from "@/components/ui";
+import type { CoordinatorResponse } from "@/components/coordinator/CoordinatorThread";
 import { SendIcon } from "@/components/icons";
 import { OPEN_COORDINATOR_EVENT } from "@/components/navigation/commands";
 import { useCoordinatorRuns } from "@/components/coordinator/running/useCoordinatorRuns";
-import { COORDINATOR_PROMPT } from "@/lib/quick-actions";
 import { RUNNING_MAX, runningNow } from "@/lib/home-dash";
+
+/** Atlas thread's address from the global coordinator, made (and pinned as Atlas thread) when there is none yet. */
+async function atlasThread(): Promise<string> {
+  const g = await api.get<CoordinatorResponse | { area: null }>("/api/work/coordinator/global");
+  if (!g.area) throw new Error("There's no Atlas yet");
+  const d = g as CoordinatorResponse;
+  if (d.excluded) throw new Error("Atlas is turned off for this area");
+  if (d.sessionId) return d.sessionId;
+  const s = await api.post<SessionSummary>("/api/hermes/sessions", { title: `${d.area.title} coordinator`, areaId: d.area.id });
+  await api.put(`/api/work/items/${encodeURIComponent(d.area.id)}/coordinator`, { sessionId: s.id });
+  return s.id;
+}
 
 /**
  * Home's Atlas call-out: say something to Atlas without leaving Home. What is typed goes to Atlas thread as it is,
- * through the coordinator panel's own send (it opens, so the reply is in view); nothing is sent until Send.
+ * then Atlas opens so the reply is in view; nothing is sent until Send. The send is the call-out's own, so it does
+ * not wait on the panel being on screen.
  */
 export function AtlasCallout() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
   const [text, setText] = useState("");
+  const send = useMutation({
+    mutationFn: async (input: string) => {
+      const sid = await atlasThread();
+      await api.post(`/api/hermes/sessions/${encodeURIComponent(sid)}/runs`, {
+        input,
+        idempotencyKey: newIdempotencyKey("callout"),
+        capabilities: [SMART_CAPABILITY],
+      });
+      return sid;
+    },
+    onSuccess: (sid) => {
+      setText("");
+      void qc.invalidateQueries({ queryKey: ["work", "coordinator"] });
+      void qc.invalidateQueries({ queryKey: ["session", sid] });
+      window.dispatchEvent(new Event(OPEN_COORDINATOR_EVENT));
+    },
+    onError: (err) => toast(`Not sent: ${(err as Error).message}`, "danger"),
+  });
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const value = text.trim();
-    if (!value) return;
-    window.dispatchEvent(new CustomEvent(COORDINATOR_PROMPT, { detail: { text: value, target: "chief", send: true } }));
-    setText("");
+    if (!value || send.isPending) return;
+    send.mutate(value.slice(0, 8000));
   };
   return (
     <section className="home-callout" aria-labelledby="home-callout-h" data-testid="home-callout">
@@ -36,7 +72,7 @@ export function AtlasCallout() {
       <p>Ask about anything, or hand me something to do.</p>
       <form className="home-callout-form" onSubmit={submit} autoComplete="off">
         <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask Atlas" aria-label="Ask Atlas" maxLength={8000} enterKeyHint="send" />
-        <Button type="submit" variant="agent" size="sm" iconOnly icon={<SendIcon className="h-4 w-4" />} disabled={!text.trim()}>
+        <Button type="submit" variant="agent" size="sm" iconOnly icon={<SendIcon className="h-4 w-4" />} disabled={!text.trim() || send.isPending}>
           Send to Atlas
         </Button>
       </form>

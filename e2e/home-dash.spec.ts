@@ -29,8 +29,18 @@ async function make(page: Page, body: Record<string, unknown>, patch?: Record<st
 }
 
 async function serious(page: Page) {
+  // The brief's sections fade in as they land, and a section mid-fade reads as low contrast: check once all are in.
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="brief"] > *')].every((el) => getComputedStyle(el).opacity === "1"));
   const r = await new AxeBuilder({ page: page as never }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-  return r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id);
+  return r.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map(
+      (v) =>
+        `${v.id}: ${v.nodes
+          .map((n) => n.target.join(" "))
+          .slice(0, 3)
+          .join(" | ")}`,
+    );
 }
 
 const today = (page: Page) => page.getByRole("region", { name: /^(Today|Done for today)$/ });
