@@ -628,7 +628,10 @@
     right: 108px;
     bottom: calc(4px + env(safe-area-inset-bottom));
     z-index: 41;
-    max-width: none;
+    /* Between the orb (72px) and the area switch + Sessions (108px): the phone rule's full-width pin would push it
+       past the viewport (#257). */
+    width: calc(100% - 180px);
+    max-width: calc(100% - 180px);
     min-height: 52px;
     padding: 4px 12px;
     border-color: var(--line);
@@ -638,6 +641,8 @@
   }
   .jv-shell:has(.atlas-bar):not(:has(.atlas-bar-btn)) .gc-tray {
     right: 6px;
+    width: calc(100% - 78px);
+    max-width: calc(100% - 78px);
   }
   .jv-shell:has(.atlas-bar) .gc-tray-avatar .gc-orb {
     display: none;
