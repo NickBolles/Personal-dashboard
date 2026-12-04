@@ -63,8 +63,8 @@ export function PhonesView() {
       <Card>
         <h2 className="font-semibold">Pair a phone</h2>
         <p className="mt-1 text-sm text-muted">
-          In the Atlas app, tap <strong>Scan pairing code</strong> and point it at the QR code, or type the server address and code by hand. Codes work once
-          and expire after 10 minutes.
+          In the Atlas app, tap <strong>Scan pairing code</strong> and point it at the QR code, or type the server address and code by hand. Codes work once and
+          expire after 10 minutes.
         </p>
         {pairing && !expired ? (
           <div className="mt-4 flex flex-wrap items-center gap-5">

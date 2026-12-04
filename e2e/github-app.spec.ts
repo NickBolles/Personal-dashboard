@@ -76,7 +76,7 @@ test("create GitHub App via the manifest flow; installations, allowlist, App-sig
   await expect(page).toHaveURL(/\/settings\/connections#github$/);
   await expect(page.getByTestId("gh-app-notice")).toContainText("GitHub App created");
   await expect(panel.getByTestId("gh-app")).toContainText(name);
-  await expect(panel.getByTestId("gh-app-install")).toHaveAttribute("href", /^https:\/\/github\.com\/apps\/jarvis-e2e-[a-z0-9]+\/installations\/new$/);
+  await expect(panel.getByTestId("gh-app-install")).toHaveAttribute("href", /^https:\/\/github\.com\/apps\/atlas-e2e-[a-z0-9]+\/installations\/new$/);
   const mockApp = (await (await page.request.get(`${MOCK_URL}/github/__mock/app`)).json()) as { webhookSecret: string; slug: string };
   const settingsText = await (await page.request.get("/api/github")).text();
   expect(settingsText).not.toContain(mockApp.webhookSecret);

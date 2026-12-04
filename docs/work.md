@@ -22,7 +22,7 @@ Access: capability `work.use` (adults by default; admins have everything). Pages
 | `work_validation_templates`       | Per-person reusable validation contracts: name, metric, comparator, threshold, unit, due offset days. Nothing is seeded. (0013)                                                                                                       |
 | `dashboards`, `dashboard_widgets` | One dashboard per person; ordered widgets with kind, title, size (`sm · md · lg`) and JSON config.                                                                                                                                    |
 |                                   | `work_items.validation_default` (0014): areas only, `required · optional`, null = by rule (below).                                                                                                                                    |
-| `github_connections`              | One read-only GitHub token per owner (user/org): label, owner, AES-256-GCM token, last 4, repo allowlist, the Atlas person whose inbox gets its assigned issues, login and last Test result. (0015)                                  |
+| `github_connections`              | One read-only GitHub token per owner (user/org): label, owner, AES-256-GCM token, last 4, repo allowlist, the Atlas person whose inbox gets its assigned issues, login and last Test result. (0015)                                   |
 | `work_inbox`                      | Assigned GitHub issues (deduped by issue node id), quick captures, and dismissed unfiled conversations (id only). Accepted/dismissed are remembered. (0015)                                                                           |
 | `work_github_deliveries`          | `X-GitHub-Delivery` ids the webhook already handled (dedupe; pruned after 7 days). (0015)                                                                                                                                             |
 | `github_apps`                     | The read-only GitHub App (at most one): App id, slug, owner, client id; client secret, private key and webhook secret AES-256-GCM encrypted, never returned. (0016)                                                                   |
@@ -32,10 +32,10 @@ Access: capability `work.use` (adults by default; admins have everything). Pages
 
 A built-in **Miscellaneous** area is created lazily per person (`system_key = "misc"`); non-area items created without a parent land there. It can't be archived or moved and always stays last among areas.
 
-| Phase 4 (0017)                                  | What                                                                                                                                                                             |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 4 (0017)                                  | What                                                                                                                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `work_items.kind = conversation` + `session_id` | A conversation node: a Hermes or Claude-direct session placed in the tree (unique per owner and session). Hermes owns the content; Atlas owns placement, lineage and lifecycle. |
-| `work_items.settings`                           | Areas only: JSON `AreaSettings` (agent mode, instructions, default backend/model/provider, default repo, context sources, settle policy, quiet days).                            |
+| `work_items.settings`                           | Areas only: JSON `AreaSettings` (agent mode, instructions, default backend/model/provider, default repo, context sources, settle policy, quiet days).                           |
 
 ## Tree operations
 
