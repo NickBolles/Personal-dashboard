@@ -2405,3 +2405,49 @@ export const commitmentChecks = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.commitmentId, t.day] })],
 );
+
+/**
+ * The artifact registry (objects plan, "Make and the artifact registry"): a durable output with a kind, versions and
+ * where it came from (the session and task that made it, or the routine). Rows are registered by an agent, by the
+ * owner, or by Atlas itself for a PR a run recorded (`source_key` = "pr:<url>", so that is idempotent). The artifact
+ * itself lives at its url or path; Atlas keeps the record, never a copy.
+ */
+export const artifacts = sqliteTable(
+  "artifacts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    /** doc | page | dashboard | pr | file | other (lib/artifacts.ts) */
+    kind: text("kind").notNull(),
+    /** draft | live | superseded */
+    state: text("state").notNull().default("draft"),
+    url: text("url"),
+    /** a file path on the runtime that made it, shown as copyable text (never read by Atlas) */
+    path: text("path"),
+    areaId: text("area_id"),
+    itemId: text("item_id"),
+    /** the coordinator run (agent_runs.id) that made it */
+    runId: text("run_id"),
+    /** the chat session it was made in, when no run recorded it */
+    sessionId: text("session_id"),
+    /** the routine (workflow slug) that makes it, for recurring ones */
+    routine: text("routine"),
+    version: integer("version").notNull().default(1),
+    /** the version this one replaces */
+    supersedesId: text("supersedes_id"),
+    /** owner | agent:<profile> | atlas (registered from a run's PR) */
+    createdVia: text("created_via").notNull().default("owner"),
+    /** dedupe key for automatic registration (pr:<url>) */
+    sourceKey: text("source_key"),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+  },
+  (t) => [
+    index("artifacts_user_idx").on(t.userId, t.updatedAt),
+    index("artifacts_item_idx").on(t.userId, t.itemId),
+    uniqueIndex("artifacts_source_key_idx").on(t.userId, t.sourceKey),
+  ],
+);

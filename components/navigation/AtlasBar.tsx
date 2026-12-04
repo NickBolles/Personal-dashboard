@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { AnchoredMenu, Button, useAnchoredMenu, type KMenuItem } from "@/components/ui";
 import { ChevronIcon, SessionsIcon } from "@/components/icons";
-import { useCoordinatorRuns } from "@/components/coordinator/running/useCoordinatorRuns";
+import { openSessions } from "@/components/sessions/events";
+import { useSessions } from "@/components/sessions/useSessions";
+import { inArea, needsYou } from "@/lib/sessions";
 import { useRouteNodeId } from "@/components/agents/useComposerTarget";
 import { api } from "@/lib/client/api";
 import { areaColor } from "@/lib/area-color";
@@ -95,11 +97,22 @@ export function AreaSwitch() {
 
 /** Sessions: the work running for you, with a badge for the ones waiting on you. */
 export function SessionsButton({ enabled }: { enabled: boolean }) {
-  const runs = useCoordinatorRuns(false, enabled);
-  const rows = (runs.data?.runs ?? []).filter((r) => !r.parentRunId);
-  const needs = rows.filter((r) => r.state === "waiting" || r.state === "failed" || r.stalled).length;
+  const { area } = useCurrentArea(enabled);
+  const sessions = useSessions(false, enabled);
+  const needs = inArea(sessions.data?.sessions ?? [], area?.id ?? null).filter(needsYou).length;
   return (
-    <Link href="/resume?view=flight" className="atlas-bar-btn" aria-label={needs ? `Sessions, ${needs} need you` : "Sessions"} data-testid="sessions-button">
+    <Link
+      href="/sessions"
+      className="atlas-bar-btn"
+      aria-label={needs ? `Sessions, ${needs} need you` : "Sessions"}
+      aria-haspopup="dialog"
+      data-testid="sessions-button"
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        openSessions();
+      }}
+    >
       <span className="relative">
         <SessionsIcon className="h-6 w-6" />
         {needs ? (

@@ -7,7 +7,10 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
 import { cx, ErrorNote, useToast } from "@/components/ui";
 import { Spinner } from "@/components/ui/legacy";
-import { BellIcon, BoltIcon, ChatIcon, GearIcon, InboxIcon, MoreIcon, PanelIcon, SearchIcon, SunIcon } from "@/components/icons";
+import { BellIcon, BoltIcon, ChatIcon, GearIcon, InboxIcon, MoreIcon, PanelIcon, SearchIcon, SessionsIcon, SunIcon, ToolIcon } from "@/components/icons";
+import { openSessions } from "@/components/sessions/events";
+import { useSessions } from "@/components/sessions/useSessions";
+import { needsYou } from "@/lib/sessions";
 import { useDecisions } from "@/components/map/Decisions";
 import { useTaskList } from "@/components/tasks/TaskList";
 import { useAgentRuns } from "@/components/agents/AgentRuns";
@@ -72,7 +75,15 @@ export function useSidebarCollapsed() {
   return [collapsed, toggle] as const;
 }
 
-type Entry = { key: string; href: string; label: string; icon: (p: { className?: string }) => React.ReactNode; active: boolean; badge?: number };
+type Entry = {
+  key: string;
+  href: string;
+  label: string;
+  icon: (p: { className?: string }) => React.ReactNode;
+  active: boolean;
+  badge?: number;
+  onOpen?: () => void;
+};
 
 /**
  * Desktop (≥1024) left sidebar, Arc-style (design review D1, G1): search/command,
@@ -122,6 +133,8 @@ export function Sidebar({
   const decisions = useDecisions(canWork || canChat);
   // The In flight badge counts tasks that need you, nothing else: the same number as its Needs you rows.
   const flight = useTaskList("all", "flight", canWork && wide);
+  // Sessions counts sessions that need you (Needs input, Your turn), the same number as the sheet's Needs you group.
+  const sessions = useSessions(false, canWork && wide);
   const place = useWorkMutation(
     (v: { id: string; parentId: string | null; index: number }) =>
       api.post<{ op: UndoOp | null }>(`/api/work/items/${encodeURIComponent(v.id)}/place`, { parentId: v.parentId, index: v.index }),
@@ -170,6 +183,16 @@ export function Sidebar({
             active: path.startsWith("/resume"),
             badge: flight.error ? 0 : (flight.data?.needs ?? 0),
           },
+          {
+            key: "sessions",
+            href: "/sessions",
+            label: "Sessions",
+            icon: SessionsIcon,
+            active: path.startsWith("/sessions"),
+            badge: (sessions.data?.sessions ?? []).filter(needsYou).length,
+            onOpen: openSessions,
+          },
+          { key: "make", href: "/make", label: "Make", icon: ToolIcon, active: path.startsWith("/make") || path.startsWith("/workflows") },
         ]
       : []),
     ...(canWork ? [{ key: "inbox", href: "/inbox", label: "Inbox", icon: InboxIcon, active: path.startsWith("/inbox"), badge: inbox.data?.count ?? 0 }] : []),
@@ -253,11 +276,22 @@ export function Sidebar({
                   aria-current={d.active ? "page" : undefined}
                   aria-label={
                     d.badge
-                      ? `${d.label}, ${d.badge} ${d.key === "alerts" ? "unread" : d.key === "resume" ? (d.badge === 1 ? "needs you" : "need you") : "waiting"}`
+                      ? `${d.label}, ${d.badge} ${d.key === "alerts" ? "unread" : d.key === "resume" || d.key === "sessions" ? (d.badge === 1 ? "needs you" : "need you") : "waiting"}`
                       : d.label
                   }
                   title={collapsed ? d.label : undefined}
                   className={rowCls(d.active)}
+                  aria-haspopup={d.onOpen ? "dialog" : undefined}
+                  data-testid={d.onOpen ? `sidebar-${d.key}` : undefined}
+                  onClick={
+                    d.onOpen
+                      ? (e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                          e.preventDefault();
+                          d.onOpen?.();
+                        }
+                      : undefined
+                  }
                 >
                   <Icon className={cx("h-[18px] w-[18px] shrink-0", d.active && "text-accent")} />
                   {!collapsed ? <span className="flex-1 truncate">{d.label}</span> : null}

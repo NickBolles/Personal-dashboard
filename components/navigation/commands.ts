@@ -34,6 +34,13 @@ export const OPEN_COORDINATOR_EVENT = "jarvis:chief-of-staff";
  * the sheet is the page, so it comes back.
  */
 export const OVERLAY_CLOSED_EVENT = "jarvis:overlay-closed";
+/**
+ * Put a work chip in Atlas's one composer from a page (detail: ComposeScope: steer, reply, retry or ask about a run)
+ * and open it. Nothing is sent: the owner types and sends there (the session view uses this).
+ */
+export const COORDINATOR_COMPOSE_EVENT = "jarvis:coordinator-compose";
+/** Send the stop request for a run the owner already confirmed on the page (detail: CoordinatorRunRow). */
+export const COORDINATOR_STOP_EVENT = "jarvis:coordinator-stop";
 /** Show the pinned Atlas thread in the panel (its /chat address was asked for), whatever thread it is on. */
 export const COORDINATOR_PINNED_THREAD = "jarvis:chief-of-staff-pinned";
 
