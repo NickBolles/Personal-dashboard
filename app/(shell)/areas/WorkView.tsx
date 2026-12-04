@@ -44,6 +44,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type Ref } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
+import { TaskSessions, useTaskArtifacts } from "@/components/sessions/TaskSessions";
+import { ARTIFACT_KIND_LABEL, ARTIFACT_STATE_LABEL, madeBy, type Artifact } from "@/lib/artifacts";
 import { daysBetween } from "@/lib/time";
 import { useAccess } from "@/components/access";
 import { Markdown } from "@/components/markdown/Markdown";
@@ -892,6 +894,8 @@ function ItemDetail({
   // What the task's chat made or linked, beside the links the task lists itself (TaskOverview.tsx).
   const ownUrls = useMemo(() => new Set((q.data?.links ?? []).flatMap((l) => (l.url ? [l.url] : []))), [q.data?.links]);
   const chatMade = useChatMade(chatTab ? (q.data?.item.primarySessionId ?? null) : null, ownUrls, !!q.data);
+  // What the artifact registry says was made for this task (lib/artifacts.ts); a container lists none of its own.
+  const taskArtifacts = useTaskArtifacts(id, !!q.data && !isContainer(q.data.item));
   // "Continue" on a task hands the packet to the task's own chat: the handoff becomes a draft there (never sent here).
   const handoffToChat = useEffectEvent(() => {
     if (!q.data) return;
@@ -1332,6 +1336,7 @@ function ItemDetail({
         <div className="wk-panel ip-body px-3 py-3 sm:px-5 lg:px-6 lg:py-4">
           {/* One timeline: the list a task's row opens in place. The chat is a tab of this page; side by side it is already on screen. */}
           <TaskTimelineSection taskId={item.id} onOpenChat={chatTab && !split ? () => setTab("chat") : undefined} />
+          <TaskSessions taskId={item.id} />
           <ItemWorkList
             label="Agents and sub-tasks"
             itemId={item.id}
@@ -1348,7 +1353,7 @@ function ItemDetail({
             }
           />
           <TaskDecisions itemId={item.id} decisions={taskDecisions.data ?? []} />
-          <MadeAndLinked d={d} made={chatMade} hideChats={chatTab} canChat={canChat} />
+          <MadeAndLinked d={d} made={chatMade} artifacts={taskArtifacts.data ?? []} hideChats={chatTab} canChat={canChat} />
           <DoneWhen d={d} onReopen={() => setDialog("reopen")} focusRecord={initialAction === "validate"} recording={item.status === "awaiting_validation"} />
           {plan}
           <LogLine d={d} defaultOpen={logOpen} onSelect={onSelect} />
@@ -2491,17 +2496,32 @@ function Links({ d, canChat }: { d: WorkDetail; canChat: boolean }) {
  * Made and linked: the pull requests, artifacts, files and links on a task, each once. The task's own links first,
  * then what its chat made or linked. A task's chats are not listed here: they are under "Other chats" on Chat.
  */
-function MadeAndLinked({ d, made, hideChats, canChat }: { d: WorkDetail; made: readonly ChatMade[]; hideChats: boolean; canChat: boolean }) {
+function MadeAndLinked({
+  d,
+  made,
+  artifacts,
+  hideChats,
+  canChat,
+}: {
+  d: WorkDetail;
+  made: readonly ChatMade[];
+  artifacts: readonly Artifact[];
+  hideChats: boolean;
+  canChat: boolean;
+}) {
   const links = hideChats ? d.links.filter((l) => l.kind !== "chat_session") : d.links;
   const hasChat = links.some((l) => l.kind === "chat_session");
   const convs = useConversations(canChat && hasChat);
-  if (!links.length && !made.length) return null;
+  // A registered PR that is already a link on the task shows once, as the link (it carries checks and deploy state).
+  const linked = new Set(links.flatMap((l) => (l.url ? [l.url] : [])));
+  const shelf = artifacts.filter((a) => a.state !== "superseded" && !(a.url && linked.has(a.url)));
+  if (!links.length && !made.length && !shelf.length) return null;
   const activity = new Map((convs.data?.conversations ?? []).map((c) => [c.id, c.lastActiveAt]));
   const prs = links.some((l) => l.kind === "github_pr" || l.kind === "github_issue");
   return (
     <section className="ip-sec" aria-labelledby="ip-made-h" data-testid="work-links">
       <h3 id="ip-made-h" className="ip-label">
-        Made and linked <span className="ip-count">· {links.length + made.length}</span>
+        Made and linked <span className="ip-count">· {links.length + made.length + shelf.length}</span>
       </h3>
       <ul className="ip-links">
         {links.map((l) => (
@@ -2514,6 +2534,9 @@ function MadeAndLinked({ d, made, hideChats, canChat }: { d: WorkDetail; made: r
           />
         ))}
         <ChatMadeRows made={made} />
+        {shelf.map((a) => (
+          <ArtifactRow key={a.id} a={a} />
+        ))}
       </ul>
       {!d.githubRefresh && prs ? (
         <p className="mt-1.5 text-xs text-muted">
@@ -2521,6 +2544,27 @@ function MadeAndLinked({ d, made, hideChats, canChat }: { d: WorkDetail; made: r
         </p>
       ) : null}
     </section>
+  );
+}
+
+/** One thing from the artifact registry: its kind and name (opening its page on Make), then who made it and its state. */
+function ArtifactRow({ a }: { a: Artifact }) {
+  return (
+    <li className="ip-linkrow" data-testid="artifact-row" data-kind={a.kind}>
+      <div className="ip-linkrow-main">
+        <p className="ip-linkrow-t">
+          <Pill tone={a.kind === "pr" ? "ac" : "inf"}>{ARTIFACT_KIND_LABEL[a.kind]}</Pill>
+          <Link href={`/make/${encodeURIComponent(a.id)}`} className="ip-linkrow-name">
+            {a.title}
+          </Link>
+        </p>
+        <p className="ip-linkrow-s">
+          <span>{madeBy({ ...a, task: null })}</span>
+          <Badge tone={a.state === "live" ? "ok" : "neutral"}>{ARTIFACT_STATE_LABEL[a.state]}</Badge>
+          {a.version > 1 ? <span>v{a.version}</span> : null}
+        </p>
+      </div>
+    </li>
   );
 }
 

@@ -131,3 +131,27 @@ test("Make shelves a run's PR by itself; the artifact view marks it Draft with U
   await page.getByRole("button", { name: "Revise", exact: true }).click();
   await expect(page.getByTestId("gc-input")).toHaveValue(new RegExp(`Revise the pr "Glue the carcass ${nonce}".*: squeeze out the glue`));
 });
+
+test("A task page lists its sessions, needs-you first, and what was made for it; its state reads in the plan's words", async ({ page }, info) => {
+  const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
+  const { itemId, waits, runs, done } = await seed(page, nonce, (Date.now() % 900_000) + 1000 + info.retry);
+
+  await page.goto(`/areas?item=${itemId}`);
+  // The task's state as one of the plan's eight words; a run waits on the owner, another runs.
+  await expect(page.getByTestId("task-state")).toHaveAttribute("data-plan-state", /^(needs|working)$/);
+
+  const sessions = page.getByTestId("task-sessions");
+  await expect(sessions.getByRole("heading", { name: /Sessions/ })).toContainText("3");
+  const rows = sessions.getByTestId("session-row");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toHaveAttribute("data-session", waits.ref);
+  await expect(sessions.locator(`[data-session="${runs.ref}"]`)).toContainText("Cutting the second corner");
+  await expect(sessions.locator(`[data-session="${done.ref}"]`).getByRole("link").first()).toHaveAttribute("href", `/sessions/${done.ref}`);
+
+  // The PR the finished run opened is on the task's Made and linked, opening its page on Make.
+  const made = page.getByTestId("work-links").getByTestId("artifact-row");
+  await expect(made).toContainText(`Glue the carcass ${nonce}`);
+  await expect(made).toContainText(`Made by ${done.ref}`);
+  await expect(made.getByRole("link", { name: `Glue the carcass ${nonce}` })).toHaveAttribute("href", /^\/make\/art_/);
+  await expectNoHorizontalOverflow(page);
+});
