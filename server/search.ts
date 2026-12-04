@@ -43,7 +43,7 @@ const SETTINGS_PAGES = [
   { href: "/settings/home", title: "Home priorities", keywords: "ranking feedback snooze suggestions birthdays saved dates tune", admin: false },
   { href: "/settings/phones", title: "Phones", keywords: "android app pair device firebase", admin: false },
   { href: "/settings/people", title: "People", keywords: "family wife kids tablet invite roles access", admin: true },
-  { href: "/settings/connections", title: "Connections", keywords: "integrations hermes home assistant skylight google todos paperclip", admin: true },
+  { href: "/settings/connections", title: "Connections", keywords: "integrations hermes home assistant skylight google todos", admin: true },
   { href: "/settings/activity", title: "Activity log", keywords: "audit history", admin: true },
 ];
 

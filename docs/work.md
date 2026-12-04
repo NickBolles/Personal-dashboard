@@ -282,7 +282,7 @@ A task marked In progress that no agent has touched reads "Not started · in pro
 
 ### Per-area settings
 
-Area → **Area settings** (`PATCH /api/work/items/:id {settings}`, areas only, merged, audited `work.area_settings`): agent mode (e.g. a Hermes profile name such as `momentumchief`) and instructions — sent as Hermes run `instructions` ("Atlas area: X. Agent mode: Y. …"; Claude-direct ignores them) —, the assistant new conversations use, the default model, the **default repo** (scopes `#`), context sources attached to every message (Today overview, Skylight, Home Assistant, Todos, Daily Compass, Paperclip; filtered by what the sender may see), the settle policy and quiet days, and (in Details) the validation default.
+Area → **Area settings** (`PATCH /api/work/items/:id {settings}`, areas only, merged, audited `work.area_settings`): agent mode (e.g. a Hermes profile name such as `momentumchief`) and instructions — sent as Hermes run `instructions` ("Atlas area: X. Agent mode: Y. …"; Claude-direct ignores them) —, the assistant new conversations use, the default model, the **default repo** (scopes `#`), context sources attached to every message (Today overview, Skylight, Home Assistant, Todos, Daily Compass; filtered by what the sender may see), the settle policy and quiet days, and (in Details) the validation default.
 
 ### Settle policy
 

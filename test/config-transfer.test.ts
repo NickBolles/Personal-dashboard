@@ -16,6 +16,19 @@ describe("encrypted configuration", () => {
     await first;
     await expect(encryptConfiguration({ version: 1, integrations: [] }, password)).resolves.toContain("aes-256-gcm");
   });
+  it("drops a retired integration (Paperclip) from an older export instead of rejecting the file", async () => {
+    const old = {
+      version: 1,
+      integrations: [
+        { kind: "paperclip", config: { baseUrl: "https://pc.invalid" }, secrets: { apiKey: "x" } },
+        { kind: "todos", config: {}, secrets: {} },
+      ],
+    };
+    expect(await decryptConfiguration(await encryptConfiguration(old, password), password)).toEqual({
+      version: 1,
+      integrations: [{ kind: "todos", config: {}, secrets: {} }],
+    });
+  });
   it("excludes environment and arbitrary settings; preserves env-managed entries unless replaced", async () => {
     const previous = process.env.HERMES_BASE_URL;
     process.env.HERMES_BASE_URL = "https://environment.invalid";
@@ -118,7 +131,7 @@ describe("encrypted configuration", () => {
       password,
     );
     const preview = previewConfiguration(data, false);
-    saveIntegration("paperclip", { enabled: false });
+    saveIntegration("skylight", { enabled: false });
     expect(() => applyConfiguration(data, false, preview.revision)).toThrow(/changed/);
     getSqlite().exec("CREATE TRIGGER fail_import BEFORE INSERT ON integrations WHEN NEW.kind = 'todos' BEGIN SELECT RAISE(ABORT, 'fixture failure'); END");
     expect(() => applyConfiguration(data, false, previewConfiguration(data, false).revision)).toThrow();
@@ -128,6 +141,6 @@ describe("encrypted configuration", () => {
         .from(schema.integrations)
         .all()
         .map((x) => x.kind),
-    ).toEqual(["paperclip"]);
+    ).toEqual(["skylight"]);
   });
 });

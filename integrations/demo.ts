@@ -7,7 +7,6 @@ import type { IntegrationKind } from "./registry";
  */
 export const MOCK = {
   hermesKey: "mock-hermes-key-0123456789",
-  paperclipKey: "pcp_board_mock000000000000000000000000000000000000000000",
   haToken: "mock-ha-long-lived-token",
   skylightRefresh: "sk_rt_initial_mock",
   googleClientId: "mock-client.apps.googleusercontent.com",
@@ -41,7 +40,6 @@ export function demoPresets(): Partial<Record<IntegrationKind, Preset>> | null {
       config: { mode: "direct", baseUrl: `${base}/skylight`, frameId: "", apiVersion: "2026-06-01" },
       secrets: { refreshToken: MOCK.skylightRefresh },
     },
-    paperclip: { config: { baseUrl: `${base}/paperclip`, uiUrl: "https://paperclip.example.com", companyId: "" }, secrets: { apiKey: MOCK.paperclipKey } },
     finance: { config: { balanceSource: "monarch", monarchUrl: `${base}/monarch`, refreshWaitSeconds: "5" }, secrets: { monarchToken: MOCK.monarchToken } },
   };
 }

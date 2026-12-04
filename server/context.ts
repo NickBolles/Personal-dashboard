@@ -16,7 +16,7 @@ type Viewer = Capable & { id: string };
  * app and the phone app attach the same thing. Reads cached snapshots (fast);
  * Home Assistant controls are read live because their states matter.
  */
-import { CONTEXT_SOURCES, type ContextSource } from "@/lib/work";
+import { CONTEXT_SOURCES, isContextSource, type ContextSource } from "@/lib/work";
 export { CONTEXT_SOURCES, type ContextSource };
 
 const MAX_CHARS = 6000;
@@ -57,8 +57,6 @@ export function contextAllowed(user: Capable, source: ContextSource) {
       return can(user, "todos.view");
     case "daily_compass":
       return can(user, "daily_compass.use");
-    case "paperclip":
-      return can(user, "paperclip.view");
   }
 }
 
@@ -162,17 +160,16 @@ export async function sourceContext(user: Viewer, source: ContextSource): Promis
         ? await homeAssistant(user, tz)
         : source === "todos"
           ? await simpleActions(user, "todos", tz, "No open todos.")
-          : source === "paperclip"
-            ? await simpleActions(user, "paperclip", tz, "No open initiatives.")
-            : source === "daily_compass"
-              ? await compass(user)
-              : await overview(user, tz);
+          : source === "daily_compass"
+            ? await compass(user)
+            : await overview(user, tz);
   return maskAccountNumbers(lines.filter((line) => detectSensitivity(line) !== "credentials").join("\n"));
 }
 
 /** Combined context for a message: each source block (only what this person may see), then any free-form context. */
 export async function buildContext(user: Viewer, sources: ContextSource[] | undefined, extra: string | undefined) {
-  const blocks = await Promise.all([...new Set(sources ?? [])].map((s) => sourceContext(user, s)));
+  // Stored job params may still name a source that was removed (e.g. "paperclip"): skip it.
+  const blocks = await Promise.all([...new Set((sources ?? []).filter(isContextSource))].map((s) => sourceContext(user, s)));
   // Free-form context (chips, retry context, @ref snapshots) is masked like the message itself.
   const cleanExtra = extra ? maskSecrets(extra).text : undefined;
   const text = maskAccountNumbers([...blocks, ...(cleanExtra ? [cleanExtra] : [])].join("\n\n"));

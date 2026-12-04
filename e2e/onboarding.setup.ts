@@ -38,7 +38,7 @@ async function onboard(page: Page, i: number) {
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/step=welcome/);
 
-  for (const name of ["Hermes", "Todos", "Daily Compass", "Home Assistant", "Skylight", "Paperclip"]) {
+  for (const name of ["Hermes", "Todos", "Daily Compass", "Home Assistant", "Skylight"]) {
     await page.getByRole("button", { name: "Continue" }).last().click();
     await expect(page.getByRole("heading", { level: 1, name: new RegExp(`^${name}`) })).toBeVisible();
     await page.getByRole("button", { name: "Use demo values" }).click();
@@ -59,7 +59,7 @@ async function onboard(page: Page, i: number) {
   await page.getByRole("button", { name: "Re-test all connections" }).click();
   await expect(page.getByRole("button", { name: "Re-test all connections" })).toBeEnabled({ timeout: 45_000 });
   await expect(page.getByText("Failing", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Verified", { exact: true })).toHaveCount(6);
+  await expect(page.getByText("Verified", { exact: true })).toHaveCount(5);
 
   await page.getByRole("button", { name: "Open Atlas" }).click();
   await expect(page).toHaveURL(/\/home/);

@@ -31,33 +31,6 @@
       }
     },
     {
-      "id": "paperclip:cbea9dde-656b-4c30-a666-31561fc19e89",
-      "source": "paperclip",
-      "sourceId": "cbea9dde-656b-4c30-a666-31561fc19e89",
-      "fetchedAt": "2026-10-11T06:30:30.956Z",
-      "staleAfter": "2026-10-11T06:40:30.956Z",
-      "title": "PAP-221 Decide config token storage",
-      "detail": "Waiting for your review in Paperclip",
-      "status": "open",
-      "priorityReason": "awaiting_user",
-      "updatedAt": "2026-10-11T06:30:30.529Z",
-      "href": "https://paperclip.example.com/PAP/issues/PAP-221",
-      "external": true,
-      "primaryAction": {
-        "kind": "open",
-        "label": "Open in Paperclip"
-      },
-      "why": [
-        "Waiting on your answer"
-      ],
-      "rank": {
-        "tier": "awaiting_user",
-        "bucket": "now",
-        "category": "source:paperclip",
-        "fingerprint": "f849eae1"
-      }
-    },
-    {
       "id": "daily_compass:2026-10-11",
       "source": "daily_compass",
       "sourceId": "2026-10-11",
@@ -294,14 +267,6 @@
       "state": "ok",
       "fetchedAt": "2026-10-11T06:30:30.949Z",
       "staleAfter": "2026-10-11T06:32:30.949Z",
-      "fromCache": true
-    },
-    {
-      "source": "paperclip",
-      "label": "Paperclip",
-      "state": "ok",
-      "fetchedAt": "2026-10-11T06:30:30.958Z",
-      "staleAfter": "2026-10-11T06:40:30.958Z",
       "fromCache": true
     },
     {

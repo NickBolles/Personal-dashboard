@@ -39,11 +39,14 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./drizzle/**/*"],
   },
-  /** Work became Areas (phase 4): old links and bookmarks keep working (query strings carry over). */
+  /** Old links and bookmarks keep working: Work became Areas (phase 4), Initiatives went with Paperclip. */
   async redirects() {
     return [
       { source: "/work", destination: "/areas", permanent: false },
       { source: "/work/:path*", destination: "/areas/:path*", permanent: false },
+      // The Paperclip integration (its only feed) was removed.
+      { source: "/initiatives", destination: "/home", permanent: false },
+      { source: "/initiatives/:path*", destination: "/home", permanent: false },
     ];
   },
   async headers() {

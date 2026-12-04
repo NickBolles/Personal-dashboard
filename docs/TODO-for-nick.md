@@ -70,26 +70,19 @@ Daily Compass lives in Hermes, so Atlas asks Hermes for today's state instead of
 - [ ] Sync interval defaults to 30 minutes. Each sync is one short hidden Hermes run, deleted afterwards.
 - Direct mode (unofficial API with a rotating refresh token, via **Sign in to Skylight** or `skycli auth login`) is still there as a fallback.
 
-## 8. Paperclip (optional)
-
-The read-only home audit found **Paperclip-HTTPS already deployed**, on Docker `bridge`, port 3100. Atlas connectivity, authentication and company selection remain unverified.
-
-- [ ] After approval, provision a dedicated board token against the existing deployment: `npx paperclipai token board create --name jarvis`. The key expires after 30 days by default; use `--ttl-days` or `expiresAt: null` for longer.
-- [ ] Onboarding → Paperclip: enter the URL and key, then pick the company. Set **Browser URL** if you open Paperclip at a different address.
-
-## 9. People: your wife, the kids, the home tablet
+## 8. People: your wife, the kids, the home tablet
 
 - [ ] Settings → **People → Add someone**. Pick a role: **Adult** (own private conversations and alerts, home, finances), **Kid** (household calendar and Skylight, no Hermes) or **Household tablet** (calendar, Skylight, home status, lights and the safe door controls; signs in with a 4+ digit PIN).
 - [ ] Hand them the one-time **invite link**, or set their passcode yourself. They sign in with their name and passcode.
 - [ ] Fine-tune per person: **Edit** shows each module's capabilities (for example, turn off cameras or finances for someone).
 - Conversations are private. Open one and use **Share with the household** to let others read it.
 
-## 10. Claude as a faster chat backend (optional)
+## 9. Claude as a faster chat backend (optional)
 
 - [ ] Settings → **Assistant**: paste an Anthropic API key (or set `ANTHROPIC_API_KEY`). Pick the default (Hermes or Claude) and the effort. **Low** is the default, for speed.
 - Every new conversation can go to either; Ask shows a Hermes / Claude choice. Claude answers directly with the Atlas context you attach. It has no Hermes tools, memory or approvals. Finance is eligible like any area; per-area Exclude from AI is honoured, credentials/tokens are blocked and account numbers masked to last 4 (owner-approved 2026-11-07). If Claude declines a request, the API's server-side fallback retries it once with another model before Atlas reports "declined".
 
-## 11. Finance (docs/finance.md)
+## 10. Finance (docs/finance.md)
 
 - [ ] Settings → Connections → **Finance**: start with **Manual entry and CSV import**.
 - [ ] Finance → **Accounts**: add checking, savings and cards, then enter balances (or import a CSV).
@@ -99,15 +92,15 @@ The read-only home audit found **Paperclip-HTTPS already deployed**, on Docker `
 - [ ] While you're there, check that one credit card's balance owed shows as **negative** in Atlas. Compare both an ordinary amount owed and any credit/overpayment with Monarch before changing normalization. Preserve the existing sign conversion until that evidence is available; do not apply `abs()` blindly.
 - [ ] Notifications → **Finance** is off by default. Turn it on if you want "check-in ready / needs attention" pushes. They never include amounts or account names.
 
-## 12. Lights and cameras
+## 11. Lights and cameras
 
 - [ ] Settings → Connections → Home Assistant → **Light switching**: all lights (the default), only allowlisted ones, or none.
 - [ ] Home controls now lists every door, lock, light and camera. Camera stills load on tap and are never cached.
 
-## 13. Visual baselines in CI (one click, if needed)
+## 12. Visual baselines in CI (one click, if needed)
 
 - [ ] The "Update visual baselines" workflow runs automatically on the first push and commits `e2e/__screenshots__/ci`. If it didn't, run it from the Actions tab (workflow_dispatch). After that, CI compares screenshots.
 
-## 14. Optional later
+## 13. Optional later
 
 - [ ] Schedule backups: `docker compose exec jarvis node scripts/backup.mjs` in cron (keeps 14).

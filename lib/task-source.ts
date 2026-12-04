@@ -132,7 +132,6 @@ const SOURCE_NAMES: Record<string, string> = {
   daily_compass: "Daily Compass",
   home_assistant: "Home Assistant",
   hermes: "Hermes",
-  paperclip: "Paperclip",
   github: "GitHub",
   finance: "Finance",
   jarvis: "Atlas",
