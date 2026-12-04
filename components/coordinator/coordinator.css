@@ -620,6 +620,62 @@
     padding-bottom: calc(198px + env(safe-area-inset-bottom));
   }
 }
+/* Phones: the tray is the Atlas pill, seated in the bottom bar between the orb and the area switch / Sessions
+   buttons (AppShell's .atlas-pill-slot), so nothing floats over the page. */
+@media (max-width: 639.98px) {
+  .jv-shell:has(.atlas-bar) .gc-tray {
+    left: 72px;
+    right: 108px;
+    bottom: calc(4px + env(safe-area-inset-bottom));
+    z-index: 41;
+    max-width: none;
+    min-height: 52px;
+    padding: 4px 12px;
+    border-color: var(--line);
+    border-radius: 16px;
+    background: var(--surface-2);
+    box-shadow: none;
+  }
+  .jv-shell:has(.atlas-bar):not(:has(.atlas-bar-btn)) .gc-tray {
+    right: 6px;
+  }
+  .jv-shell:has(.atlas-bar) .gc-tray-avatar .gc-orb {
+    display: none;
+  }
+  .jv-shell:has(.atlas-bar) .gc-tray-avatar .gc-tray-area-dot {
+    display: inline-block;
+  }
+  .jv-shell:has(.atlas-bar) .gc-tray-chevron {
+    display: none;
+  }
+  .jv-shell:has(.atlas-bar) .gc-tray-area {
+    display: inline;
+  }
+  .jv-shell:has(.atlas-bar) .gc-tray-qa {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  html:not([data-kb="open"]) .jv-shell:has(.atlas-bar):has(.gc-tray) > main.pb-nav {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  html:not([data-kb="open"]) .jv-shell:has(.atlas-bar):has(.gc-tray-qa .qa-chip) > main.pb-nav {
+    padding-bottom: calc(128px + env(safe-area-inset-bottom));
+  }
+}
+.gc-tray-area,
+.gc-tray-area-dot {
+  display: none;
+}
+.gc-tray-area {
+  color: var(--muted);
+  font-weight: 500;
+}
+.gc-tray-area-dot {
+  width: 9px;
+  height: 9px;
+  margin: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+}
 html[data-kb="open"] .gc-tray,
 html[data-kb="open"] .gc-tray-qa {
   display: none;

@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/legacy";
 import { BoltIcon, ChevronIcon, CloseIcon, SearchIcon } from "@/components/icons";
 import { matchCommands, NEW_CHAT_EVENT, useCommands, type Command } from "@/components/navigation/commands";
 import { useAccess } from "@/components/access";
+import { JumpGrid } from "./JumpGrid";
 import { useAskHermes } from "@/components/chat/useAskHermes";
 import { parseSlashCommand } from "@/lib/workflows/palette-args";
 import { WORKFLOW_START_EVENT } from "@/components/workflows/events";
@@ -824,138 +825,141 @@ export function SearchDialog({ open, onClose, initialMode = "search" }: { open: 
             </div>
           </div>
         ) : (
-          <ul id={listId} role="listbox" aria-label="Commands and results" className="min-h-0 flex-1 overflow-y-auto p-1.5 sm:max-h-[60vh] sm:flex-none">
-            {rows.map((row, i) => {
-              const label = sectionLabel(i);
-              return (
-                <li
-                  key={
-                    row.kind === "command"
-                      ? `cmd:${row.c.id}`
-                      : row.kind === "ask"
-                        ? "ask"
-                        : row.kind === "workflow"
-                          ? `wf:${row.w.slug}`
-                          : row.kind === "result"
-                            ? row.r.id
-                            : row.kind === "action"
-                              ? `act:${row.m.def.id}`
-                              : row.kind === "sugg"
-                                ? row.s.id
-                                : row.kind === "recent"
-                                  ? `recent:${row.e.id}`
-                                  : row.kind === "browse"
-                                    ? "browse"
-                                    : row.kind === "node"
-                                      ? `node:${row.item.id}`
-                                      : `cand:${row.c.id}`
-                  }
-                  id={`${listId}-${i}`}
-                  role="option"
-                  aria-selected={i === active}
-                  data-command={row.kind === "command" ? row.c.id : row.kind === "action" ? `action.${row.m.def.id}` : undefined}
-                  data-testid={row.kind === "ask" ? "palette-ask" : row.kind === "workflow" ? "palette-workflow" : undefined}
-                  onMouseEnter={() => setActive(i)}
-                  onClick={() => {
-                    if (held.current) held.current = false;
-                    else go(row);
-                  }}
-                  {...longPress(row)}
-                  className={cx(
-                    "flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-[8px] px-2.5 py-1.5 sm:min-h-10 dense:min-h-8",
-                    i === active && "bg-accent-soft",
-                    // a hairline between command groups, so the group label only needs saying once
-                    i > 0 && row.kind === "command" && rows[i - 1]?.kind === "command" && (rows[i - 1] as { c: Command }).c.group !== row.c.group && "mt-1.5",
-                    i > 0 && ((row.kind === "result" && newGroup(i)) || label) && "mt-1.5",
-                  )}
-                >
-                  {row.kind === "workflow" ? (
-                    <>
-                      <span aria-hidden="true" className="w-4 shrink-0 text-center font-mono text-xs text-accent">
-                        /
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">
-                        <span className="font-medium">Start {row.w.name}</span>
-                        {row.rest ? <span className="text-muted">: “{row.rest}”</span> : null}
-                      </span>
-                      <span className="eyebrow shrink-0">Workflow</span>
-                    </>
-                  ) : row.kind === "ask" ? (
-                    <>
-                      <span aria-hidden="true" className="w-4 shrink-0 text-center text-xs text-accent">
-                        ✦
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">
-                        <span className="font-medium">Ask Atlas</span>
-                        <span className="text-muted">: “{q.trim()}”</span>
-                      </span>
-                      <kbd className="kbd shrink-0">{i === 0 ? "↵" : `${mod} ↵`}</kbd>
-                    </>
-                  ) : row.kind === "command" ? (
-                    <>
-                      <span aria-hidden="true" className="w-4 shrink-0 text-center font-mono text-xs text-muted">
-                        ›
-                      </span>
-                      <span className="min-w-0 flex-1 truncate font-medium">{row.c.label}</span>
-                      {i === 0 || rows[i - 1]?.kind !== "command" || (rows[i - 1] as { c: Command }).c.group !== row.c.group ? (
-                        <span className="eyebrow shrink-0">{row.c.group}</span>
-                      ) : (
-                        <span className="sr-only">{row.c.group}</span>
-                      )}
-                    </>
-                  ) : row.kind === "result" ? (
-                    <>
-                      <span aria-hidden="true" className="w-4 shrink-0 text-center font-mono text-xs text-muted">
-                        ·
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium">{row.r.title}</span>
-                        {row.r.subtitle ? <span className="block truncate text-sm text-muted">{row.r.subtitle}</span> : null}
-                      </span>
-                      {row.r.group && newGroup(i) ? <span className="eyebrow shrink-0">{row.r.group}</span> : null}
-                      <span className={cx("shrink-0 text-xs text-muted", row.r.group && "sr-only")}>
-                        {KIND_LABEL[row.r.kind]}
-                        {row.r.module !== "jarvis" && moduleFor(row.r.module) ? ` · ${moduleFor(row.r.module)!.label}` : ""}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span aria-hidden="true" className="inline-flex w-4 shrink-0 items-center justify-center text-xs text-accent">
-                        {row.kind === "action" || row.kind === "sugg" ? (
-                          <BoltIcon className="h-4 w-4" />
-                        ) : row.kind === "node" || row.kind === "browse" ? (
-                          <ChevronIcon className="h-3.5 w-3.5" />
+          <>
+            {!q.trim() && mode === "search" && !typed && !stack.length ? <JumpGrid onPick={(href) => void close().then(() => router.push(href))} /> : null}
+            <ul id={listId} role="listbox" aria-label="Commands and results" className="min-h-0 flex-1 overflow-y-auto p-1.5 sm:max-h-[60vh] sm:flex-none">
+              {rows.map((row, i) => {
+                const label = sectionLabel(i);
+                return (
+                  <li
+                    key={
+                      row.kind === "command"
+                        ? `cmd:${row.c.id}`
+                        : row.kind === "ask"
+                          ? "ask"
+                          : row.kind === "workflow"
+                            ? `wf:${row.w.slug}`
+                            : row.kind === "result"
+                              ? row.r.id
+                              : row.kind === "action"
+                                ? `act:${row.m.def.id}`
+                                : row.kind === "sugg"
+                                  ? row.s.id
+                                  : row.kind === "recent"
+                                    ? `recent:${row.e.id}`
+                                    : row.kind === "browse"
+                                      ? "browse"
+                                      : row.kind === "node"
+                                        ? `node:${row.item.id}`
+                                        : `cand:${row.c.id}`
+                    }
+                    id={`${listId}-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    data-command={row.kind === "command" ? row.c.id : row.kind === "action" ? `action.${row.m.def.id}` : undefined}
+                    data-testid={row.kind === "ask" ? "palette-ask" : row.kind === "workflow" ? "palette-workflow" : undefined}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => {
+                      if (held.current) held.current = false;
+                      else go(row);
+                    }}
+                    {...longPress(row)}
+                    className={cx(
+                      "flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-[8px] px-2.5 py-1.5 sm:min-h-10 dense:min-h-8",
+                      i === active && "bg-accent-soft",
+                      // a hairline between command groups, so the group label only needs saying once
+                      i > 0 && row.kind === "command" && rows[i - 1]?.kind === "command" && (rows[i - 1] as { c: Command }).c.group !== row.c.group && "mt-1.5",
+                      i > 0 && ((row.kind === "result" && newGroup(i)) || label) && "mt-1.5",
+                    )}
+                  >
+                    {row.kind === "workflow" ? (
+                      <>
+                        <span aria-hidden="true" className="w-4 shrink-0 text-center font-mono text-xs text-accent">
+                          /
+                        </span>
+                        <span className="min-w-0 flex-1 truncate">
+                          <span className="font-medium">Start {row.w.name}</span>
+                          {row.rest ? <span className="text-muted">: “{row.rest}”</span> : null}
+                        </span>
+                        <span className="eyebrow shrink-0">Workflow</span>
+                      </>
+                    ) : row.kind === "ask" ? (
+                      <>
+                        <span aria-hidden="true" className="w-4 shrink-0 text-center text-xs text-accent">
+                          ✦
+                        </span>
+                        <span className="min-w-0 flex-1 truncate">
+                          <span className="font-medium">Ask Atlas</span>
+                          <span className="text-muted">: “{q.trim()}”</span>
+                        </span>
+                        <kbd className="kbd shrink-0">{i === 0 ? "↵" : `${mod} ↵`}</kbd>
+                      </>
+                    ) : row.kind === "command" ? (
+                      <>
+                        <span aria-hidden="true" className="w-4 shrink-0 text-center font-mono text-xs text-muted">
+                          ›
+                        </span>
+                        <span className="min-w-0 flex-1 truncate font-medium">{row.c.label}</span>
+                        {i === 0 || rows[i - 1]?.kind !== "command" || (rows[i - 1] as { c: Command }).c.group !== row.c.group ? (
+                          <span className="eyebrow shrink-0">{row.c.group}</span>
                         ) : (
-                          "·"
+                          <span className="sr-only">{row.c.group}</span>
                         )}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate font-medium">
-                        {row.kind === "action"
-                          ? `${row.m.def.label}${row.m.rest ? ` ${row.m.rest}` : ""}`
-                          : row.kind === "sugg"
-                            ? row.s.label
-                            : row.kind === "recent"
-                              ? row.e.title
-                              : row.kind === "browse"
-                                ? "Browse areas"
-                                : row.kind === "node"
-                                  ? row.item.title
-                                  : row.c.label}
-                        {row.kind === "cand" && row.c.detail ? <span className="font-normal text-muted"> · {row.c.detail}</span> : null}
-                      </span>
-                      {label ? <span className="eyebrow shrink-0">{label}</span> : null}
-                      {row.kind === "action" ? <kbd className="kbd shrink-0">Tab</kbd> : null}
-                    </>
-                  )}
+                      </>
+                    ) : row.kind === "result" ? (
+                      <>
+                        <span aria-hidden="true" className="w-4 shrink-0 text-center font-mono text-xs text-muted">
+                          ·
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium">{row.r.title}</span>
+                          {row.r.subtitle ? <span className="block truncate text-sm text-muted">{row.r.subtitle}</span> : null}
+                        </span>
+                        {row.r.group && newGroup(i) ? <span className="eyebrow shrink-0">{row.r.group}</span> : null}
+                        <span className={cx("shrink-0 text-xs text-muted", row.r.group && "sr-only")}>
+                          {KIND_LABEL[row.r.kind]}
+                          {row.r.module !== "jarvis" && moduleFor(row.r.module) ? ` · ${moduleFor(row.r.module)!.label}` : ""}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span aria-hidden="true" className="inline-flex w-4 shrink-0 items-center justify-center text-xs text-accent">
+                          {row.kind === "action" || row.kind === "sugg" ? (
+                            <BoltIcon className="h-4 w-4" />
+                          ) : row.kind === "node" || row.kind === "browse" ? (
+                            <ChevronIcon className="h-3.5 w-3.5" />
+                          ) : (
+                            "·"
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate font-medium">
+                          {row.kind === "action"
+                            ? `${row.m.def.label}${row.m.rest ? ` ${row.m.rest}` : ""}`
+                            : row.kind === "sugg"
+                              ? row.s.label
+                              : row.kind === "recent"
+                                ? row.e.title
+                                : row.kind === "browse"
+                                  ? "Browse areas"
+                                  : row.kind === "node"
+                                    ? row.item.title
+                                    : row.c.label}
+                          {row.kind === "cand" && row.c.detail ? <span className="font-normal text-muted"> · {row.c.detail}</span> : null}
+                        </span>
+                        {label ? <span className="eyebrow shrink-0">{label}</span> : null}
+                        {row.kind === "action" ? <kbd className="kbd shrink-0">Tab</kbd> : null}
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+              {typed && arg?.kind === "text" ? (
+                <li role="option" aria-selected="false" aria-disabled="true" className="flex min-h-11 items-center px-2.5 text-sm text-muted">
+                  Type the {arg.name.toLowerCase()}, then ↵
                 </li>
-              );
-            })}
-            {typed && arg?.kind === "text" ? (
-              <li role="option" aria-selected="false" aria-disabled="true" className="flex min-h-11 items-center px-2.5 text-sm text-muted">
-                Type the {arg.name.toLowerCase()}, then ↵
-              </li>
-            ) : null}
-          </ul>
+              ) : null}
+            </ul>
+          </>
         )}
         {panel && !confirm ? (
           <PaletteActionPanel title={panel.title} entries={panel.entries} active={panelActive} onActive={setPanelActive} listId={panelId} />

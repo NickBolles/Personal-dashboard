@@ -31,6 +31,8 @@ import { pickTrayLine, type PriorityLine } from "@/lib/coordinator/things";
 import type { DynamicCard, DynamicResponse } from "@/lib/jarvis-ui/dynamic";
 import { useSmartSettings } from "@/components/smart/AssistantText";
 import { DynamicSurface } from "@/components/smart/DynamicSurface";
+import { useCurrentArea } from "@/components/navigation/AtlasBar";
+import { areaColor } from "@/lib/area-color";
 import { AnchoredMenu, Button, SectionHeader, SheetHandle, useAnchoredMenu, useNow, useSheetDrag, useToast } from "@/components/ui";
 import type { ComposeScope } from "@/lib/coordinator/compose";
 import type { CoordinatorRunRow } from "@/lib/coordinator/runs-view";
@@ -610,6 +612,8 @@ export function GlobalCoordinator() {
   const interrupted = runRows.filter((r) => r.state === "interrupted" && !r.parentRunId);
   // The tray is one button with one sentence; a long press (or right-click) goes straight to a tab.
   const trayMenu = useAnchoredMenu();
+  // The pill (phones) names the area the page stands in, with its dot.
+  const trayArea = useCurrentArea(true).area;
   const trayActions = [
     { label: "Atlas", heading: true },
     ...tabs.map((t) => ({ label: t.count ? `${t.label} · ${t.count}` : t.label, onSelect: () => openAt(t.id) })),
@@ -906,6 +910,7 @@ export function GlobalCoordinator() {
                 >
                   <span className="gc-tray-avatar">
                     <span className="gc-orb" aria-hidden="true" />
+                    <span className="gc-tray-area-dot" aria-hidden="true" style={trayArea ? { background: areaColor(trayArea.id) } : undefined} />
                     <AttentionDot dot={tray.dot} />
                   </span>
                   <span className="gc-tray-copy">
@@ -916,7 +921,10 @@ export function GlobalCoordinator() {
                           {line.card.line.label}
                         </>
                       ) : (
-                        "Atlas"
+                        <>
+                          Atlas
+                          {trayArea ? <span className="gc-tray-area"> · {trayArea.title}</span> : null}
+                        </>
                       )}
                     </strong>
                     <span id={statusId} className="gc-tray-status" data-dynamic>

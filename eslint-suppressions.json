@@ -485,7 +485,7 @@
   },
   "components/navigation/AppShell.tsx": {
     "jarvis-ui/no-arbitrary-values": {
-      "count": 18
+      "count": 15
     },
     "jarvis-ui/no-native-controls": {
       "count": 6

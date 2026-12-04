@@ -385,3 +385,12 @@ export const ExpandIcon = ({ className }: P) =>
     </>,
     className,
   );
+export const MenuIcon = ({ className }: P) => base(<path d="M4 7h16M4 12h16M4 17h16" />, className);
+export const SessionsIcon = ({ className }: P) =>
+  base(
+    <>
+      <path d="m12 3 9 5-9 5-9-5z" />
+      <path d="m3 13 9 5 9-5" />
+    </>,
+    className,
+  );
