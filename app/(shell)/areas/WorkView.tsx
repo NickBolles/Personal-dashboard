@@ -33,7 +33,7 @@ import { ItemWorkList, useItemWork, workRowId } from "@/components/work/ItemWork
 import { TaskChat, draftFromUrl, type TaskDraft } from "@/components/work/TaskChat";
 import { TaskIdentity } from "@/components/work/TaskIdentity";
 import { ProjectTasks } from "@/components/tasks/ProjectTasks";
-import { TaskHeaderActions, TaskTimelineSection } from "@/components/tasks/TaskList";
+import { TaskHeaderActions, TaskStatePill, TaskTimelineSection } from "@/components/tasks/TaskList";
 import { ChatMadeRows, TaskDecisions, TaskStatusBar, useChatMade, useTaskDecisions, type ChatMade, type TaskStatus } from "@/components/work/TaskOverview";
 import { canHaveChat, taskChats } from "@/lib/task-chat";
 import { ItemRows, RollupGroups } from "@/components/work/Rollup";
@@ -1202,6 +1202,7 @@ function ItemDetail({
   const headFields = (
     <>
       <div className="ip-meta">
+        {leaf && chatTab ? <TaskStatePill taskId={item.id} status={item.status} /> : null}
         {statusSelect}
         {item.archived ? <Badge>Archived</Badge> : null}
         {leaf ? (

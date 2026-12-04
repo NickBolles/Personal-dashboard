@@ -24,7 +24,8 @@ import {
 } from "@/components/ui";
 import { api } from "@/lib/client/api";
 import { rollupLine, rowAnswers, type TaskListResponse, type TaskMoment, type TaskRow, type TaskView } from "@/lib/task-list";
-import { TASK_MARK, TASK_WORD, shortAge, shortWhen, taskDetail, type TaskState } from "@/lib/task-state";
+import { PLAN_WORD, TASK_MARK, TASK_WORD, planState, shortAge, shortWhen, taskDetail, type TaskState } from "@/lib/task-state";
+import type { WorkStatus } from "@/lib/work";
 import "./task-list.css";
 
 /**
@@ -563,6 +564,27 @@ export function TaskList({ scope, view, reviewHref, bare, lead, empty, onPick, o
 export function useCanChat() {
   const { capabilities } = useAccess();
   return capabilities.includes("hermes.chat");
+}
+
+/**
+ * A task page's state, in the plan's eight words (Suggested, Up next, Working, Needs input, Ready to review, Waiting,
+ * Stopped, Done): the same rule the lists use, read for the page. Shares the header's query, so it costs nothing.
+ */
+export function TaskStatePill({ taskId, status }: { taskId: string; status: WorkStatus }) {
+  const q = useQuery({
+    queryKey: ["work", "tasks", "row", taskId],
+    queryFn: ({ signal }) => api.get<{ task: TaskRow }>(`/api/work/items/${encodeURIComponent(taskId)}/task`, signal),
+    refetchInterval: 15_000,
+  });
+  const row = q.data?.task;
+  if (!row || row.project) return null;
+  const state = planState(row, status);
+  return (
+    <span className="task-state-pill" data-plan-state={state} data-testid="task-state">
+      <span className="task-state-dot" aria-hidden="true" />
+      {PLAN_WORD[state]}
+    </span>
+  );
 }
 
 /**

@@ -197,3 +197,55 @@ export function taskDetail(status: TaskStatus, who: string | null, now: number):
   if (who && status.state !== "done" && status.state !== "idle") parts.push(who);
   return parts.filter(Boolean);
 }
+
+/**
+ * The eight states the objects plan names for a task, in the words a task page shows (docs/work.md "Task state"):
+ * Suggested, Up next, Working, Needs input, Ready to review, Waiting, Stopped, Done. They are a reading of the one
+ * rule above, never a second rule: Stalled and Failed both read as Stopped, unless the run says what it waits for
+ * (then Waiting); a task nothing has worked on is Suggested while it is only captured, Waiting while it is on hold,
+ * else Up next.
+ */
+export const PLAN_STATES = ["suggested", "next", "working", "needs", "review", "waiting", "stopped", "done"] as const;
+export type PlanState = (typeof PLAN_STATES)[number];
+
+export const PLAN_WORD: Record<PlanState, string> = {
+  suggested: "Suggested",
+  next: "Up next",
+  working: "Working",
+  needs: "Needs input",
+  review: "Ready to review",
+  waiting: "Waiting",
+  stopped: "Stopped",
+  done: "Done",
+};
+
+/** The work-state mark a plan state draws (the shared dot knows the work states plus "idle"). */
+export const PLAN_MARK: Record<PlanState, WorkState | "idle"> = {
+  suggested: "idle",
+  next: "idle",
+  working: "working",
+  needs: "needs",
+  review: "done",
+  waiting: "stalled",
+  stopped: "failed",
+  done: "done",
+};
+
+export function planState(status: Pick<TaskStatus, "state" | "cause">, workStatus: WorkStatus): PlanState {
+  switch (status.state) {
+    case "done":
+      return "done";
+    case "needs":
+      return "needs";
+    case "working":
+      return "working";
+    case "review":
+      return "review";
+    case "failed":
+      return "stopped";
+    case "stalled":
+      return status.cause?.startsWith("needs ") ? "waiting" : "stopped";
+    case "idle":
+      return workStatus === "on_hold" ? "waiting" : workStatus === "captured" ? "suggested" : "next";
+  }
+}
