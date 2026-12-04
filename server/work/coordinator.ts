@@ -158,7 +158,7 @@ export function coordinatorFor(user: CurrentUser, areaId: string): CoordinatorIn
   };
 }
 
-/** Last time the coordinator conversation had a Jarvis-started run (for the pane header). */
+/** Last time the coordinator conversation had an Atlas-started run (for the pane header). */
 export function lastRunAt(user: CurrentUser, sessionId: string | null): string | null {
   if (!sessionId || !can(user, "hermes.chat")) return null;
   const r = getDb()

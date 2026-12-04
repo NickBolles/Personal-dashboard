@@ -1024,7 +1024,7 @@
     }
   }
   /*
-   * The Chief of staff tray floats over the bottom of the page on phones and tablets, and the shell keeps that
+   * Atlas tray floats over the bottom of the page on phones and tablets, and the shell keeps that
    * much room under the content for it (coordinator.css: 146px, 198px with its quick actions). The toast sits
    * above it: under the tray, a tap on Undo lands on the tray.
    */
@@ -1474,7 +1474,7 @@
     animation: brief-rise 260ms var(--ease) both;
   }
 
-  /* Something Jarvis proposes to remember: dashed teal until it is kept. */
+  /* Something Atlas proposes to remember: dashed teal until it is kept. */
   .brief-card.brief-propose {
     --brief-tone: var(--ai);
     border: 1px dashed color-mix(in oklab, var(--ai) 55%, transparent);

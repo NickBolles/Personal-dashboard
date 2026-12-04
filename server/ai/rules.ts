@@ -97,7 +97,7 @@ const FIN_STRONG = /\b(monarch|401k|401\(k\)|roth ira|net worth|routing number|a
 // word) blocked such chat messages outright ("Credentials are never sent to AI", 2026-11-07). Now a
 // keyword counts only when it is ASSIGNED a value (`password: hunter2`, `token=…`, `"api_key": "…"`)
 // or followed by a token-shaped value (letters AND digits, 16+ chars). Known key formats, JWTs, Bearer
-// headers, URL user:pass and PEM private keys are caught anywhere. Jarvis/Hermes ids and URLs are not secrets.
+// headers, URL user:pass and PEM private keys are caught anywhere. Atlas/Hermes ids and URLs are not secrets.
 
 const SECRET_WORD = String.raw`(?:api[_-]?key|access[_-]?key(?:[_-]?id)?|secret[_-]?(?:access[_-]?)?key|client[_-]?secret|(?:auth|access|refresh|bearer|session|bot|api)[_-]?token|token|secret|password|passwd|pwd|passcode|passphrase|authorization)`;
 /**
@@ -142,9 +142,9 @@ const PEM = /-----BEGIN [A-Z ]*PRIVATE KEY-----(?:[\s\S]*?-----END [A-Z ]*PRIVAT
  * credential (UUIDs elsewhere in prose never match a credential pattern in the first place).
  */
 const NOT_SECRET = [
-  /^api_\d{6,}_[0-9a-f]{4,}$/i, // Hermes/Jarvis session ids (jarvis.nickbolles.com/chat/api_…)
-  /^(?:wk|item|node)[_:-]/i, // Jarvis work item ids
-  // Only Jarvis/artifacts pages and plain GitHub pages (no query): any other URL after a credential
+  /^api_\d{6,}_[0-9a-f]{4,}$/i, // Hermes/Atlas session ids (jarvis.nickbolles.com/chat/api_…)
+  /^(?:wk|item|node)[_:-]/i, // Atlas work item ids
+  // Only Atlas/artifacts pages and plain GitHub pages (no query): any other URL after a credential
   // keyword (`secret=https://discord.com/api/webhooks/…`, `?token=` links) can BE the credential.
   /^https?:\/\/(?:(?:jarvis|artifacts)\.nickbolles\.com|github\.com)(?:\/[^\s?#]*)?$/i,
   /^\$\{?[A-Z_][A-Z0-9_]*\}?$/, // ${VAR} / $VAR placeholders
@@ -170,7 +170,7 @@ const KEY_KINDS: [RegExp, string][] = [
   [/^xox/, "Slack token"],
   [/^(?:AKIA|ASIA)/, "AWS key"],
   [/^AIza/, "Google API key"],
-  [/^(?:jdv|jcap|jva)_/, "Jarvis token"],
+  [/^(?:jdv|jcap|jva)_/, "Atlas token"],
   [/^eyJ/, "JWT"],
 ];
 

@@ -6,7 +6,7 @@ export type Person = {
   name: string;
   username?: string;
   role: Role;
-  /** set up this Jarvis; can't be removed */
+  /** set up this Atlas; can't be removed */
   owner: boolean;
   disabled: boolean;
   hasPasscode: boolean;

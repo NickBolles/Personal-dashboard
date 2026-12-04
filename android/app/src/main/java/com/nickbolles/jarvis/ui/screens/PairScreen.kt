@@ -46,7 +46,7 @@ import com.nickbolles.jarvis.BuildConfig
 import com.nickbolles.jarvis.R
 import com.nickbolles.jarvis.data.ApiException
 import com.nickbolles.jarvis.data.AppGraph
-import com.nickbolles.jarvis.data.JarvisApi
+import com.nickbolles.jarvis.data.AtlasApi
 import com.nickbolles.jarvis.data.Pairing
 import com.nickbolles.jarvis.push.PushRegistrar
 import com.nickbolles.jarvis.ui.components.StatusBanner
@@ -66,9 +66,9 @@ data class PairLink(val server: String, val code: String) {
 }
 
 suspend fun pairPhone(graph: AppGraph, serverInput: String, code: String): Pairing {
-    val server = runCatching { JarvisApi.normalizeServer(serverInput) }.getOrElse { throw ApiException(400, "bad_server", "That server address doesn't look right") }
+    val server = runCatching { AtlasApi.normalizeServer(serverInput) }.getOrElse { throw ApiException(400, "bad_server", "That server address doesn't look right") }
     val name = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}".trim()
-    val r = JarvisApi(server, null).pair(code.trim(), name, BuildConfig.VERSION_NAME)
+    val r = AtlasApi(server, null).pair(code.trim(), name, BuildConfig.VERSION_NAME)
     val pairing = Pairing(server, r.token, r.deviceId, r.user.name)
     graph.store.savePairing(pairing)
     graph.launch { PushRegistrar.register(graph) }
@@ -116,7 +116,7 @@ fun PairScreen(graph: AppGraph, link: PairLink?, signedOutReason: String?) {
             scanner.startScan()
                 .addOnSuccessListener { barcode ->
                     val l = PairLink.parse(barcode.rawValue)
-                    if (l == null) error = "That QR code isn't a Jarvis pairing code" else {
+                    if (l == null) error = "That QR code isn't an Atlas pairing code" else {
                         server = l.server
                         code = l.code
                         submit(l.server, l.code)
@@ -144,10 +144,10 @@ fun PairContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        Image(painterResource(R.drawable.jarvis_logo), contentDescription = null, modifier = Modifier.padding(top = 32.dp).size(64.dp))
-        Text("Connect to Jarvis", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        Image(painterResource(R.drawable.atlas_logo), contentDescription = null, modifier = Modifier.padding(top = 32.dp).size(64.dp))
+        Text("Connect to Atlas", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
         Text(
-            "In Jarvis on the web, open Settings → Phones → Show pairing code. Then scan the QR code here.",
+            "In Atlas on the web, open Settings → Phones → Show pairing code. Then scan the QR code here.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -181,7 +181,7 @@ fun PairContent(
             Text(if (busy) "Connecting…" else "Connect")
         }
         Text(
-            "Jarvis stores a revocable token for this phone. Sign it out any time from this app or from Settings → Phones on the web.",
+            "Atlas stores a revocable token for this phone. Sign it out any time from this app or from Settings → Phones on the web.",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

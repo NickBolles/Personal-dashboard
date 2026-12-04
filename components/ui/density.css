@@ -1,6 +1,6 @@
 /* ==== Density tier: sleek (design library; docs/ui-library.md "Density tiers") ====
    Owner taste: "compact, dense, premium: no chonky inputs". A container opts in with data-density="sleek"
-   (the Chief of staff rail and sheet do): every kit action inside is quiet text or a small icon, at every width,
+   (Atlas rail and sheet do): every kit action inside is quiet text or a small icon, at every width,
    while the TAP AREA stays at the house minimum — 44px on phones/tablets, 40px with a fine pointer at ≥1024px —
    through an invisible ::after hit-slop sized from the control's own box (so a 26px icon button still answers a
    44px tap). Sizes are rem, so they grow with text zoom. Controls that size themselves (row bodies, answer

@@ -116,7 +116,7 @@ export function createHermes({ apiKey }) {
     });
     addMessage(a.id, { role: "tool", content: "Sunny, high of 64°F", tool_call_id: "call_1", tool_name: "web_search" });
     addMessage(a.id, { role: "assistant", content: "You have 3 todos due today and it's sunny — good day for the garage cleanup.", finish_reason: "stop" });
-    // Coordinator chat e2e: chats on the momentumchief profile that Jarvis didn't start (adopt flow),
+    // Coordinator chat e2e: chats on the momentumchief profile that Atlas didn't start (adopt flow),
     // its hidden Bot Chat inbox (never adoptable) and a sub-agent child. Profile-scoped, so they never
     // show in the default list other specs read.
     const nb = addSession({ id: "sess_mc_notices", title: "Quarterly vendor review", started_at: now() - 5400, last_active: now() - 1800 });
@@ -174,7 +174,7 @@ export function createHermes({ apiKey }) {
   }
 
   /**
-   * Structured requests from Jarvis (JARVIS_STRUCTURED_REQUEST source=…):
+   * Structured requests from Atlas (JARVIS_STRUCTURED_REQUEST source=…):
    * answer with JSON the way a Hermes agent with Skylight / Daily Compass
    * tools would. "FORCE_ERROR" in the task makes it decline; "FORCE_PROSE"
    * makes it answer in prose; "FORCE_APPROVAL" makes it ask for approval.
@@ -240,7 +240,7 @@ export function createHermes({ apiKey }) {
   }
 
   /**
-   * Jarvis AI jobs (JARVIS_AI_JOB kind=…): deterministic JSON per kind.
+   * Atlas AI jobs (JARVIS_AI_JOB kind=…): deterministic JSON per kind.
    * FORCE_ERROR / FORCE_PROSE / FORCE_APPROVAL / FORCE_SLOW / FORCE_COST=<usd>
    * in the task text change the behaviour; the session gets a cost.
    */
@@ -331,7 +331,7 @@ export function createHermes({ apiKey }) {
       case "schedule":
         return JSON.stringify({ durationMinutes: 90, splitOk: false, preferredWindows: ["morning"], reason: "Needs focus; best done in the morning." });
       case "brief": {
-        // Daily brief: pick only from the refs Jarvis listed; cite the notes/check-ins/feedback it sent.
+        // Daily brief: pick only from the refs Atlas listed; cite the notes/check-ins/feedback it sent.
         const refs = [...input.matchAll(/^(a[0-9a-f]{6}) \| /gm)].map((m) => m[1]);
         const ids = (re) => [...input.matchAll(re)].map((m) => m[1]);
         const notes = ids(/^(n:[0-9a-f]{6}) \| /gm);
@@ -354,7 +354,7 @@ export function createHermes({ apiKey }) {
               text: "You do your best thinking early. Keep the first two hours for the top item and leave messages for after.",
               basis: [...notes.slice(0, 1), ...checkins.slice(0, 1)],
             },
-            // About the person: grounded in what Jarvis sent (or in memory, when the request allows it).
+            // About the person: grounded in what Atlas sent (or in memory, when the request allows it).
             ...(has("completed workouts")
               ? [
                   {
@@ -385,7 +385,7 @@ export function createHermes({ apiKey }) {
               text: "Small, and it makes the rest of the week lighter.",
               steps: ["Pick the one day that is overfull", "Move one thing off it"],
             },
-            { kind: "insight", title: "An ungrounded guess", text: "no basis, dropped by Jarvis" },
+            { kind: "insight", title: "An ungrounded guess", text: "no basis, dropped by Atlas" },
             ...(has("calendar today and tomorrow") ? [{ kind: "schedule", text: "The afternoon is where the meetings are. The morning is yours." }] : []),
             ...(refs.length > 3
               ? [{ kind: "defer", title: "These can wait", text: "None of them gets worse by tomorrow. Let them go for today.", refs: refs.slice(3, 6) }]
@@ -403,12 +403,12 @@ export function createHermes({ apiKey }) {
                   },
                 ]
               : []),
-            // Cited whether or not memory was allowed: Jarvis drops it when it was not.
+            // Cited whether or not memory was allowed: Atlas drops it when it was not.
             { kind: "insight", title: "You sound lighter than last month", text: "Looks like the mornings are doing it.", basis: ["src:memory"] },
             { kind: "momentum" },
             { kind: "compass" },
             { kind: "reflect", title: "For tonight", text: "Did the morning block hold? If not, what took it?" },
-            { kind: "bogus", text: "dropped by Jarvis" },
+            { kind: "bogus", text: "dropped by Atlas" },
           ],
           learned:
             /FORCE_LEARN/.test(input) || feedback.length >= 2
@@ -450,8 +450,8 @@ export function createHermes({ apiKey }) {
     run.status = "running";
     addMessage(run.session_id, { role: "user", content: input });
     await sleep(t);
-    // Scripted keywords apply to what the person typed, not to context Jarvis attached.
-    const said = input.split("\n\n---\nContext from Jarvis:")[0];
+    // Scripted keywords apply to what the person typed, not to context Atlas attached.
+    const said = input.split("\n\n---\nContext from Atlas:")[0];
     if (input.includes("SCHEDULED_PROPOSALS") || input.includes("SCHEDULED_SILENT")) {
       const output = input.includes("SCHEDULED_SILENT")
         ? "NOTHING_NEW"
@@ -593,7 +593,7 @@ export function createHermes({ apiKey }) {
       const ops = [{ op: "add", path: "/quotes/-", value: { text: "Remain in me, as I also remain in you", who: "Jake Fry" } }];
       reply = `Filed the quote.\n\n\`\`\`jarvis-capture\n${JSON.stringify(ops)}\n\`\`\``;
     }
-    // Smart replies (jarvis-ui@1): a triage block built from the refs Jarvis attached.
+    // Smart replies (jarvis-ui@1): a triage block built from the refs Atlas attached.
     if (typeof instructions === "string" && instructions.includes("jarvis-ui@1") && /triage/i.test(said)) {
       const refs = [...input.matchAll(/^(todo:[^\s|]+) \| /gm)].map((m) => m[1]);
       const later = isoDateIn(10);
@@ -694,7 +694,7 @@ export function createHermes({ apiKey }) {
     if (profile) state.profileRequests[profile] = (state.profileRequests[profile] ?? 0) + 1;
 
     // Demo/UX seeding hook (scripts/demo-seed-coordinator.mjs): create or replace whole sessions with an
-    // exact transcript (roles, tool calls, timestamps). Additive: Jarvis and the tests never call it, and
+    // exact transcript (roles, tool calls, timestamps). Additive: Atlas and the tests never call it, and
     // /__mock/reset still clears everything. Under /p/<profile>/ the sessions land on that profile's store.
     if (path === "/__mock/seed" && m === "POST") {
       const body = await readBody(req);
@@ -982,7 +982,7 @@ export function createHermes({ apiKey }) {
       const body = await readBody(req);
       // Mirrors gateway/platforms/api_server_authority_runs.py respond_run + session_pending_controls.py:
       // the key set must be EXACTLY these three (else 400 invalid_params, which is what production
-      // returned when Jarvis sent `{ choice, request_id }`), the generation must match, and the
+      // returned when Atlas sent `{ choice, request_id }`), the generation must match, and the
       // choice must be one the prompt offered.
       const keys = Object.keys(body ?? {})
         .sort()

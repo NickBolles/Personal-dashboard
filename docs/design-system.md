@@ -1,4 +1,4 @@
-# Jarvis design system v1 — Command Center + Tide/Lagoon
+# Atlas design system v1 — Command Center + Tide/Lagoon
 
 **Status:** canonical (owner decision 2026-10-28). Supersedes the visuals of `/opt/data/worktrees/jarvis-design-pass/` (its repo mapping and PR slicing are reused).
 **Sources:** `jarvis-design.html` (base system: principles, tokens, components, shell, 22 pages, states, flows, redlines, keyboard, decisions) + `jarvis-sea.html` (theme: owner's pick **Tide with Lagoon text**).
@@ -100,7 +100,7 @@ Container queries on the app shell (`container-type: inline-size`), viewport med
 ## 5. App shell & navigation (PR3)
 
 - **Desktop/tablet (≥600):** one top row (44px, s1): logo · Today · Inbox · Areas · Chat · Alerts · More · spacer · search · split `+ New` (primary) · avatar. Tree rail 256 (desktop) / 224 (tablet, collapsible). Side inspector 300–400 (≥1100 only). Bottom-centre **⌘K command dock** (520 max, s2, sh2) opens the palette.
-- **Phone (<600):** sea bottom bar, 64px + safe-area, 5 columns **Today · Areas · [Orb] · Alerts · More**; Inbox and Chat are reached from the orb/More. **Orb** 52px, lifted −20px, `aria-label="Jarvis commands"`, `aria-expanded`. Tap opens the **radial command menu** (scrim `--scrim` + blur 6px; 6 buttons 62px on a 128px semicircle): Search · Capture · Go to · Hand off · Validate · Inbox. Focus moves to the first; Esc/scrim closes and returns focus to the orb; arrow keys cycle. No separate phone dock.
+- **Phone (<600):** sea bottom bar, 64px + safe-area, 5 columns **Today · Areas · [Orb] · Alerts · More**; Inbox and Chat are reached from the orb/More. **Orb** 52px, lifted −20px, `aria-label="Atlas commands"`, `aria-expanded`. Tap opens the **radial command menu** (scrim `--scrim` + blur 6px; 6 buttons 62px on a 128px semicircle): Search · Capture · Go to · Hand off · Validate · Inbox. Focus moves to the first; Esc/scrim closes and returns focus to the orb; arrow keys cycle. No separate phone dock.
 - `nav[aria-label=Primary]` keeps every target ≥44×44 on all tiers (a11y.spec).
 
 ## 6. Components (`components/ui/*`, PR2)

@@ -318,7 +318,7 @@ jobs:
           curl -fsS -o /dev/null -w "%{http_code}\n" http://localhost:3000/manifest.webmanifest
       - name: Persistence across restart + backup drill
         run: |
-          # claim the instance so there is Jarvis-owned data
+          # claim the instance so there is Atlas-owned data
           curl -fsS -X POST http://localhost:3000/api/auth/setup -H 'content-type: application/json' -H 'x-jarvis-csrf: 1' \
             -d '{"setupCode":"DEMO","name":"CI","passcode":"ci-passcode"}' -o /dev/null
           docker compose -f docker-compose.demo.yml restart jarvis

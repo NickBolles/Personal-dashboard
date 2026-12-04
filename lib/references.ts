@@ -1,5 +1,5 @@
 /**
- * Composer references (phase 4): `@` for everything Jarvis knows (areas, work
+ * Composer references (phase 4): `@` for everything Atlas knows (areas, work
  * items, conversations, people, devices, files & links), `#` for GitHub pull
  * requests and issues, `/` for commands. Client-safe and pure (unit tested).
  *

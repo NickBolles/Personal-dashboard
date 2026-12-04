@@ -38,7 +38,7 @@ function activeRunsFor(ids: string[]) {
 
 type Meta = typeof schema.sessionMeta.$inferSelect;
 
-/** The Hermes profile a session lives on (null = default), recorded when Jarvis created it. */
+/** The Hermes profile a session lives on (null = default), recorded when Atlas created it. */
 export function sessionProfile(id: string) {
   const seen = new Set<string>();
   let current: string | null = id;
@@ -56,7 +56,7 @@ const connForSession = (id: string): HermesConn => connForProfile(sessionProfile
 const connForRun = (row: { hermesProfile: string | null } | undefined): HermesConn => connForProfile(row?.hermesProfile ?? null);
 
 /**
- * Conversations are private to the person who started them. Sessions Jarvis
+ * Conversations are private to the person who started them. Sessions Atlas
  * didn't create (made in Hermes directly) belong to the owner. A shared one is
  * readable (and forkable) by everyone who can chat; only its owner writes to it.
  */
@@ -222,7 +222,7 @@ export async function listSessionPage(user: CurrentUser, opts: SessionListOption
 }
 
 /**
- * Conversations Jarvis started on other Hermes profiles (Settings → Agents) live in
+ * Conversations Atlas started on other Hermes profiles (Settings → Agents) live in
  * those profiles' stores, so the default list never returns them. Fetch the most
  * recent ones by id, one page per default-list page (no list scans). Ownership and
  * archive filters run in SQL so other users' or archived rows don't use up the page.
@@ -309,7 +309,7 @@ export async function listSessions(user: CurrentUser, opts: { includeArchived?: 
   return (await listSessionPage(user, opts)).sessions;
 }
 
-// --- Adopt an existing session (one Jarvis didn't create) ---
+// --- Adopt an existing session (one Atlas didn't create) ---
 
 /** The profile's peer-DM inbox. Never adopted: two clients on one session interleave turns and approvals. */
 export const BOT_CHAT_TITLE = "Bot Chat";
@@ -333,7 +333,7 @@ const ADOPT_REFUSED: Record<string, string> = {
 };
 
 /**
- * Recent sessions on a profile that Jarvis doesn't track yet (no session_meta row): the
+ * Recent sessions on a profile that Atlas doesn't track yet (no session_meta row): the
  * profile's own chats from the Hermes web UI/CLI. Bot Chat, hidden, sync and sub-agent
  * sessions are left out. One Hermes list call on that profile, on explicit request only.
  */
@@ -351,7 +351,7 @@ export async function adoptableSessions(user: CurrentUser, profile: string | nul
 }
 
 /**
- * Start tracking a Hermes session Jarvis didn't create, on the profile it lives on: one GET on
+ * Start tracking a Hermes session Atlas didn't create, on the profile it lives on: one GET on
  * that profile, refuse Bot Chat/hidden/sub-agent sessions, then record session_meta (owner +
  * profile) so lists, opens and runs use the right profile. Filing into an area is a separate
  * call (the existing file route), made by the client right after.
@@ -362,7 +362,7 @@ export async function adoptSession(user: CurrentUser, body: { profile: string | 
   const profile = body.profile?.trim().toLowerCase() || null;
   const existing = metaFor([body.sessionId]).get(body.sessionId);
   if (existing && (existing.hermesProfile ?? null) !== profile)
-    throw new HttpError(409, "profile_mismatch", "Jarvis already tracks that conversation on another agent.");
+    throw new HttpError(409, "profile_mismatch", "Atlas already tracks that conversation on another agent.");
   let raw;
   try {
     raw = (await HermesSessionClient.get(connForProfile(profile), body.sessionId)).session;
@@ -403,7 +403,7 @@ export async function getSessionDetail(user: CurrentUser, id: string) {
   if (isSubagentSession(rawSummary)) assertAccess(user, rawSummary.parentSessionId!, "read");
   const [summary] = decorate([rawSummary], user);
   // Lineage without a session-list scan: Hermes' list is slow (it materialises every session before LIMIT,
-  // ~9 s on prod), and it ran on every conversation open, so a new chat took ~10 s to appear. Jarvis records
+  // ~9 s on prod), and it ran on every conversation open, so a new chat took ~10 s to appear. Atlas records
   // every fork it makes in session_meta, so children come from there; the parent is one GET.
   const localChildren = db()
     .select()
@@ -717,7 +717,7 @@ const firstApprovalPrompt = (s: Pick<HermesRunStatus, "pending_controls">) => (s
 export function pendingApprovalPrompt(s: Pick<HermesRunStatus, "pending_controls">, requestId?: string) {
   const prompts = (s.pending_controls ?? []).filter((p) => p.kind === "approval" && typeof p.prompt_id === "string");
   // A known id answers exactly that prompt, never another one that replaced it. A card without an
-  // id (built before Jarvis read `prompt_id`) may only answer when exactly one prompt is waiting.
+  // id (built before Atlas read `prompt_id`) may only answer when exactly one prompt is waiting.
   if (requestId) return prompts.find((p) => p.prompt_id === requestId);
   return prompts.length === 1 ? prompts[0] : undefined;
 }
@@ -1005,7 +1005,7 @@ function startRelay(row: typeof schema.runs.$inferSelect, runId: string, lastSeq
 }
 
 /**
- * Relay /v1/runs/:id/events through the BFF as normalized Jarvis events.
+ * Relay /v1/runs/:id/events through the BFF as normalized Atlas events.
  * The upstream key never reaches the browser. When the upstream stream ends
  * without a terminal event we emit `stream.closed` so the client reconciles.
  *

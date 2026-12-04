@@ -8,11 +8,11 @@ import { localDate } from "../lib/time";
 function resumeFixture(): ResumeResponse {
   const todayCT = localDate(new Date(), "America/Chicago");
   const at = `${todayCT}T14:05:00Z`;
-  const run = { kind: "run" as const, path: "General Dev › Jarvis › Resume hub", approval: false, stalled: false, who: "@devchief", at };
+  const run = { kind: "run" as const, path: "General Dev › Atlas › Resume hub", approval: false, stalled: false, who: "@devchief", at };
   const conversation = {
     kind: "conversation" as const,
     preview: null,
-    path: "General Dev › Jarvis",
+    path: "General Dev › Atlas",
     parentId: "resume_project",
     unfiled: false,
     unread: false,

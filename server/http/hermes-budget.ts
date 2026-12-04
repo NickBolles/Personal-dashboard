@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { processSingleton } from "@/server/singleton";
 
 /**
- * Hermes connection budget (one per Jarvis process).
+ * Hermes connection budget (one per Atlas process).
  *
  * Production reaches Hermes through Traefik (`hermes-api.ai.nickbolles.com`), whose
  * `inFlightReq` middleware allows 64 requests in flight for the whole host (raised from 10 on

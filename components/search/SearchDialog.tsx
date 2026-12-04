@@ -181,7 +181,7 @@ export function SearchDialog({ open, onClose, initialMode = "search" }: { open: 
         ]
       : [];
     const tags = (dir?.tags ?? []).map((t) => ({ id: t.name, label: `#${t.name}` }));
-    return { areas, items, agents: [{ id: "jarvis", label: "Jarvis" }, ...modes.map((m) => ({ id: m, label: m }))], assignees, tags };
+    return { areas, items, agents: [{ id: "jarvis", label: "Atlas" }, ...modes.map((m) => ({ id: m, label: m }))], assignees, tags };
   }, [workItems, byId, tagDir.data]);
   // Grouped (Areas, Projects, Items, Chats & notes, People…): groups in order of their best match, rank kept inside each.
   const results = (() => {
@@ -227,7 +227,7 @@ export function SearchDialog({ open, onClose, initialMode = "search" }: { open: 
     | { kind: "browse" }
     | { kind: "node"; item: WorkItem }
     | { kind: "cand"; c: Candidate };
-  // Not until we know who answers here: an early ask would land in Miscellaneous on plain Jarvis.
+  // Not until we know who answers here: an early ask would land in Miscellaneous on plain Atlas.
   const canAskNow = canAsk && canWork && Boolean(q.trim()) && !target.loading && searching;
   const askRow: Row[] = canAskNow ? [{ kind: "ask" }] : [];
   // Workflows: "/teaching Jake Fry" starts that workflow's filed chat (W1: args prefill, start form in W2).
@@ -766,7 +766,7 @@ export function SearchDialog({ open, onClose, initialMode = "search" }: { open: 
             aria-controls={listId}
             aria-activedescendant={panel ? undefined : rows[active] ? `${listId}-${active}` : undefined}
             aria-autocomplete="list"
-            aria-label="Search Jarvis"
+            aria-label="Search Atlas"
             placeholder={
               typed
                 ? arg
@@ -775,7 +775,7 @@ export function SearchDialog({ open, onClose, initialMode = "search" }: { open: 
                 : stack.length
                   ? `Filter ${stack[stack.length - 1]!.title}…`
                   : mode === "chief"
-                    ? "? Ask Chief of staff…"
+                    ? "? Ask Atlas…"
                     : mode === "commands"
                       ? "> Type a command…"
                       : "Search, > commands, ? Chief…"
@@ -886,7 +886,7 @@ export function SearchDialog({ open, onClose, initialMode = "search" }: { open: 
                         ✦
                       </span>
                       <span className="min-w-0 flex-1 truncate">
-                        <span className="font-medium">Ask Chief of staff</span>
+                        <span className="font-medium">Ask Atlas</span>
                         <span className="text-muted">: “{q.trim()}”</span>
                       </span>
                       <kbd className="kbd shrink-0">{i === 0 ? "↵" : `${mod} ↵`}</kbd>

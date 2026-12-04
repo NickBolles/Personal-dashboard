@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Jarvis design system v1 component kit (docs/design-system.md §6).
+ * Atlas design system v1 component kit (docs/design-system.md §6).
  * Colours come only from tokens (app/globals.css); styles live in the `.k-*`
  * component layer there. Blue = you act, teal (`ai`) = an agent did/proposes it,
  * dashed teal = proposed. Showcased at /dev/kit.
@@ -339,7 +339,7 @@ export function StatusCircle({ status, label }: { status: Status; label: string 
 }
 
 export type Agent = "cos" | "mom" | "dev" | "lab" | "jar";
-export const AGENT_NAMES: Record<Agent, string> = { cos: "Chief of staff", mom: "Mom", dev: "Dev", lab: "Lab", jar: "Jarvis" };
+export const AGENT_NAMES: Record<Agent, string> = { cos: "Atlas", mom: "Mom", dev: "Dev", lab: "Lab", jar: "Atlas dev" };
 
 export function AgentMark({ agent, size = "md", label }: { agent: Agent; size?: "sm" | "md" | "lg"; label?: string }) {
   return (
@@ -820,7 +820,7 @@ export function Orb({
   expanded = false,
   onClick,
   size = 52,
-  label = "Jarvis commands",
+  label = "Atlas commands",
 }: {
   expanded?: boolean;
   onClick?: () => void;

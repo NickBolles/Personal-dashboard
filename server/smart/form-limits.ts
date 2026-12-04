@@ -1,11 +1,11 @@
 import "server-only";
-import type { JarvisSpec, PropsOf } from "@/lib/jarvis-ui/catalog";
+import type { AtlasSpec, PropsOf } from "@/lib/jarvis-ui/catalog";
 import { intentInSpec, intentKey, type Intent } from "@/lib/jarvis-ui/intents";
 import { formIntents } from "@/lib/jarvis-ui/v2";
 import { HttpError } from "@/server/http/errors";
 
 /** Bind free-text creates to their form's title field and destination, not the whole batch. */
-export function checkFormCreateLimits(spec: JarvisSpec, intents: Intent[], today: string) {
+export function checkFormCreateLimits(spec: AtlasSpec, intents: Intent[], today: string) {
   const forms = Object.values(spec.elements)
     .filter((e) => e.type === "Form")
     .map((e) => e.props as PropsOf<"Form">);

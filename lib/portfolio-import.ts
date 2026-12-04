@@ -1,10 +1,10 @@
 /**
  * Portfolio map import (Phase 4 lane 3): the published HTML portfolio map
  * (`portfolio-map.json`: projects, nodes, owner-blocked asks) is superseded by
- * Jarvis. This pure planner maps the board's JSON onto the Areas tree:
+ * Atlas. This pure planner maps the board's JSON onto the Areas tree:
  *
- * - each board project → an existing container found by title path (Jarvis →
- *   General Dev / Jarvis, Momentum → Momentum bets, …); a project with no
+ * - each board project → an existing container found by title path (Atlas →
+ *   General Dev / Atlas, Momentum → Momentum bets, …); a project with no
  *   container gets a new project under the Portfolio area;
  * - each node → a work item under that container, its board group as a lane
  *   tag, its links as work links (https only), its status as a NON-final status
@@ -69,7 +69,7 @@ export const portfolioImportSchema = z
 
 /** Board project id → title path of the existing container (case-insensitive). */
 export const DEFAULT_TARGETS: Record<string, string[]> = {
-  jarvis: ["General Dev", "Jarvis"],
+  jarvis: ["General Dev", "Atlas"],
   caskfolk: ["General Dev", "Caskfolk (whiskey app)"],
   shopify: ["General Dev", "Shopify apps"],
   momentum: ["Momentum bets"],
@@ -107,7 +107,7 @@ export type PlanEntry = {
 export type ImportPlan = {
   entries: PlanEntry[];
   counts: { create: number; update: number; unchanged: number; skip: number; links: number };
-  /** links the board had that Jarvis can't store (file paths, non-https) */
+  /** links the board had that Atlas can't store (file paths, non-https) */
   skippedLinks: number;
   notes: string[];
 };
@@ -288,7 +288,7 @@ export function planPortfolioImport(
       tags: newTags,
       links: newLinks,
       matchedId: match.id,
-      reason: newLinks.length || newTags.length ? undefined : "already in Jarvis",
+      reason: newLinks.length || newTags.length ? undefined : "already in Atlas",
     };
   };
 

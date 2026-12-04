@@ -1,5 +1,5 @@
 /**
- * Digital Asset Links for the Jarvis Android app (a Trusted Web Activity).
+ * Digital Asset Links for the Atlas Android app (a Trusted Web Activity).
  * Chrome fetches /.well-known/assetlinks.json to confirm the app may open this
  * site full screen; a mismatch shows a URL bar in the app. The certificate
  * fingerprint is public data (it's in every APK), not a secret.
@@ -24,7 +24,7 @@ export type AssetStatement = {
 const PACKAGE_RE = /^[A-Za-z][\w]*(\.[A-Za-z][\w]*)+$/;
 
 /**
- * JARVIS_ANDROID_CERT_SHA256: comma list of fingerprints for the Jarvis app (default: the CI key;
+ * JARVIS_ANDROID_CERT_SHA256: comma list of fingerprints for the Atlas app (default: the CI key;
  * "none" drops it). JARVIS_ANDROID_PACKAGE: its package (default com.nickbolles.jarvis).
  * JARVIS_TWA_ASSETLINKS (older, still honoured): "pkg=AA:BB:…,CC:…;other.pkg=…" adds more apps.
  * Invalid fingerprints/packages are skipped, so a typo can't serve a malformed statement.

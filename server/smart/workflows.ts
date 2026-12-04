@@ -7,7 +7,7 @@ import { can } from "@/server/access";
 import type { CurrentUser } from "@/server/auth";
 import { adapterContext, cachedSource, scopeResult } from "@/server/sources";
 import { addDays, localDate, localMinutes } from "@/lib/time";
-import { CATALOG_ID, LIMITS, PR_REF, type JarvisSpec, type UIElement } from "@/lib/jarvis-ui/catalog";
+import { CATALOG_ID, LIMITS, PR_REF, type AtlasSpec, type UIElement } from "@/lib/jarvis-ui/catalog";
 import { DAY_END, planWeekOf, weekDays } from "@/lib/jarvis-ui/intents";
 import { calendarRef, canonicalJson, validateSpec } from "@/lib/jarvis-ui/validator";
 import type { BuiltInWorkflowKind, WorkflowResponse } from "@/lib/jarvis-ui/types";
@@ -16,8 +16,8 @@ import { calendarWeek, openItems } from "./data";
 import { sha256 } from "./store";
 
 /**
- * Jarvis-built workflow surfaces (spec §12a #2, #4, #5): the morning brief,
- * the week plan and PR cards. The spec is built from Jarvis data with no
+ * Atlas-built workflow surfaces (spec §12a #2, #4, #5): the morning brief,
+ * the week plan and PR cards. The spec is built from Atlas data with no
  * model call, stored as a `ui_surfaces` row (origin `workflow`), and then
  * works exactly like a smart reply: refs hydrate live, taps stage intents,
  * Apply writes them with readback, undo reverts. The same components can
@@ -67,7 +67,7 @@ function el(type: UIElement["type"], props: Record<string, unknown>, children?: 
   return children ? { type, props, children } : { type, props };
 }
 
-function spec(elements: Record<string, UIElement>): JarvisSpec {
+function spec(elements: Record<string, UIElement>): AtlasSpec {
   const v = validateSpec({ v: 1, catalog: CATALOG_ID, root: "r", elements });
   if (!v.ok || v.dropped) throw new HttpError(500, "workflow_invalid", "Couldn't build that view");
   return v.spec;
@@ -75,7 +75,7 @@ function spec(elements: Record<string, UIElement>): JarvisSpec {
 
 const fmtDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
-export function buildBrief(user: CurrentUser, now = new Date()): JarvisSpec {
+export function buildBrief(user: CurrentUser, now = new Date()): AtlasSpec {
   const today = localDate(now, adapterContext(now).timezone);
   // Due today first, then the most recently missed: today's real candidates.
   const rows = candidates(user, today, now)
@@ -115,7 +115,7 @@ const WORK_END = toMin("17:00");
  * its due day (overdue → the first plannable day), packed into 09:00–17:00
  * around the fixed calendar events; what doesn't fit is left unscheduled.
  */
-export function buildWeek(user: CurrentUser, now = new Date()): JarvisSpec {
+export function buildWeek(user: CurrentUser, now = new Date()): AtlasSpec {
   const tz = adapterContext(now).timezone;
   const today = localDate(now, tz);
   // Never place a block in the past: today starts at the next quarter hour.
@@ -156,7 +156,7 @@ export function buildWeek(user: CurrentUser, now = new Date()): JarvisSpec {
   return spec(elements);
 }
 
-export function buildPr(ref: string): JarvisSpec {
+export function buildPr(ref: string): AtlasSpec {
   if (!PR_REF.test(ref)) throw new HttpError(400, "invalid_ref", "That isn't a pull request");
   return spec({ r: el("PRCard", { ref }) });
 }
@@ -185,7 +185,7 @@ export function workflowSurface(user: CurrentUser, input: { kind: BuiltInWorkflo
       .orderBy(desc(T.createdAt), desc(sql`rowid`))
       .limit(1)
       .get();
-    if (row) return { kind: input.kind, sessionId, blockIndex: row.blockIndex, spec: JSON.parse(row.specJson) as JarvisSpec, builtAt: row.createdAt };
+    if (row) return { kind: input.kind, sessionId, blockIndex: row.blockIndex, spec: JSON.parse(row.specJson) as AtlasSpec, builtAt: row.createdAt };
   }
   const built = input.kind === "brief" ? buildBrief(user, now) : input.kind === "week" ? buildWeek(user, now) : buildPr(input.ref!);
   const specJson = canonicalJson(built);
@@ -224,7 +224,7 @@ export function briefContext(user: CurrentUser, now = new Date()) {
   const rows = candidates(user, today, now);
   const metrics = [...(can(user, "work.ai") ? ["metric:ai_spend_today", "metric:ai_spend_7d"] : []), "metric:items_done_14d", "metric:overdue_count"];
   return [
-    `Morning brief for ${today}. Use ApprovalChips for the rows, Gauge/Sparkline with these metric refs (Jarvis fills in the numbers): ${metrics.join(", ")}.`,
+    `Morning brief for ${today}. Use ApprovalChips for the rows, Gauge/Sparkline with these metric refs (Atlas fills in the numbers): ${metrics.join(", ")}.`,
     `Due today or overdue (${rows.length}). Columns: ref | title | due | estimate`,
     ...(rows.length ? lines(rows) : ["(none)"]),
   ].join("\n");
@@ -239,7 +239,7 @@ export function weekContext(user: CurrentUser, now = new Date()) {
   const events =
     "events" in cal ? cal.events.map((e) => `${e.day} ${e.allDay ? "all day" : `${e.start}${e.end ? `–${e.end}` : ""}`} ${e.title.slice(0, 60)}`) : [];
   return [
-    `Week plan: WeekPlan weekOf ${weekOf} (Mon–Fri, today ${today}). Place blocks on days ≥ today, 07:00–21:00, around these fixed events (Jarvis shows them; don't add them as blocks):`,
+    `Week plan: WeekPlan weekOf ${weekOf} (Mon–Fri, today ${today}). Place blocks on days ≥ today, 07:00–21:00, around these fixed events (Atlas shows them; don't add them as blocks):`,
     ...(events.length ? events.slice(0, 40) : ["(no calendar events)"]),
     `Work to place (${rows.length}). Columns: ref | title | due | estimate`,
     ...(rows.length ? lines(rows) : ["(none)"]),

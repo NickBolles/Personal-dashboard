@@ -2,7 +2,7 @@ package com.nickbolles.jarvis
 
 import com.nickbolles.jarvis.data.ApiException
 import com.nickbolles.jarvis.data.ContextSource
-import com.nickbolles.jarvis.data.JarvisApi
+import com.nickbolles.jarvis.data.AtlasApi
 import com.nickbolles.jarvis.data.RunEvent
 import com.nickbolles.jarvis.data.RunStream
 import kotlinx.coroutines.flow.toList
@@ -14,7 +14,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
- * End to end against a real Jarvis server (scripts/android-live-check.sh starts
+ * End to end against a real Atlas server (scripts/android-live-check.sh starts
  * one with the mock upstreams and mints a pairing code). Skipped otherwise.
  *
  *   JARVIS_LIVE_URL=http://127.0.0.1:3200 JARVIS_LIVE_CODE=ABCD-EF23 ./gradlew testDebugUnitTest --tests '*LiveServerTest'
@@ -25,8 +25,8 @@ class LiveServerTest {
 
     @Test fun pairAskActAndSignOut() = runBlocking {
         assumeTrue("set JARVIS_LIVE_URL and JARVIS_LIVE_CODE to run", url != null && code != null)
-        val paired = JarvisApi(url, null).pair(code, "Live test phone", "test")
-        val api = JarvisApi(url, paired.token)
+        val paired = AtlasApi(url, null).pair(code, "Live test phone", "test")
+        val api = AtlasApi(url, paired.token)
 
         assertEquals("Live test phone", api.me().device?.name)
         val home = api.home(cached = false)
@@ -36,7 +36,7 @@ class LiveServerTest {
         // Ask about Skylight and the house: the server attaches fresh snapshots.
         assertTrue(api.context("skylight").text.startsWith("Skylight"))
         val session = api.createSession("Live: garage and soccer")
-        val run = api.startRun(session.id, "Is the garage open, and what's on the calendar? search", JarvisApi.newIdempotencyKey(), listOf(ContextSource.HomeAssistant, ContextSource.Skylight))
+        val run = api.startRun(session.id, "Is the garage open, and what's on the calendar? search", AtlasApi.newIdempotencyKey(), listOf(ContextSource.HomeAssistant, ContextSource.Skylight))
         val events = withTimeout(30_000) { RunStream(api).events(run.runId).toList() }
         assertTrue("streamed text: $events", events.any { it is RunEvent.TextDelta })
         assertEquals("completed", (events.last() as RunEvent.Terminal).status)

@@ -5,7 +5,7 @@
  * from what the owner confirmed).
  */
 
-/** The only OAuth scope Jarvis ever asks for Drive: files Jarvis itself creates. */
+/** The only OAuth scope Atlas ever asks for Drive: files Atlas itself creates. */
 export const DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
 export const DEFAULT_DRIVE_FOLDER = "Teaching notes/{yyyy}";

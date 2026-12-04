@@ -100,7 +100,7 @@ export function revokeCaptureToken(user: CurrentUser, id: string, correlationId:
   return { ok: true };
 }
 
-/** Resolve a jcap_ bearer token (not revoked, not expired). Nothing else in Jarvis accepts these. */
+/** Resolve a jcap_ bearer token (not revoked, not expired). Nothing else in Atlas accepts these. */
 export function captureTokenFromBearer(token: string) {
   if (!token.startsWith(CAPTURE_TOKEN_PREFIX)) return null;
   const r = getDb()

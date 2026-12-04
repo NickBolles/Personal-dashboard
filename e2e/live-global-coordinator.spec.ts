@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { appPost, expectNoHorizontalOverflow } from "./helpers";
 
 /**
- * The Chief of staff panel shows the run in flight: live text, and an approval that is answered right there, in the
+ * Atlas panel shows the run in flight: live text, and an approval that is answered right there, in the
  * rail (desktop 1280) and in the tray sheet (phone 412). The run is a real one against the mock Hermes (a real
- * conversation, a real event stream); only which conversation is the Chief of staff thread, and the panel's lists,
+ * conversation, a real event stream); only which conversation is Atlas thread, and the panel's lists,
  * are fixtures. Hermes allows few connections, so the test counts the run's event streams: one.
  * The file name matches the desktop project's `global-coordinator.spec.ts` pattern. "Hornbeam" is unique to this spec.
  */
@@ -18,7 +18,7 @@ async function stubPanel(page: Page, sid: string) {
         scope: "global",
         agent: { requested: "chiefofstaff", profile: "chiefofstaff", routed: true, reason: "routed" },
         sessionId: sid,
-        sessionTitle: "Chief of staff",
+        sessionTitle: "Atlas",
         pinned: true,
         excluded: false,
         prompt: "Catch me up",
@@ -45,7 +45,7 @@ async function stubPanel(page: Page, sid: string) {
   );
 }
 
-test("a run in the Chief of staff panel streams there, and its approval is answered there, on one connection", async ({ page }, info) => {
+test("a run in Atlas panel streams there, and its approval is answered there, on one connection", async ({ page }, info) => {
   const desktop = info.project.name === "desktop";
   const created = await appPost(page, "/api/hermes/sessions", { title: `Hornbeam ${info.project.name} ${Date.now()}` });
   expect(created.ok(), await created.text()).toBeTruthy();
@@ -63,8 +63,8 @@ test("a run in the Chief of staff panel streams there, and its approval is answe
   });
 
   await page.goto("/more");
-  const scope = desktop ? page.getByRole("complementary", { name: "Chief of staff" }) : page.getByRole("dialog", { name: "Chief of staff" });
-  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Chief of staff", exact: true }).click();
+  const scope = desktop ? page.getByRole("complementary", { name: "Atlas" }) : page.getByRole("dialog", { name: "Atlas" });
+  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Atlas", exact: true }).click();
   await scope.getByRole("tab", { name: "Chat", exact: true }).click();
 
   const input = scope.getByTestId("gc-input");

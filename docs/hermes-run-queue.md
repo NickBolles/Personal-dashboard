@@ -1,6 +1,6 @@
 # Queued Hermes runs
 
-Jarvis now preserves an upstream `queued` acceptance in its run ledger and chat
+Atlas now preserves an upstream `queued` acceptance in its run ledger and chat
 state rather than labeling every accepted request `running`. The normal SSE and
 AG-UI paths both carry `run.queued`. The chat shows an explicit waiting message,
 keeps Stop available, and retains the submitted text in the same browser's local
@@ -24,10 +24,10 @@ rejects with 429 without accepting the message.
 
 The waiting FIFO/payload is process-local. It does **not** automatically resume
 after a gateway restart. With Hermes' durable idempotency store, dead-owner runs
-surface as interrupted rather than being silently replayed. Existing Jarvis
+surface as interrupted rather than being silently replayed. Existing Atlas
 missing-run reconciliation also treats unknown active runs as interrupted, not
 completed. Browser-local retained text is not cross-device durable storage; the
-server retains only the existing bounded input preview in Jarvis' run ledger.
+server retains only the existing bounded input preview in Atlas' run ledger.
 
 The concurrency budget is per adapter/process, not cluster-wide. Other processes
 or external CLI/Desktop work are outside this budget. There is no queue timeout:

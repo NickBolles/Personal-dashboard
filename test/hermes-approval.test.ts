@@ -1,9 +1,9 @@
 /**
- * Approving a Hermes command from Jarvis (prod bug: every tap returned
+ * Approving a Hermes command from Atlas (prod bug: every tap returned
  * `Hermes returned 400 … invalid_params`). Production Hermes resolves `/v1/runs` approvals
  * through the session-authority run path, which accepts EXACTLY
  * `{ choice, request_id, execution_generation }` and names the prompt `prompt_id` in its
- * `approval.request` event and `GET /v1/runs/{id}` `pending_controls`. Jarvis sent
+ * `approval.request` event and `GET /v1/runs/{id}` `pending_controls`. Atlas sent
  * `{ choice, request_id: undefined }`. These tests pin the request per choice, the endpoint,
  * and run the whole path against the mock Hermes (which now validates params like the gateway).
  */
@@ -110,7 +110,7 @@ describe("against the mock Hermes (validates like the gateway)", () => {
     throw new Error("run never asked for approval");
   }
 
-  it("the old Jarvis body is refused with 400 invalid_params (the production error)", async () => {
+  it("the old Atlas body is refused with 400 invalid_params (the production error)", async () => {
     const r = await waitingRun("old");
     await expect(HermesExecutionClient.approve(h(), r.runId, { choice: "once", request_id: undefined })).rejects.toThrow(/400.*invalid_params/);
     await expect(HermesExecutionClient.approve(h(), r.runId, { choice: "deny" })).rejects.toThrow(/invalid_params/);

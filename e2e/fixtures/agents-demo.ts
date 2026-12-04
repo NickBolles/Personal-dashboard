@@ -1,7 +1,7 @@
-/** Work from Jarvis batch 2 fixtures: agent runs on the map demo items + the Jarvis area coordinator. */
+/** Work from Atlas batch 2 fixtures: agent runs on the map demo items + the Atlas area coordinator. */
 const at = "2026-11-02T15:00:00.000Z";
 
-const prOpen = { ref: "NickBolles/Personal-dashboard#170", url: "https://github.com/NickBolles/Personal-dashboard/pull/170", title: "Work from Jarvis 1" };
+const prOpen = { ref: "NickBolles/Personal-dashboard#170", url: "https://github.com/NickBolles/Personal-dashboard/pull/170", title: "Work from Atlas 1" };
 
 export const agentRunsDemo = {
   items: {
@@ -60,12 +60,12 @@ export const agentRunsDemo = {
 agentRunsDemo.active = [agentRunsDemo.items.mi_dec, agentRunsDemo.items.mi_map];
 
 export const coordinatorDemo = {
-  area: { id: "ma_j", title: "Jarvis" },
-  agent: { requested: "devchief", profile: "devchief", routed: true, reason: "routed", from: { id: "ma_j", title: "Jarvis" } },
+  area: { id: "ma_j", title: "Atlas" },
+  agent: { requested: "devchief", profile: "devchief", routed: true, reason: "routed", from: { id: "ma_j", title: "Atlas" } },
   sessionId: null,
   sessionTitle: null,
   excluded: false,
   prompt:
-    "Catch me up on the \"Jarvis\" area.\nUsing what you know and the snapshot below, tell me in a few bullets: what moved, what's stuck, what needs my decision, and what you suggest next. Don't start any work yet.\n\nOpen items (3):\n- Map overview + rollups [In flight]\n- Decisions inbox [Blocked on you]\n- Import a map snapshot [Backlog]",
+    "Catch me up on the \"Atlas\" area.\nUsing what you know and the snapshot below, tell me in a few bullets: what moved, what's stuck, what needs my decision, and what you suggest next. Don't start any work yet.\n\nOpen items (3):\n- Map overview + rollups [In flight]\n- Decisions inbox [Blocked on you]\n- Import a map snapshot [Backlog]",
   lastRunAt: null,
 };

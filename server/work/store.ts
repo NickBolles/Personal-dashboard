@@ -1283,7 +1283,7 @@ export async function addLink(user: CurrentUser, itemId: string, body: z.infer<t
     } catch (e) {
       if (e instanceof HttpError && (e.status === 403 || e.status === 404 || e.status === 400)) throw new HttpError(404, "not_found", "Conversation not found");
       if (e instanceof Error && "kind" in e && (e as { kind: string }).kind === "not_found") throw new HttpError(404, "not_found", "Conversation not found");
-      // Hermes is slow or down: never skip the access check. Jarvis' own record
+      // Hermes is slow or down: never skip the access check. Atlas' own record
       // of who owns/shares the conversation still decides; anyone else is refused.
       if (!sessionAccess(user, sessionId)) throw new HttpError(503, "hermes_unavailable", "Can't verify that conversation right now. Try again shortly.");
       title = title || `Conversation ${sessionId}`;
@@ -1766,7 +1766,7 @@ export function linkedConversationRows(userId: string, items: WorkItem[]): Linke
  * (null = Miscellaneous) or move its existing node there (a normal Move:
  * lineage + undo). Callers check first that the person can open the
  * conversation (createSession, getSessionDetail). Hermes keeps the content;
- * Jarvis keeps placement, lineage and lifecycle.
+ * Atlas keeps placement, lineage and lifecycle.
  */
 export function placeConversation(
   user: CurrentUser,

@@ -11,7 +11,7 @@ import { listItems } from "@/server/work/store";
 import { effectiveAreaPolicy } from "@/server/ai/rules";
 import { getSetting, setSetting } from "@/server/settings";
 import { localDate } from "@/lib/time";
-import { LIMITS, type JarvisSpec } from "@/lib/jarvis-ui/catalog";
+import { LIMITS, type AtlasSpec } from "@/lib/jarvis-ui/catalog";
 import { canonicalJson, validateSpec } from "@/lib/jarvis-ui/validator";
 import type { AppliedEntry, HydratedRef, SmartSettings, SurfaceView } from "@/lib/jarvis-ui/types";
 import type { NextAction } from "@/lib/contracts";
@@ -174,8 +174,8 @@ export function ownedSurface(userId: string, id: string): Row {
   return row;
 }
 
-export function storedSpec(row: Row): JarvisSpec {
-  return JSON.parse(row.specJson) as JarvisSpec;
+export function storedSpec(row: Row): AtlasSpec {
+  return JSON.parse(row.specJson) as AtlasSpec;
 }
 
 /**

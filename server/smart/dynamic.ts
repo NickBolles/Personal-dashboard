@@ -9,7 +9,7 @@ import { resolveIntegration } from "@/integrations/store";
 import { parseAllowlist } from "@/integrations/home-assistant/adapter";
 import { allowedServicesFor } from "@/lib/ha-policy";
 import { addDays, localDate, localMinutes } from "@/lib/time";
-import { CATALOG_ID, type UIElement, type JarvisSpec } from "@/lib/jarvis-ui/catalog";
+import { CATALOG_ID, type UIElement, type AtlasSpec } from "@/lib/jarvis-ui/catalog";
 import type { DynamicCard, DynamicResponse } from "@/lib/jarvis-ui/dynamic";
 import { specRefs, validateSpec } from "@/lib/jarvis-ui/validator";
 import { can } from "@/server/access";
@@ -31,7 +31,7 @@ export function markDynamicApplied(userId: string, sessionId: string, done: bool
 }
 const plain = (s: string, max = 200) => s.replace(/https?:\/\/\S+|www\.\S+|<[^>]*>/gi, "").slice(0, max);
 const element = (type: UIElement["type"], props: Record<string, unknown>): UIElement => ({ type, props });
-function spec(elements: Record<string, UIElement>): JarvisSpec {
+function spec(elements: Record<string, UIElement>): AtlasSpec {
   const v = validateSpec({ v: 1, catalog: CATALOG_ID, root: "r", elements });
   if (!v.ok || v.dropped) throw new Error("Invalid dynamic template");
   return v.spec;

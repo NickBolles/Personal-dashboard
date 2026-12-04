@@ -10,7 +10,7 @@ import com.nickbolles.jarvis.data.*
 import com.nickbolles.jarvis.ui.components.ActionHandlers
 import com.nickbolles.jarvis.ui.nav.*
 import com.nickbolles.jarvis.ui.screens.HomeContent
-import com.nickbolles.jarvis.ui.theme.JarvisTheme
+import com.nickbolles.jarvis.ui.theme.AtlasTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -40,7 +40,7 @@ class HomePriorityTest {
 
     @Test fun suggestionsRemainVisibleWithNowHidden() {
         compose.setContent {
-            JarvisTheme(dynamicColor = false) {
+            AtlasTheme(dynamicColor = false) {
                 HomeContent(Loadable(home), Layout(homeSections = listOf(HomeSection("now", visible = false))), emptySet(), ActionHandlers(), {})
             }
         }
@@ -52,7 +52,7 @@ class HomePriorityTest {
     @Test fun pendingFeedbackDisablesBothControls() {
         val feedback = mutableListOf<String>()
         compose.setContent {
-            JarvisTheme(dynamicColor = false) {
+            AtlasTheme(dynamicColor = false) {
                 HomeContent(Loadable(home), layout, emptySet(), ActionHandlers(), {},
                     onAssistFeedback = { _, v -> feedback += v }, feedbackBusy = setOf(card.id))
             }
@@ -73,7 +73,7 @@ class HomePriorityTest {
             override fun open(href: String) = Unit
         }
         compose.setContent {
-            JarvisTheme(dynamicColor = false) {
+            AtlasTheme(dynamicColor = false) {
                 CompositionLocalProvider(LocalAccess provides owner, LocalAppActions provides actions) {
                     HomeContent(Loadable(home), layout, emptySet(), ActionHandlers(), {}, onAssistFeedback = { c, v -> feedback += c.id to v })
                 }
@@ -93,7 +93,7 @@ class HomePriorityTest {
 
     @Test fun noChatCapabilityHidesPlanningEvenForACachedCard() {
         compose.setContent {
-            JarvisTheme(dynamicColor = false) {
+            AtlasTheme(dynamicColor = false) {
                 CompositionLocalProvider(LocalAccess provides owner.copy(capabilities = emptyList())) {
                     HomeContent(Loadable(home), layout, emptySet(), ActionHandlers(), {})
                 }

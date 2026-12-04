@@ -1,8 +1,8 @@
 /**
- * Jarvis for Android: a native client for the Jarvis server. All logic
+ * Atlas for Android: a native client for the Atlas server. All logic
  * (integrations, ranking, readback) stays on the server; the app is screens,
  * a local cache, widgets and notifications. The server address comes from
- * pairing, so one APK works with any Jarvis.
+ * pairing, so one APK works with any Atlas.
  *
  *   ./gradlew assembleRelease            # APK
  *   ./gradlew testDebugUnitTest          # unit, UI and contract tests

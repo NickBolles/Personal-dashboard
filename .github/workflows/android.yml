@@ -1,7 +1,7 @@
 name: Android app
 
-# Native Jarvis app (android/): unit, contract, UI and screenshot tests, then a
-# signed APK. The server address comes from pairing, so one APK fits any Jarvis.
+# Native Atlas app (android/): unit, contract, UI and screenshot tests, then a
+# signed APK. The server address comes from pairing, so one APK fits any Atlas.
 # Signing secrets: see docs/android.md.
 
 on:
@@ -114,7 +114,7 @@ jobs:
             echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: signing with a throwaway key. Updates won't install over this APK. See docs/android.md."
             alias=jarvis; storepass=$(openssl rand -hex 16); keypass=$storepass
             keytool -genkeypair -keystore "$ks" -alias "$alias" -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$storepass" -keypass "$keypass" -dname "CN=Jarvis" -noprompt
+              -storepass "$storepass" -keypass "$keypass" -dname "CN=Atlas" -noprompt
             echo "persistent=false" >> "$GITHUB_OUTPUT"
           fi
           echo "::add-mask::$storepass"
@@ -137,11 +137,11 @@ jobs:
       - name: Summary
         run: |
           {
-            echo "### Jarvis for Android 1.0.${{ github.run_number }}"
+            echo "### Atlas for Android 1.0.${{ github.run_number }}"
             echo
             echo "Signing key: ${{ steps.key.outputs.persistent == 'true' && 'persistent (from secrets)' || '**throwaway** (set the signing secrets, see docs/android.md)' }}"
             echo
-            echo "Install, open it, and scan the code from Jarvis on the web → Settings → Phones."
+            echo "Install, open it, and scan the code from Atlas on the web → Settings → Phones."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
@@ -158,5 +158,5 @@ jobs:
         run: |
           gh release create "android-1.0.${{ github.run_number }}" dist/*.apk \
             --target "${{ github.sha }}" \
-            --title "Jarvis for Android 1.0.${{ github.run_number }}" \
-            --notes "Install the APK, open Jarvis and scan the pairing code from Settings → Phones on the web."
+            --title "Atlas for Android 1.0.${{ github.run_number }}" \
+            --notes "Install the APK, open Atlas and scan the pairing code from Settings → Phones on the web."

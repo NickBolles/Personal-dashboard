@@ -99,7 +99,7 @@ async function pass(now: Date, deps: DeliveryDeps) {
       let running = activeRun(row.userId, session);
       try {
         if (running) {
-          // Jarvis's record of the turn can lag (no chat open, worker off): ask Hermes before steering or waiting.
+          // Atlas's record of the turn can lag (no chat open, worker off): ask Hermes before steering or waiting.
           const fresh = await deps.reconcile(running.runId).catch(() => null);
           const live = liveOfRun(fresh?.status ?? running.status);
           if (live !== "running" && live !== "waiting") running = null;

@@ -75,7 +75,7 @@ export function awayFixture(date = "2026-11-07"): AwayDigest {
     profile: "devchief",
     changes: [{ intent: "create_note", label: "Added workshop notes", itemId: "note_lantern", itemTitle: "Workshop notes" }],
     decisions: [{ itemId: "area_lantern", itemTitle: "Lantern workshop", question: "Ready to settle the workshop?", open: true }],
-    refused: [{ intent: "deploy", label: "Jarvis never deploys" }],
+    refused: [{ intent: "deploy", label: "Atlas never deploys" }],
   };
   return {
     runs: [

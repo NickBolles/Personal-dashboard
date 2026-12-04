@@ -1,4 +1,4 @@
-# Jarvis — personal command center
+# Atlas — personal command center
 
 A mobile-first, self-hosted PWA whose primary interface is **Hermes** and whose home screen answers one question: _what needs my attention, and what should I do next?_
 
@@ -12,12 +12,12 @@ A mobile-first, self-hosted PWA whose primary interface is **Hermes** and whose 
 - **Search** — Ctrl K / `/` across conversations, todos, devices, calendar, finance and pages, scoped to what each person can see.
 - **Swappable AI** — Hermes, or Claude directly through the Anthropic API when Hermes is slow, chosen per conversation.
 - **Onboarding** — claim with a one-time setup code, connect + live-test every integration (or use the bundled demo server), enable push, install the app, verify everything.
-- **Native Android app** (`android/`, Kotlin + Compose): Home, Chat with approvals, Alerts, Home controls, Skylight, Todos, Daily Compass, "Ask Hermes about …" any source, home-screen widgets, a Quick Settings tile, share-to-Jarvis and FCM notifications. Pairs with a QR code. Screenshot-tested with Roborazzi. See [docs/android.md](docs/android.md).
+- **Native Android app** (`android/`, Kotlin + Compose): Home, Chat with approvals, Alerts, Home controls, Skylight, Todos, Daily Compass, "Ask Hermes about …" any source, home-screen widgets, a Quick Settings tile, share-to-Atlas and FCM notifications. Pairs with a QR code. Screenshot-tested with Roborazzi. See [docs/android.md](docs/android.md).
 - **Installable PWA** too: manifest, maskable icons, service worker, offline shell, share target, shortcuts.
 
 ## Product rules
 
-- Jarvis may operate Home Assistant devices (owner-approved 2026-11-07): confirmed + read back + Undo; high-risk (locks, alarm, garage open) need an explicit confirm, are rate-limited and never run by agents or scheduled jobs (they propose; you confirm).
+- Atlas may operate Home Assistant devices (owner-approved 2026-11-07): confirmed + read back + Undo; high-risk (locks, alarm, garage open) need an explicit confirm, are rate-limited and never run by agents or scheduled jobs (they propose; you confirm).
 - AI may use Finance like any area; per-area Exclude from AI is honoured; credentials/tokens never sent; account numbers masked to last 4 — owner-approved 2026-11-07.
 
 ## Quick start
@@ -25,7 +25,7 @@ A mobile-first, self-hosted PWA whose primary interface is **Hermes** and whose 
 ```bash
 npm ci
 npm run dev:demo          # mock upstreams + next dev → http://localhost:3000, setup code DEMO
-npm run demo:seed         # optional: fictional Chief of staff decisions, runs, changes and chats (re-runnable)
+npm run demo:seed         # optional: fictional Atlas decisions, runs, changes and chats (re-runnable)
 npm run ux:shots          # optional: screenshots of the coordinator + chat at Z Fold 6 / phone / desktop sizes
 ```
 

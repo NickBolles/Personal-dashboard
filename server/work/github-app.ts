@@ -37,12 +37,12 @@ import { githubApiBase, storedConnections, type ResolvedToken } from "./github";
 /**
  * The read-only GitHub App (docs/work.md "GitHub App"). Created by the
  * owner's own browser through GitHub's manifest flow (no secrets ever pass
- * through chat): Jarvis builds the manifest and a one-time state, the browser
+ * through chat): Atlas builds the manifest and a one-time state, the browser
  * POSTs it to GitHub, the owner confirms there (passkey), GitHub redirects to
- * /api/github/app/callback, and Jarvis exchanges the code for the App's
+ * /api/github/app/callback, and Atlas exchanges the code for the App's
  * credentials, stored encrypted and never returned. Installations are read
  * with the App JWT; installation tokens (cached until 5 min before expiry)
- * are the first choice for reads. The only non-GET calls Jarvis makes to
+ * are the first choice for reads. The only non-GET calls Atlas makes to
  * GitHub are the manifest conversion and minting installation tokens; the
  * App's permissions are read-only.
  */

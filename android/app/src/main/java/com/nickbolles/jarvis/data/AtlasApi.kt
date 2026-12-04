@@ -25,10 +25,10 @@ class ApiException(val status: Int, val code: String?, message: String) : Except
 }
 
 /**
- * Thin typed client for the Jarvis server. Every call sends the device token
+ * Thin typed client for the Atlas server. Every call sends the device token
  * as a bearer; there are no cookies or CSRF headers on this side.
  */
-class JarvisApi(
+class AtlasApi(
     private val server: String,
     private val token: String?,
     val http: OkHttpClient = defaultClient(),
@@ -59,7 +59,7 @@ class JarvisApi(
     private suspend fun <T> send(method: String, path: String, body: JsonElement?, serializer: KSerializer<T>, cancellable: Boolean = false): T = withContext(Dispatchers.IO) {
         val req = authed(Request.Builder().url(url(path)))
             .header("Accept", "application/json")
-            .method(method, body?.let { JarvisJson.encodeToString(JsonElement.serializer(), it).toRequestBody(JSON_TYPE) } ?: if (method == "GET") null else "{}".toRequestBody(JSON_TYPE))
+            .method(method, body?.let { AtlasJson.encodeToString(JsonElement.serializer(), it).toRequestBody(JSON_TYPE) } ?: if (method == "GET") null else "{}".toRequestBody(JSON_TYPE))
             .build()
         val res = try {
             if (!cancellable) http.newCall(req).execute() else kotlinx.coroutines.suspendCancellableCoroutine<okhttp3.Response> { continuation ->
@@ -73,18 +73,18 @@ class JarvisApi(
                 })
             }
         } catch (e: IOException) {
-            throw ApiException(0, "network", "Can't reach Jarvis (${e.message ?: "network error"})")
+            throw ApiException(0, "network", "Can't reach Atlas (${e.message ?: "network error"})")
         }
         res.use { r ->
             val text = r.body.string()
             if (!r.isSuccessful) {
-                val err = runCatching { JarvisJson.decodeFromString(ApiErrorBody.serializer(), text) }.getOrNull()
-                throw ApiException(r.code, err?.code, err?.error ?: "Jarvis returned ${r.code}")
+                val err = runCatching { AtlasJson.decodeFromString(ApiErrorBody.serializer(), text) }.getOrNull()
+                throw ApiException(r.code, err?.code, err?.error ?: "Atlas returned ${r.code}")
             }
             try {
-                JarvisJson.decodeFromString(serializer, text.ifBlank { "{}" })
+                AtlasJson.decodeFromString(serializer, text.ifBlank { "{}" })
             } catch (e: Exception) {
-                throw ApiException(r.code, "bad_response", "Unexpected response from Jarvis")
+                throw ApiException(r.code, "bad_response", "Unexpected response from Atlas")
             }
         }
     }
@@ -122,7 +122,7 @@ class JarvisApi(
 
     /**
      * Per-person feedback on a Home card ("not_now", "less_like_this", "helpful", …).
-     * Jarvis-local: it changes this person's ranking, never the item in its source.
+     * Atlas-local: it changes this person's ranking, never the item in its source.
      */
     suspend fun homeFeedback(
         kind: String,
@@ -224,7 +224,7 @@ class JarvisApi(
         val res = try {
             http.newCall(req).execute()
         } catch (e: IOException) {
-            throw ApiException(0, "network", "Can't reach Jarvis (${e.message ?: "network error"})")
+            throw ApiException(0, "network", "Can't reach Atlas (${e.message ?: "network error"})")
         }
         res.use { r ->
             if (!r.isSuccessful) throw ApiException(r.code, null, "Camera image unavailable (${r.code})")
@@ -291,7 +291,7 @@ class JarvisApi(
     suspend fun preferences() = get("/api/settings", Preferences.serializer())
 
     suspend fun saveLayout(layout: Layout) =
-        send("PUT", "/api/settings", buildJsonObject { put("layout", JarvisJson.encodeToJsonElement(Layout.serializer(), layout)) }, Preferences.serializer())
+        send("PUT", "/api/settings", buildJsonObject { put("layout", AtlasJson.encodeToJsonElement(Layout.serializer(), layout)) }, Preferences.serializer())
 
     suspend fun testNotification() = post("/api/notifications/test", JsonObject(emptyMap()), OkResponse.serializer())
 }

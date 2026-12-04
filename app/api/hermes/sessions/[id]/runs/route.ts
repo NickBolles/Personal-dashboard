@@ -59,7 +59,7 @@ export const POST = api<z.infer<typeof schema>, { id: string }>(
     const context = [await buildContext(user, sources, extra), ...resolved.blocks, ...(files?.textBlocks ?? []), imageNote, files?.marker]
       .filter(Boolean)
       .join("\n\n");
-    const rawInput = context ? `${body.input}\n\n---\nContext from Jarvis:\n${context}` : body.input;
+    const rawInput = context ? `${body.input}\n\n---\nContext from Atlas:\n${context}` : body.input;
     // Credentials never reach AI: a message that IS a credential is refused (draft kept); otherwise
     // each secret value is replaced inline and the rest is sent ("1 secret removed" in the reply).
     const typed = maskSecrets(body.input);
@@ -74,7 +74,7 @@ export const POST = api<z.infer<typeof schema>, { id: string }>(
     const modeHint = agentMode && agentMode.trim().toLowerCase() !== onProfile ? agentMode : null;
     const areaInstructions =
       s && (modeHint || s.instructions)
-        ? [`Jarvis area: ${area!.area.title}.`, modeHint ? `Agent mode: ${modeHint}.` : "", s.instructions ?? ""].filter(Boolean).join(" ")
+        ? [`Atlas area: ${area!.area.title}.`, modeHint ? `Agent mode: ${modeHint}.` : "", s.instructions ?? ""].filter(Boolean).join(" ")
         : undefined;
     const smart = body.capabilities?.includes(SMART_CAPABILITY) && getSmartSettings(user.id).enabled ? smartInstructions() : undefined;
     // Every filed (non-excluded) conversation tells the agent where it is and what's open there,

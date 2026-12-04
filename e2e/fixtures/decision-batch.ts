@@ -13,7 +13,7 @@ export async function stubCoordinator(page: Page, threads: Record<string, Msg[]>
         scope: "global",
         agent: { requested: "chiefofstaff", profile: "chiefofstaff", routed: true, reason: "routed" },
         sessionId: state.current,
-        sessionTitle: state.current === "cw-pin" ? "Chief of staff" : "Older bramble thread",
+        sessionTitle: state.current === "cw-pin" ? "Atlas" : "Older bramble thread",
         pinned: true,
         excluded: false,
         prompt: "Catch me up",
@@ -67,16 +67,16 @@ export async function stubCoordinator(page: Page, threads: Record<string, Msg[]>
       return route.fulfill({ json: { sessionId: sid, parent: null, records: [], sources: [{ source: "transcript", state: "ok" }], fetchedAt: iso(0) } });
     if (path.endsWith("/files") || path.endsWith("/links-panel")) return route.fulfill({ json: { files: [], links: [] } });
     if (path === "/api/hermes/sessions") return route.fulfill({ json: { sessions: [], nextOffset: null } });
-    const title = sid === "cw-pin" ? "Chief of staff" : "Older bramble thread";
+    const title = sid === "cw-pin" ? "Atlas" : "Older bramble thread";
     return route.fulfill({ json: { session: { id: sid, title, pinned: false, archived: false }, children: [], links: [], timeline: threads[sid] ?? [] } });
   });
   return state;
 }
 
-/** Opens the Chief of staff Chat tab: the tray sheet on phones, the rail on desktop. */
+/** Opens Atlas Chat tab: the tray sheet on phones, the rail on desktop. */
 export async function openChat(page: Page, desktop: boolean) {
-  const scope = desktop ? page.getByRole("complementary", { name: "Chief of staff" }) : page.getByRole("dialog", { name: "Chief of staff" });
-  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Chief of staff", exact: true }).click();
+  const scope = desktop ? page.getByRole("complementary", { name: "Atlas" }) : page.getByRole("dialog", { name: "Atlas" });
+  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Atlas", exact: true }).click();
   await scope.getByRole("tab", { name: "Chat", exact: true }).click();
   return scope;
 }

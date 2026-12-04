@@ -2,7 +2,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import { config } from "@/server/config";
 
-/** The origin a phone should use to reach this Jarvis (JARVIS_PUBLIC_ORIGIN wins over request headers). */
+/** The origin a phone should use to reach this Atlas (JARVIS_PUBLIC_ORIGIN wins over request headers). */
 export function publicOrigin(req: NextRequest) {
   if (config.publicOrigin) return config.publicOrigin;
   const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
@@ -12,7 +12,7 @@ export function publicOrigin(req: NextRequest) {
 
 /**
  * The client address for throttling. X-Forwarded-For is a list the client can
- * prepend to, so read it from the right: each trusted proxy in front of Jarvis
+ * prepend to, so read it from the right: each trusted proxy in front of Atlas
  * (JARVIS_TRUSTED_PROXY_HOPS, default 1 = Traefik) appends the address it saw,
  * and the entry that many places from the end is the one we can trust.
  * IPv6 addresses are bucketed by /64, since one host usually owns a whole /64.

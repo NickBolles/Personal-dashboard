@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * The Chief of staff panel shows the run in flight: its text as it is written, its steps, and the approval or
+ * Atlas panel shows the run in flight: its text as it is written, its steps, and the approval or
  * question it is waiting on, answerable right there. It reads the run from the shared stream
  * (lib/client/run-streams.ts) and stops polling the conversation while that stream is open.
  */
@@ -45,7 +45,7 @@ const info: CoordinatorResponse = {
   area: { id: "portfolio", title: "Portfolio" },
   agent: { requested: "chiefofstaff", profile: "chiefofstaff", routed: true, reason: "routed" },
   sessionId: SID,
-  sessionTitle: "Chief of staff",
+  sessionTitle: "Atlas",
   excluded: false,
   prompt: null,
   lastRunAt: null,
@@ -87,7 +87,7 @@ afterEach(async () => {
 async function mount() {
   render(
     <QueryClientProvider client={client}>
-      <CoordinatorThread info={info} compact name="Chief of staff" />
+      <CoordinatorThread info={info} compact name="Atlas" />
     </QueryClientProvider>,
   );
   await settle(10);
@@ -176,7 +176,7 @@ it("when the run finishes the saved reply replaces the live copy: it is on scree
   expect(screen.queryByTestId("gc-live")).toBeNull();
   expect(screen.getAllByText("Deleted 35 previews.")).toHaveLength(1);
   expect(open()).toHaveLength(0);
-  expect(field().placeholder).toBe("Ask your chief of staff…");
+  expect(field().placeholder).toBe("Ask Atlas…");
 });
 
 it("a stream that missed the ending lets go once the conversation, freshly read, says nothing is running", async () => {
@@ -219,7 +219,7 @@ it("a run that finished clears only its own live copy: another thread opened mea
   function Host() {
     const [selection, setSelection] = useState<{ sessionId: string | null; fresh: boolean }>({ sessionId: null, fresh: false });
     moveTo.current = (id) => setSelection({ sessionId: id, fresh: false });
-    return <CoordinatorThread info={info} compact name="Chief of staff" selection={selection} onSelection={setSelection} />;
+    return <CoordinatorThread info={info} compact name="Atlas" selection={selection} onSelection={setSelection} />;
   }
   render(
     <QueryClientProvider client={client}>

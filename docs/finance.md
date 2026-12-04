@@ -1,6 +1,6 @@
 # Finance
 
-A household month-end check-in and a long-term plan, built from `PRODUCT_PLAN.md` (the finance investigation). **Jarvis never moves money.** It tells you what to pay, from where, and whether the month still works. You make the payments at your bank, then record them.
+A household month-end check-in and a long-term plan, built from `PRODUCT_PLAN.md` (the finance investigation). **Atlas never moves money.** It tells you what to pay, from where, and whether the month still works. You make the payments at your bank, then record them.
 
 Pages: **Finance** (overview), **Check-in**, **Accounts**, **Funds**, **Plan** (web). The phone app shows the overview and opens the check-in on the web.
 

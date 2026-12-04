@@ -3,7 +3,7 @@
  * (test/fixtures/hermes/*.sse, captured from a live Hermes /v1/runs stream on
  * 2026-10-28: a terminal tool call, and a blocking approval that was denied).
  * Every event must pass @ag-ui/core's schemas and @ag-ui/client's protocol
- * verifier, and the browser must end up in the same state as the Jarvis format.
+ * verifier, and the browser must end up in the same state as the Atlas format.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -87,7 +87,7 @@ describe("Hermes → AG-UI adapter (recorded fixtures)", () => {
       expect(agui.at(-1)).toMatchObject({ type: EventType.RUN_FINISHED, outcome: { type: "success" } });
     });
 
-    it(`${name}: the browser ends in the same state as with Jarvis events`, () => {
+    it(`${name}: the browser ends in the same state as with Atlas events`, () => {
       const jarvis = fixture(name);
       expect(comparable(fold(viaAgui(translate(jarvis))))).toEqual(comparable(fold(jarvis)));
     });
@@ -208,7 +208,7 @@ describe("Hermes → AG-UI adapter (recorded fixtures)", () => {
     expect(approvalChoiceFromResume({ interruptId: "i", status: "cancelled", payload: { approved: true } }, o)).toBe("deny");
   });
 
-  it("Jarvis-format events are not mistaken for AG-UI", () => {
+  it("Atlas-format events are not mistaken for AG-UI", () => {
     expect(isAguiEvent({ type: "text.delta", delta: "x" })).toBe(false);
     expect(isAguiEvent({ type: "RUN_STARTED", threadId: "t", runId: "r" })).toBe(true);
   });

@@ -254,7 +254,7 @@ function AreaCard({ roll: r, onOpen }: { roll: AreaRollup; onOpen?: (id: string)
   );
 }
 
-/** The agent mode that makes an area's coordinator the primary one ("Chief of staff"). */
+/** The agent mode that makes an area's coordinator the primary one ("Atlas"). */
 export const CHIEF_OF_STAFF_MODE = "chiefofstaff";
 
 /** The AI-eligible top-level area with agent mode `chiefofstaff`. */
@@ -272,7 +272,7 @@ export function chiefOfStaffArea(items: WorkItem[]): WorkItem | null {
 }
 
 /**
- * The primary coordinator slot. Shows the Chief of staff area's coordinator
+ * The primary coordinator slot. Shows Atlas area's coordinator
  * (opens its pane: latest discussion + composer; sends nothing by itself), or
  * an empty state explaining how to set it up. No invented activity.
  */
@@ -282,7 +282,7 @@ function ChiefOfStaffSlot({ items, onOpen }: { items: WorkItem[]; onOpen?: (id: 
     return (
       <section aria-labelledby="cos-h" className="mp-cos" data-testid="chief-of-staff" data-state="empty">
         <h3 id="cos-h" className="font-semibold">
-          Set up Chief of staff
+          Set up Atlas
         </h3>
         <p className="text-[13px] text-muted">
           One coordinator that sees every area. Open an area (for example Portfolio), then Area settings → Agent mode <code>chiefofstaff</code>.
@@ -294,7 +294,7 @@ function ChiefOfStaffSlot({ items, onOpen }: { items: WorkItem[]; onOpen?: (id: 
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-[1_1_10rem]">
           <h3 id="cos-h" className="font-semibold">
-            Chief of staff
+            Atlas
           </h3>
           <p className="text-[13px] text-muted [overflow-wrap:anywhere]">
             Coordinates every area from{" "}

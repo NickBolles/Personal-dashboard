@@ -2,7 +2,7 @@
  * Chat attachments (files & pictures), shared by the composer and the server.
  *
  * Images go to Hermes as `image_url` content parts. Hermes rejects file/document
- * parts, so PDFs and text files are extracted Jarvis-side and appended to the
+ * parts, so PDFs and text files are extracted Atlas-side and appended to the
  * message as fenced attachment blocks.
  */
 
@@ -123,7 +123,7 @@ const short = (n: string) => (n.length > 60 ? `${n.slice(0, 57)}…` : n);
 
 // --- Message encoding ---
 
-/** Hidden marker in the "Context from Jarvis" section so the bubble can show its attachments. */
+/** Hidden marker in the "Context from Atlas" section so the bubble can show its attachments. */
 export const FILE_MARK = "jarvis-file:";
 const FILE_ID_RE = /jarvis-file:(cf_[A-Za-z0-9_-]{6,64})/g;
 

@@ -158,7 +158,7 @@ export function agentFromToken(token: string | undefined | null, now = new Date(
   };
 }
 
-/** Per-token rate limit (in memory; one Jarvis process): calls per minute. */
+/** Per-token rate limit (in memory; one Atlas process): calls per minute. */
 export const AGENT_RATE_PER_MIN = 120;
 const hits = new Map<string, number[]>();
 

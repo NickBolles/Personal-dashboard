@@ -1,5 +1,5 @@
 /**
- * Home's sky (docs/brief.md "The sky"): which marks today gets, from Jarvis'
+ * Home's sky (docs/brief.md "The sky"): which marks today gets, from Atlas'
  * own tables and the cached sources, with the day boundary in the household
  * time zone; and the pure placement the page uses for them.
  */

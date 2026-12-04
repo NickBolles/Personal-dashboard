@@ -1,5 +1,5 @@
 /**
- * "Suggest a time" (pure, spec §7.3): Jarvis computes free slots from the
+ * "Suggest a time" (pure, spec §7.3): Atlas computes free slots from the
  * person's calendars on the server. Calendar data never goes to AI; the model
  * only estimates duration/windows/deadline (schedule output).
  */

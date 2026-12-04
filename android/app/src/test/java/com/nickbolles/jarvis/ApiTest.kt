@@ -2,7 +2,7 @@ package com.nickbolles.jarvis
 
 import com.nickbolles.jarvis.data.ApiException
 import com.nickbolles.jarvis.data.ContextSource
-import com.nickbolles.jarvis.data.JarvisApi
+import com.nickbolles.jarvis.data.AtlasApi
 import com.nickbolles.jarvis.data.RunEvent
 import com.nickbolles.jarvis.data.RunStream
 import kotlinx.coroutines.flow.toList
@@ -25,7 +25,7 @@ class ApiTest {
 
     @After fun stop() = server.close()
 
-    private fun api(token: String? = "jdv_test") = JarvisApi(server.url("").toString().trimEnd('/'), token)
+    private fun api(token: String? = "jdv_test") = AtlasApi(server.url("").toString().trimEnd('/'), token)
 
     private fun json(body: String, code: Int = 200) = MockResponse.Builder().code(code).headers(headersOf("content-type", "application/json")).body(body).build()
 
@@ -53,7 +53,7 @@ class ApiTest {
     }
 
     @Test fun networkFailureIsReportedAsSuch() = runBlocking {
-        val dead = JarvisApi("http://127.0.0.1:1", "x")
+        val dead = AtlasApi("http://127.0.0.1:1", "x")
         try {
             dead.unread()
             fail("expected an error")
@@ -109,7 +109,7 @@ class ApiTest {
     }
 
     @Test fun normalizesServerAddresses() {
-        assertEquals("https://jarvis.example.com", JarvisApi.normalizeServer(" jarvis.example.com/ "))
-        assertEquals("http://192.168.1.10:3000", JarvisApi.normalizeServer("http://192.168.1.10:3000"))
+        assertEquals("https://jarvis.example.com", AtlasApi.normalizeServer(" jarvis.example.com/ "))
+        assertEquals("http://192.168.1.10:3000", AtlasApi.normalizeServer("http://192.168.1.10:3000"))
     }
 }

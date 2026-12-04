@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.nickbolles.jarvis.data.JarvisJson
+import com.nickbolles.jarvis.data.AtlasJson
 import com.nickbolles.jarvis.data.Loadable
 import com.nickbolles.jarvis.data.WorkItemsResponse
 import com.nickbolles.jarvis.data.WorkTree
@@ -18,7 +18,7 @@ import com.nickbolles.jarvis.ui.components.MdBlock
 import com.nickbolles.jarvis.ui.nav.Routes
 import com.nickbolles.jarvis.ui.screens.AreasContent
 import com.nickbolles.jarvis.ui.screens.ItemContent
-import com.nickbolles.jarvis.ui.theme.JarvisTheme
+import com.nickbolles.jarvis.ui.theme.AtlasTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,7 +34,7 @@ class AreasTest {
     @get:Rule val compose = createComposeRule()
 
     companion object {
-        fun work(): WorkItemsResponse = JarvisJson.decodeFromString(WorkItemsResponse.serializer(), AreasTest::class.java.classLoader!!.getResource("work-items.json")!!.readText())
+        fun work(): WorkItemsResponse = AtlasJson.decodeFromString(WorkItemsResponse.serializer(), AreasTest::class.java.classLoader!!.getResource("work-items.json")!!.readText())
     }
 
     private val items = work().items
@@ -140,7 +140,7 @@ class AreasTest {
         val opened = mutableListOf<String>()
         val toggled = mutableListOf<String>()
         compose.setContent {
-            JarvisTheme(dynamicColor = false) {
+            AtlasTheme(dynamicColor = false) {
                 AreasContent(Loadable(work()), setOf("a_home"), false, { toggled += it }, { opened += it.id }, { t, done -> added += t; done() }, {}, {}, {})
             }
         }
@@ -157,11 +157,11 @@ class AreasTest {
     @Test fun itemPageShowsALoadFailureWithRetry() {
         var retried = 0
         compose.setContent {
-            JarvisTheme(dynamicColor = false) {
-                ItemContent(Loadable(error = "Can't reach Jarvis (offline)"), "t_door", false, {}, {}, {}, { _, _, _ -> }, { _, _ -> }, {}, {}, {}, { retried++ })
+            AtlasTheme(dynamicColor = false) {
+                ItemContent(Loadable(error = "Can't reach Atlas (offline)"), "t_door", false, {}, {}, {}, { _, _, _ -> }, { _, _ -> }, {}, {}, {}, { retried++ })
             }
         }
-        compose.onNodeWithText("Can't reach Jarvis (offline)").assertExists()
+        compose.onNodeWithText("Can't reach Atlas (offline)").assertExists()
         compose.onNodeWithText("Retry").performClick()
         assertEquals(1, retried)
     }
@@ -170,7 +170,7 @@ class AreasTest {
         val status = mutableListOf<String>()
         val chats = mutableListOf<String>()
         compose.setContent {
-            JarvisTheme(dynamicColor = false) {
+            AtlasTheme(dynamicColor = false) {
                 ItemContent(Loadable(work()), "t_door", false, {}, {}, {}, { _, _, _ -> }, { _, s -> status += s }, {}, {}, { chats += it }, {})
             }
         }

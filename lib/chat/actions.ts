@@ -2,12 +2,12 @@
  * "Actions taken" (coordinator parity, board jarvis-coordinator-parity-20261107).
  *
  * Pure parser: turns the tool steps of a Hermes transcript into compact action chips, grouped
- * per assistant reply. Source = the durable timeline Jarvis already loads (no new storage):
- * Jarvis MCP tools appear as `mcp__jarvis__jarvis_<tool>` (any `mcp__<server>__` prefix is
+ * per assistant reply. Source = the durable timeline Atlas already loads (no new storage):
+ * Atlas MCP tools appear as `mcp__jarvis__jarvis_<tool>` (any `mcp__<server>__` prefix is
  * accepted) and their results carry `item.id` / `undoOpId` / `runId`; `delegate_task` results
  * carry `delegation_id` + `subagent_ids`. Unknown or failed tool results produce no chip.
  *
- * Links are INTERNAL Jarvis paths only (/areas?item=<id>) or the https URL the agent linked.
+ * Links are INTERNAL Atlas paths only (/areas?item=<id>) or the https URL the agent linked.
  */
 import type { TimelineItem } from "@/lib/hermes";
 

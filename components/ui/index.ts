@@ -1,5 +1,5 @@
 /**
- * Jarvis UI library — the ONE import surface for UI (`import { … } from "@/components/ui"`).
+ * Atlas UI library — the ONE import surface for UI (`import { … } from "@/components/ui"`).
  *
  * Built on the design system (docs/design-system.md: Command Center + Tide/Lagoon tokens) and
  * documented in docs/ui-library.md; every piece is on the owner-only gallery at /dev/ui.

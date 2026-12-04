@@ -1,5 +1,5 @@
 /*
- * The one message composer (components/chat/Composer.tsx): the chat page's dock and the Chief of staff panel.
+ * The one message composer (components/chat/Composer.tsx): the chat page's dock and Atlas panel.
  * One calm row: the field sets the row height, the controls centre on its last line; small ghost controls and an
  * accent send circle. Everything is scoped under .cmp, so it loads and looks the same wherever the composer is.
  * Sizes are in rem, so they grow with text zoom.
@@ -13,7 +13,7 @@
   .cmp-files {
     max-width: 760px;
   }
-  /* In a panel (the Chief of staff rail or sheet, an area pane) the composer fills the panel's own measure. */
+  /* In a panel (Atlas rail or sheet, an area pane) the composer fills the panel's own measure. */
   .cmp-panel .cmp-card,
   .cmp-panel .cmp-files {
     max-width: none;

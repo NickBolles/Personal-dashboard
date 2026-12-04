@@ -42,7 +42,7 @@ export type PushPayload = {
 
 /**
  * Web Push endpoints must belong to a real browser push service. Anything else
- * would let a signed-in person make Jarvis POST to arbitrary (internal) URLs.
+ * would let a signed-in person make Atlas POST to arbitrary (internal) URLs.
  */
 const PUSH_HOSTS = ["fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com"];
 const PUSH_HOST_SUFFIXES = [".notify.windows.com", ".push.services.mozilla.com"];

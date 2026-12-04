@@ -61,7 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nickbolles.jarvis.data.NextAction
 import com.nickbolles.jarvis.ui.nav.can
-import com.nickbolles.jarvis.ui.theme.LocalJarvisDensity
+import com.nickbolles.jarvis.ui.theme.LocalAtlasDensity
 import com.nickbolles.jarvis.ui.theme.LocalStatusColors
 import com.nickbolles.jarvis.ui.theme.SectionLabel
 
@@ -171,7 +171,7 @@ data class ActionHandlers(
 fun ActionCard(action: NextAction, handlers: ActionHandlers, modifier: Modifier = Modifier, busy: Boolean = false) {
     val clock = LocalClock.current
     val zone = LocalZone.current
-    val density = LocalJarvisDensity.current
+    val density = LocalAtlasDensity.current
     val canComplete = "complete" in action.secondaryActions || action.primaryAction?.kind == "complete"
     val canSnooze = "snooze" in action.secondaryActions || action.primaryAction?.kind == "snooze"
     val canAck = "acknowledge" in action.secondaryActions || action.primaryAction?.kind == "acknowledge"

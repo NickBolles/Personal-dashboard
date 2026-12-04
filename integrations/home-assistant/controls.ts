@@ -54,7 +54,7 @@ export const serviceLabel = (entityId: string, service: string) =>
   SERVICE_LABELS[service] ?? servicePolicy(entityId, service)?.label ?? service.replace(/_/g, " ");
 
 /**
- * Attributes Jarvis controls (sliders, steppers, mode pickers). #239: an
+ * Attributes Atlas controls (sliders, steppers, mode pickers). #239: an
  * attribute-only change (thermostat 68→75, dimmed light) keeps state and
  * last_changed, so these are part of the freshness token. Readings that move
  * on their own (current_temperature, media position) are left out on purpose:
@@ -86,7 +86,7 @@ export function lightControlMode(): "all" | "allowlist" | "none" {
 }
 
 /**
- * Services Jarvis may call for one entity: the allowlist, except lights, which
+ * Services Atlas may call for one entity: the allowlist, except lights, which
  * follow the Light switching setting (#237: "all" offers every light service
  * even when the stored allowlist names only doors/locks). Always within the policy matrix.
  */

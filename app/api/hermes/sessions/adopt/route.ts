@@ -7,7 +7,7 @@ import { noteIndexedSession } from "@/server/work/conversation-index";
 
 const bodySchema = z.object({ profile: z.string().max(64).nullable(), sessionId: z.string().min(1).max(256) });
 
-/** Start tracking an existing Hermes session (on its profile) so it can be filed and opened in Jarvis. */
+/** Start tracking an existing Hermes session (on its profile) so it can be filed and opened in Atlas. */
 export const POST = api<z.infer<typeof bodySchema>>(
   async ({ body, user, correlationId }) => {
     const profile = body.profile?.trim().toLowerCase() || null;

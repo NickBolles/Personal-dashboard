@@ -180,7 +180,7 @@ describe("conversation index: stale-while-revalidate", () => {
     expect(readIndex(owner)!.sessions.map((x) => x.id)).toEqual(["h1", "h2"]);
   });
 
-  it("changes made in Jarvis (rename, archive, new chat) patch the cached list", async () => {
+  it("changes made in Atlas (rename, archive, new chat) patch the cached list", async () => {
     writeIndex(owner, rows, true);
     noteIndexedSession(owner, { ...rows[1]!, title: "Renamed", archived: true });
     noteIndexedSession(owner, s("h9", "Brand new", "2026-10-25T13:00:00Z"));
@@ -241,18 +241,18 @@ describe("conversation index: warming", () => {
 });
 
 describe("conversation index: robustness", () => {
-  it("a refresh that started before a Jarvis change is dropped and fetched again", async () => {
+  it("a refresh that started before an Atlas change is dropped and fetched again", async () => {
     writeIndex(owner, rows, true, ago(2 * 60_000));
     const resolvers: ((v: unknown) => void)[] = [];
     listSessions.mockImplementation(() => new Promise((r) => resolvers.push(r)));
     await conversations.conversationList(me(), "all");
-    placeConversation(me(), { sessionId: "h1", parentId: null, title: "Renamed in Jarvis" }, "corr");
+    placeConversation(me(), { sessionId: "h1", parentId: null, title: "Renamed in Atlas" }, "corr");
     noteIndexedSession(owner, s("h9", "Brand new", "2026-10-25T13:00:00Z"));
     resolvers[0]!({ sessions: rows, unavailable: [], nextOffset: 100 });
     await vi.waitFor(() => expect(listSessions).toHaveBeenCalledTimes(2));
     expect(readIndex(owner)!.sessions.map((x) => x.id)).toContain("h9");
     // The discarded snapshot didn't touch the tree either.
-    expect(conversationNodes(owner).get("h1")?.title).toBe("Renamed in Jarvis");
+    expect(conversationNodes(owner).get("h1")?.title).toBe("Renamed in Atlas");
     resolvers[1]!({ sessions: [s("h9", "Brand new", "2026-10-25T13:00:00Z"), ...rows], unavailable: [], nextOffset: 100 });
     await conversations.__settleConversationRefreshes();
     expect(readIndex(owner)!.sessions.map((x) => x.id)).toEqual(["h9", "h1", "h2"]);

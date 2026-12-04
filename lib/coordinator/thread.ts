@@ -1,5 +1,5 @@
 /**
- * The Chief of staff (coordinator) thread of an area: which conversation the rail/tray talks in.
+ * Atlas (coordinator) thread of an area: which conversation the rail/tray talks in.
  *
  * Since PR A (release 74) the thread is PINNED: the owner's choice is stored per area (settings key
  * `coordinator_thread:<areaId>`), set by the first send from the panel, "Use this thread" on an earlier thread, or

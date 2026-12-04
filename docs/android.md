@@ -1,10 +1,10 @@
-# Jarvis for Android
+# Atlas for Android
 
-A native app (Kotlin, Jetpack Compose, Material 3) in `android/`. It is a client of your Jarvis server: integrations, ranking, readback checks and Hermes all stay on the server. The app adds native screens, an instant-open cache, widgets, a Quick Settings tile, share-to-Jarvis, and notifications. One APK works with any Jarvis, because the server address comes from pairing.
+A native app (Kotlin, Jetpack Compose, Material 3) in `android/`. It is a client of your Atlas server: integrations, ranking, readback checks and Hermes all stay on the server. The app adds native screens, an instant-open cache, widgets, a Quick Settings tile, share-to-Atlas, and notifications. One APK works with any Atlas, because the server address comes from pairing.
 
-**Since 1.0.7x the app opens the Jarvis web app** full screen in Chrome (a Trusted Web Activity, `web/TwaLauncherActivity.kt`). Widgets, the Quick Settings tile, launcher shortcuts and notification taps stay native and open the matching web page (`web/WebLinks.kt` maps the old native links, e.g. `jarvis://areas/<id>` → `/areas?item=<id>`, `/search` → Home with search open, capture chips → `/capture?attach=…`). Notifications stay on FCM (channels, **Mark handled**); the web app hides its own push opt-in inside the app (`?source=android` / the `android-app://` referrer, remembered per tab), so nothing arrives twice. The site serves `/.well-known/assetlinks.json` (package + signing-key SHA-256, env `JARVIS_ANDROID_CERT_SHA256`); if Chrome can't verify it, the app still works but shows a URL bar. The web origin is the paired server, or `-PjarvisOrigin` (default `https://jarvis.nickbolles.com`). On a phone that isn't paired yet, opening the app shows the native pairing screen first (pairing registers FCM and asks for the notification permission); once paired it opens the web app.
+**Since 1.0.7x the app opens the Atlas web app** full screen in Chrome (a Trusted Web Activity, `web/TwaLauncherActivity.kt`). Widgets, the Quick Settings tile, launcher shortcuts and notification taps stay native and open the matching web page (`web/WebLinks.kt` maps the old native links, e.g. `jarvis://areas/<id>` → `/areas?item=<id>`, `/search` → Home with search open, capture chips → `/capture?attach=…`). Notifications stay on FCM (channels, **Mark handled**); the web app hides its own push opt-in inside the app (`?source=android` / the `android-app://` referrer, remembered per tab), so nothing arrives twice. The site serves `/.well-known/assetlinks.json` (package + signing-key SHA-256, env `JARVIS_ANDROID_CERT_SHA256`); if Chrome can't verify it, the app still works but shows a URL bar. The web origin is the paired server, or `-PjarvisOrigin` (default `https://jarvis.nickbolles.com`). On a phone that isn't paired yet, opening the app shows the native pairing screen first (pairing registers FCM and asks for the notification permission); once paired it opens the web app.
 
-The native screens below are still in this release behind a hidden **Classic app** launcher shortcut (long-press the icon) as a fallback; pairing (`jarvis://pair`) and Share → Jarvis still use them. They go away after a week of use (wrapper plan S5).
+The native screens below are still in this release behind a hidden **Classic app** launcher shortcut (long-press the icon) as a fallback; pairing (`jarvis://pair`) and Share → Atlas still use them. They go away after a week of use (wrapper plan S5).
 
 ## What you can do from the app
 
@@ -31,7 +31,7 @@ The native screens below are still in this release behind a hidden **Classic app
 | Ask Hermes    | a capture bar with 🏠 / 📅 shortcuts              | opens Ask Hermes (with Home or Skylight attached) |
 | Daily Compass | today's check-in state and your next event        | opens Daily Compass / Skylight                    |
 
-Widgets refresh every 30 minutes, and right after anything you do in the app or any push. Also: a **Quick Settings tile** (Ask Hermes), long-press app shortcuts (Ask Hermes, Alerts, Home controls), and **Share → Jarvis** from any app to ask Hermes about a link or text.
+Widgets refresh every 30 minutes, and right after anything you do in the app or any push. Also: a **Quick Settings tile** (Ask Hermes), long-press app shortcuts (Ask Hermes, Alerts, Home controls), and **Share → Atlas** from any app to ask Hermes about a link or text.
 
 ## Install
 
@@ -46,20 +46,20 @@ Widgets refresh every 30 minutes, and right after anything you do in the app or 
 
 2. GitHub → repo **Settings → Secrets and variables → Actions → Secrets**: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`jarvis`), `ANDROID_KEY_PASSWORD` (the same as the store password unless you set another).
 3. **Actions → Android app → Run workflow**, tick **publish a GitHub release**. Open the release on your phone and install the APK. Allow "install unknown apps" for your browser when asked.
-4. Open Jarvis on the web → **Settings → Phones → Show pairing code**. In the app, tap **Scan pairing code**, or type the server address and code. Codes work once and expire after 10 minutes.
+4. Open Atlas on the web → **Settings → Phones → Show pairing code**. In the app, tap **Scan pairing code**, or type the server address and code. Codes work once and expire after 10 minutes.
 
 A release dispatch fails before Java/Gradle setup unless all four persistent signing secrets are present. Publishing also requires the persistent-signing output. Only non-release CI may use a throwaway key: fine to try it, but the next build will not install over it. This guard does not prove the key is valid; the actual build and APK signature verification must still pass.
 
-If you use `JARVIS_AUTH_MODE=proxy` (Authelia/Authentik in front), let requests with an `Authorization: Bearer jdv_…` header through to Jarvis for `/api/*`. The phone authenticates with its device token, not the proxy session. Pairing itself (`POST /api/devices/pair`) must also be reachable.
+If you use `JARVIS_AUTH_MODE=proxy` (Authelia/Authentik in front), let requests with an `Authorization: Bearer jdv_…` header through to Atlas for `/api/*`. The phone authenticates with its device token, not the proxy session. Pairing itself (`POST /api/devices/pair`) must also be reachable.
 
 ## Notifications (Firebase, once, about 5 minutes)
 
-Android only delivers notifications to a closed app through Firebase Cloud Messaging. Jarvis talks to FCM directly with no Firebase SDK on the server, and the APK carries no Firebase file: the app gets its Firebase settings from your server after pairing.
+Android only delivers notifications to a closed app through Firebase Cloud Messaging. Atlas talks to FCM directly with no Firebase SDK on the server, and the APK carries no Firebase file: the app gets its Firebase settings from your server after pairing.
 
 1. [console.firebase.google.com](https://console.firebase.google.com) → **Add project** (Analytics not needed).
 2. **Add app → Android**, package name `com.nickbolles.jarvis`. Download **google-services.json** and skip the SDK steps.
 3. **Project settings → Service accounts → Generate new private key** (a JSON file).
-4. Jarvis on the web → **Settings → Phones → Phone notifications**: paste both files and save. The service-account key is stored encrypted and never sent to phones. Env alternatives: `JARVIS_FCM_GOOGLE_SERVICES(_FILE)`, `JARVIS_FCM_SERVICE_ACCOUNT(_FILE)`.
+4. Atlas on the web → **Settings → Phones → Phone notifications**: paste both files and save. The service-account key is stored encrypted and never sent to phones. Env alternatives: `JARVIS_FCM_GOOGLE_SERVICES(_FILE)`, `JARVIS_FCM_SERVICE_ACCOUNT(_FILE)`.
 5. In the app: **Settings → Send a test**.
 
 Phone notifications follow the same rules as web push: categories, quiet hours (critical alerts bypass them), dedupe and escalation. Channels: Critical home alerts, Hermes needs you, Alerts, Status. Each can be tuned in Android settings. Notifications have **Mark handled** and open the right screen when tapped.

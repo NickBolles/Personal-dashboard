@@ -1,6 +1,6 @@
 /**
  * Client side of the AG-UI chat stream (Coordinators C1): AG-UI events from
- * server/agui/hermes.ts → the Jarvis `RunEvent`s the chat run reducer
+ * server/agui/hermes.ts → the Atlas `RunEvent`s the chat run reducer
  * (components/chat/useRunStream.ts) already understands. No CopilotKit; types
  * from `@ag-ui/core` only. Keep one `AguiReadState` per run (it survives
  * reconnects, so tool names stay known).
@@ -17,7 +17,7 @@ export const newAguiReadState = (): AguiReadState => ({ tools: new Map(), pendin
 const TERMINAL = ["completed", "failed", "cancelled", "interrupted"] as const;
 const CHOICES = ["once", "session", "always", "deny"] as const;
 
-/** Is this parsed SSE payload an AG-UI event (vs. a Jarvis RunEvent)? */
+/** Is this parsed SSE payload an AG-UI event (vs. an Atlas RunEvent)? */
 export function isAguiEvent(v: unknown): v is AGUIEvent {
   return !!v && typeof v === "object" && typeof (v as { type?: unknown }).type === "string" && /^[A-Z_]+$/.test((v as { type: string }).type);
 }

@@ -168,7 +168,7 @@ export function createLink(input: {
     .get() as EntityLink;
 }
 
-/** Unlinking only removes Jarvis' relationship record — never closes or deletes Paperclip work. */
+/** Unlinking only removes Atlas' relationship record — never closes or deletes Paperclip work. */
 export function deleteLink(id: string, user: CurrentUser, correlationId: string) {
   const link = getDb().select().from(schema.entityLinks).where(eq(schema.entityLinks.id, id)).get();
   // Only someone who can write to the conversation may unlink its issues; others get a plain 404.
@@ -203,7 +203,7 @@ export async function track(r: TrackRequest, user: CurrentUser, correlationId: s
     const backlink = config.publicOrigin ? `${config.publicOrigin}/chat/${encodeURIComponent(r.sessionId)}` : `Hermes session ${r.sessionId}`;
     issue = await PaperclipClient.createIssue(c, {
       title: r.title.trim(),
-      description: [r.description?.trim(), `Originated from Jarvis conversation: ${backlink}`].filter(Boolean).join("\n\n"),
+      description: [r.description?.trim(), `Originated from Atlas conversation: ${backlink}`].filter(Boolean).join("\n\n"),
       parentId,
       idempotencyKey: trackIdempotencyKey({ title: r.title, parentId }),
     });

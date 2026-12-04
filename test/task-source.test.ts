@@ -96,10 +96,10 @@ describe("source labels", () => {
     expect(
       sourceFilterOptions([
         { source: "skylight", sourceLabel: "Skylight · Chores" },
-        { source: "todos", sourceLabel: "Jarvis" },
+        { source: "todos", sourceLabel: "Atlas" },
         { source: "skylight", sourceLabel: "Skylight · Chores" },
       ]),
-    ).toEqual(["Jarvis", "Skylight · Chores"]);
+    ).toEqual(["Atlas", "Skylight · Chores"]);
   });
 });
 

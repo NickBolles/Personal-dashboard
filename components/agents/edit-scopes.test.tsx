@@ -8,7 +8,7 @@ afterEach(() => cleanup());
 
 const token: AgentTokenView = {
   id: "agt_1",
-  name: "Chief of staff",
+  name: "Atlas",
   profile: "chiefofstaff",
   scopes: ["work.read", "work.write", "conversations.file"],
   hint: "x7Qe",

@@ -4,7 +4,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.nickbolles.jarvis.data.AppGraph
 
-class JarvisMessagingService : FirebaseMessagingService() {
+class AtlasMessagingService : FirebaseMessagingService() {
     override fun onRegistered(token: String) {
         val graph = AppGraph.get(this)
         graph.launch { PushRegistrar.register(graph, token) }

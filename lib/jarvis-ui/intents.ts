@@ -7,7 +7,7 @@ import {
   ROW_ACTIONS,
   type ExternalIntent,
   type InlineIntent,
-  type JarvisSpec,
+  type AtlasSpec,
   type PropsOf,
   type RowAction,
 } from "./catalog";
@@ -180,7 +180,7 @@ export function suggestedAction(row: Row): RowAction | undefined {
  * Server-side binding check: does the stored spec offer this intent (exactly,
  * or within the bounds it declares)? Pure; `today` is the household's local date.
  */
-export function intentInSpec(spec: JarvisSpec, intent: Intent, today: string): boolean {
+export function intentInSpec(spec: AtlasSpec, intent: Intent, today: string): boolean {
   // Date bounds hold whichever component offered the intent (a model-written option included).
   const dates = [
     intent.kind === "todo.snooze" ? intent.date : undefined,

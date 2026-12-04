@@ -109,7 +109,7 @@ function stubFetch(routes: Record<string, (url: string, init: RequestInit) => Re
 const conversion = (o: Record<string, unknown> = {}) => ({
   id: 4242,
   slug: "jarvis-example",
-  name: "Jarvis (jarvis.example.com)",
+  name: "Atlas (jarvis.example.com)",
   owner: { login: "NickBolles", type: "User" },
   html_url: "https://github.com/apps/jarvis-example",
   client_id: "Iv1.synthetic",
@@ -124,7 +124,7 @@ async function createApp(o: Record<string, unknown> = {}) {
   const start = await call(manifestRoute.POST as H, {
     method: "POST",
     path: "/api/github/app/manifest",
-    body: { name: "Jarvis (jarvis.example.com)", target: "user" },
+    body: { name: "Atlas (jarvis.example.com)", target: "user" },
   });
   expect(start.status).toBe(200);
   const { action } = (await start.json()) as { action: string };
@@ -195,9 +195,9 @@ describe("GitHub App rules (pure)", () => {
   });
 
   it("builds the read-only manifest and posts it to the user or org page", () => {
-    const m = buildManifest("https://jarvis.example.com", "Jarvis (jarvis.example.com)");
+    const m = buildManifest("https://jarvis.example.com", "Atlas (jarvis.example.com)");
     expect(m).toMatchObject({
-      name: "Jarvis (jarvis.example.com)",
+      name: "Atlas (jarvis.example.com)",
       url: "https://jarvis.example.com",
       public: true,
       redirect_url: "https://jarvis.example.com/api/github/app/callback",
@@ -208,7 +208,7 @@ describe("GitHub App rules (pure)", () => {
     expect(Object.keys(m.default_permissions).sort()).toEqual(["actions", "checks", "issues", "metadata", "pull_requests", "statuses"]);
     expect(manifestAction("user", undefined, "s1")).toBe("https://github.com/settings/apps/new?state=s1");
     expect(manifestAction("org", "momentumbets", "s/2")).toBe("https://github.com/organizations/momentumbets/settings/apps/new?state=s%2F2");
-    expect(defaultAppName("https://jarvis.example.com")).toBe("Jarvis (jarvis.example.com)");
+    expect(defaultAppName("https://jarvis.example.com")).toBe("Atlas (jarvis.example.com)");
     expect(defaultAppName("https://a-very-long-hostname.subdomain.example.com").length).toBeLessThanOrEqual(34);
   });
 
@@ -296,11 +296,11 @@ describe("manifest flow (API)", () => {
     expect((await call(manifestRoute.POST as H, { method: "POST", body: { name: "x".repeat(35), target: "user" } })).status).toBe(400);
     expect((await call(manifestRoute.POST as H, { method: "POST", body: { name: "J", target: "org" } })).status).toBe(400);
 
-    const res = await call(manifestRoute.POST as H, { method: "POST", body: { name: "Jarvis (home)", target: "org", org: "momentumbets" } });
+    const res = await call(manifestRoute.POST as H, { method: "POST", body: { name: "Atlas (home)", target: "org", org: "momentumbets" } });
     const { action, manifest } = (await res.json()) as { action: string; manifest: string };
     expect(action).toMatch(/^https:\/\/github\.com\/organizations\/momentumbets\/settings\/apps\/new\?state=[\w-]{40,}$/);
     expect(JSON.parse(manifest)).toMatchObject({
-      name: "Jarvis (home)",
+      name: "Atlas (home)",
       url: "https://jarvis.example.com",
       redirect_url: "https://jarvis.example.com/api/github/app/callback",
       hook_attributes: { url: "https://jarvis.example.com/api/work/github/webhook" },
@@ -341,7 +341,7 @@ describe("manifest flow (API)", () => {
       allowlist: ["nickbolles"],
       allowlistIsDefault: true,
     });
-    expect(JSON.parse(settings).appSetup).toMatchObject({ defaultName: "Jarvis (jarvis.example.com)", https: true });
+    expect(JSON.parse(settings).appSetup).toMatchObject({ defaultName: "Atlas (jarvis.example.com)", https: true });
     expect(secretsIn(JSON.stringify(recentAudit(500)))).toEqual([]);
     for (const spy of logs) expect(secretsIn(JSON.stringify(spy.mock.calls))).toEqual([]);
 
@@ -556,7 +556,7 @@ describe("webhooks with the App secret", () => {
 
     // A linked PR changes via an App delivery; evil-corp's deliveries are ignored.
     const u = me();
-    const area = store.createItem(u, { kind: "area", title: "Jarvis" }, cid);
+    const area = store.createItem(u, { kind: "area", title: "Atlas" }, cid);
     const item = store.createItem(u, { kind: "thread", title: "App flow", parentId: area.id }, cid);
     const link = await store.addLink(u, item.id, { kind: "github_pr", url: "https://github.com/NickBolles/jarvis/pull/7" }, cid);
     const evilLink = await store.addLink(u, item.id, { kind: "github_pr", url: "https://github.com/evil-corp/jarvis/pull/7", role: "reference" }, cid);
@@ -635,7 +635,7 @@ describe("connect an existing App", () => {
     const token = new Headers(init.headers).get("authorization")!.slice(7);
     const claims = verifyJwt(token, publicKey);
     return claims && claims.iss === String(id)
-      ? Response.json({ id, slug: "jarvis-work-nickbolles", name: "Jarvis Work", owner: { login: "NickBolles", type: "User" }, client_id: "Iv1.synthetic" })
+      ? Response.json({ id, slug: "jarvis-work-nickbolles", name: "Atlas Work", owner: { login: "NickBolles", type: "User" }, client_id: "Iv1.synthetic" })
       : Response.json({ message: "A JSON web token could not be decoded" }, { status: 401 });
   };
 
@@ -711,7 +711,7 @@ describe("connect an existing App", () => {
       res.setHeader("content-type", "application/json");
       if (!claims || claims.iss !== "4242" || req.method !== "GET") return res.writeHead(401).end("{}");
       if (req.url === "/app")
-        return res.end(JSON.stringify({ id: 4242, slug: "jarvis-work-nickbolles", name: "Jarvis Work", owner: { login: "NickBolles", type: "User" } }));
+        return res.end(JSON.stringify({ id: 4242, slug: "jarvis-work-nickbolles", name: "Atlas Work", owner: { login: "NickBolles", type: "User" } }));
       if (req.url?.startsWith("/app/installations"))
         return res.end(
           JSON.stringify([

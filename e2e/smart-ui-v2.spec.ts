@@ -6,10 +6,10 @@ import { openPrismChat, stubPrismV2 } from "./fixtures/smart-v2";
 test("Prismv2 weekly dynamic line → sheet → form → confirm Apply → Undo", async ({ page }) => {
   const read = await stubPrismV2(page);
   await page.goto("/more");
-  const tray = page.getByRole("button", { name: "Chief of staff", exact: true });
+  const tray = page.getByRole("button", { name: "Atlas", exact: true });
   await expect(tray).toContainText("Weekly review");
   await tray.click();
-  const sheet = page.getByRole("dialog", { name: "Chief of staff", exact: true });
+  const sheet = page.getByRole("dialog", { name: "Atlas", exact: true });
   await expect(sheet.getByRole("heading", { name: "Prismv2 weekly review" })).toBeVisible();
   await sheet.getByLabel("How did the week go?", { exact: false }).selectOption("4");
   await sheet.getByLabel("Top 3 for next week", { exact: false }).fill("Prismv2 polish the fixture");
@@ -47,7 +47,7 @@ test("Prismv2 dynamic card sheet is WCAG 2.2 AA and reflows at 320px / 200% text
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/more");
   // Open the tray only once the dynamic line has loaded: an earlier tap opens the sheet on Chat.
-  const tray = page.getByRole("button", { name: "Chief of staff", exact: true });
+  const tray = page.getByRole("button", { name: "Atlas", exact: true });
   await expect(tray).toContainText("Weekly review");
   await tray.click();
   await expect(page.getByTestId("dynamic-card")).toBeVisible();
@@ -57,8 +57,8 @@ test("Prismv2 dynamic card sheet is WCAG 2.2 AA and reflows at 320px / 200% text
   await expectNoHorizontalOverflow(page);
   expect(await page.getByTestId("dynamic-card").evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await page.getByRole("button", { name: "Not now", exact: true }).click();
-  await page.getByRole("button", { name: "Close Chief of staff", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Chief of staff", exact: true })).not.toContainText("Weekly review");
+  await page.getByRole("button", { name: "Close Atlas", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Atlas", exact: true })).not.toContainText("Weekly review");
   await page.reload();
-  await expect(page.getByRole("button", { name: "Chief of staff", exact: true })).not.toContainText("Weekly review");
+  await expect(page.getByRole("button", { name: "Atlas", exact: true })).not.toContainText("Weekly review");
 });

@@ -2,7 +2,7 @@ import type { SessionSummary } from "@/lib/hermes";
 
 /**
  * Hermes delegate_task children: a session with a Hermes parent whose source is `subagent`, or
- * (webui-run delegations) a derived title starting "Subagent:". Jarvis forks also carry a parent
+ * (webui-run delegations) a derived title starting "Subagent:". Atlas forks also carry a parent
  * but get it from session_meta, never from Hermes' `parent_session_id`, so they never match.
  */
 export function isSubagentSession(s: Pick<SessionSummary, "parentSessionId" | "source" | "title">) {

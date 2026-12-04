@@ -3,7 +3,7 @@
 //   GET /repos/:o/:r/commits/:sha/check-suites, /repos/:o/:r/commits/:sha/status
 //   GitHub App: POST /app-manifests/:code/conversions (no auth), GET /app/installations (App JWT, RS256 verified),
 //   POST /app/installations/:id/access_tokens (App JWT), GET /installation/repositories (installation token).
-//   Those two POSTs are the only non-GET calls Jarvis may make; anything else non-GET is a 405.
+//   Those two POSTs are the only non-GET calls Atlas may make; anything else non-GET is a 405.
 // Tokens: MOCK_GITHUB_TOKENS below, plus minted installation tokens. Control plane (no auth):
 //   POST /github/__mock/pr     {owner, repo, number, state, merged, title, sha}
 //   POST /github/__mock/issue  {owner, repo, number, state, title, assignee}
@@ -132,7 +132,7 @@ export function createGithub() {
       if (!pending) return json(res, 404, { message: "Not Found" });
       state.manifests.delete(m[1]); // single use
       const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
-      const name = pending.manifest?.name ?? "Jarvis";
+      const name = pending.manifest?.name ?? "Atlas";
       const slug = name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
@@ -183,7 +183,7 @@ export function createGithub() {
         permissions: state.app.manifest?.default_permissions ?? {},
       });
     }
-    if (req.method !== "GET") return json(res, 405, { message: "Jarvis only reads from GitHub" });
+    if (req.method !== "GET") return json(res, 405, { message: "Atlas only reads from GitHub" });
     const instId = state.instTokens.get(token);
     const inst = instId ? state.installations.find((i) => i.id === instId) : null;
     if (path === "/installation/repositories") {

@@ -105,7 +105,7 @@ export function triageViewsForInbox(userId: string, entries: { id: string; triag
         id: e.id,
         inboxId: e.id,
         state: "failed",
-        summary: "Jarvis couldn't triage this capture.",
+        summary: "Atlas couldn't triage this capture.",
         itemId: null,
         decisionRef: null,
         runRef: null,
@@ -127,7 +127,7 @@ export function triageForItem(userId: string, itemId: string): CaptureTriageView
   return r && r.state !== "skipped" ? toView(r) : null;
 }
 
-/** Whether a suggestion row has a "Do it" (a low-risk action Jarvis can run once the owner confirms). */
+/** Whether a suggestion row has a "Do it" (a low-risk action Atlas can run once the owner confirms). */
 export function canApply(r: Row): boolean {
   if (r.state !== "suggested") return false;
   const a = readPlan(r).action;

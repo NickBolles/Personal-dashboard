@@ -7,7 +7,7 @@ import { PROFILE_NAME_RE } from "@/lib/agents";
 export const dynamic = "force-dynamic";
 
 /**
- * Sessions on one Hermes profile that Jarvis doesn't track yet (Adopt existing chat).
+ * Sessions on one Hermes profile that Atlas doesn't track yet (Adopt existing chat).
  * `?profile=` picks the agent; without it, `?itemId=` defaults to that area's agent mode.
  * Also returns the profiles that have a route, so the picker never offers an unreachable one.
  */

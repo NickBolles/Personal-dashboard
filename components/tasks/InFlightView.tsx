@@ -115,7 +115,7 @@ export function AddTask({ channelId, onAdded }: { channelId?: string; onAdded?: 
       />
       {channelId ? null : (
         <SelectPicker
-          label="Channel"
+          label="Area"
           value={target}
           options={channels.map((c) => ({ value: c.id, label: c.title }))}
           onChange={(value) => {

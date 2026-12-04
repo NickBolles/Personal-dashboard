@@ -17,7 +17,7 @@ type TestResult = { profile: string; served: boolean; authorized: boolean; messa
 /**
  * Settings → Agents (admin): which Hermes profile answers in each area.
  * Hermes serves named profiles at `<Hermes URL>/p/<profile>` with their own key;
- * the key lives in the Jarvis secrets env file, and only its env var name is stored here.
+ * the key lives in the Atlas secrets env file, and only its env var name is stored here.
  */
 export function AgentsSettingsView() {
   const qc = useQueryClient();
@@ -116,7 +116,7 @@ export function AgentsSettingsView() {
       <Card>
         <SectionHeader label="Profile routes" count={q.data.routes.length} />
         <p className="mb-2 text-sm text-muted">
-          Each profile needs its own Hermes API key. Put it in the Jarvis secrets env file as the variable below (it never goes in the database), then recreate
+          Each profile needs its own Hermes API key. Put it in the Atlas secrets env file as the variable below (it never goes in the database), then recreate
           the container.
         </p>
         {q.data.routes.length ? (

@@ -15,12 +15,12 @@ import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
- * Firebase is configured at runtime from the Jarvis server (Settings → Phones
+ * Firebase is configured at runtime from the Atlas server (Settings → Phones
  * → Firebase on the web), so the APK carries no google-services.json and works
- * with anyone's Jarvis. Registration sends the FCM token to /api/devices/me.
+ * with anyone's Atlas. Registration sends the FCM token to /api/devices/me.
  */
 object PushRegistrar {
-    private const val TAG = "JarvisPush"
+    private const val TAG = "AtlasPush"
 
     fun initFirebase(context: Context, c: PushConfig): Boolean = runCatching {
         val existing = FirebaseApp.getApps(context).firstOrNull { it.name == FirebaseApp.DEFAULT_APP_NAME }
@@ -58,7 +58,7 @@ object PushRegistrar {
             freshToken?.let { graph.store.saveFcmToken(it) }
             val token = freshToken ?: graph.store.fcmToken()
             if (token == null) {
-                // Firebase answers through JarvisMessagingService.onRegistered, which calls back here.
+                // Firebase answers through AtlasMessagingService.onRegistered, which calls back here.
                 FirebaseMessaging.getInstance().register().await()
                 return
             }

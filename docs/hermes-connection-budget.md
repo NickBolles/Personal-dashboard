@@ -14,9 +14,9 @@ Two things used to break chat sends (Nov 2026):
   requests in the same second. 8–13 of them got 429 each time, and a person creating a chat in
   that second got "Hermes returned 429: max connections reached: 10".
 - **Streams hold a slot for the whole run.** Every open chat, rail or tray watching a run kept its
-  own upstream SSE connection, even in hidden tabs, and Jarvis allowed 16 of them.
+  own upstream SSE connection, even in hidden tabs, and Atlas allowed 16 of them.
 
-## What Jarvis does
+## What Atlas does
 
 `server/http/hermes-budget.ts` is a per-process budget every Hermes request goes through
 (`integrations/hermes/client.ts` `call()`):
@@ -48,7 +48,7 @@ values count as unset.
   watcher leaves.
 - **Queued, not failed.** When the stream budget is full the relay waits for a slot and sends
   `run.queued` with `reason: "connections"`; the chat shows "Queued — your message was sent.
-  Jarvis is waiting for a free Hermes connection …" until events flow.
+  Atlas is waiting for a free Hermes connection …" until events flow.
 - **One browser stream per run, per page.** Every reader of a run on a page (`useRunStream`) shares
   one `EventSource` and one run state (`lib/client/run-streams.ts`): a second pane showing the same
   run joins the stream that is already open and gets what has arrived so far. The stream closes 1 s
@@ -56,14 +56,14 @@ values count as unset.
 - **Hidden tabs let go.** A tab hidden for 30 s closes its run stream and resumes from the last
   event when it is visible again (`lib/client/run-streams.ts`).
 
-The budget is per Jarvis process. Other clients of the same Traefik host (anything on the LAN using
+The budget is per Atlas process. Other clients of the same Traefik host (anything on the LAN using
 `hermes-api.ai.nickbolles.com`) share the proxy's 10 slots and are outside it.
 
-## Owner levers (not applied by Jarvis)
+## Owner levers (not applied by Atlas)
 
 - Raise or scope the Traefik limit (`/mnt/user/appdata/traefik-v3/fileConfig.yml`,
   `http.middlewares.hermes-api-inflight.inFlightReq`), e.g. `amount: 32` plus
   `sourceCriterion.ipStrategy` so one client can't starve the others.
-- Or point Jarvis's Hermes base URL at the LAN address (`http://192.168.1.250:8642`), which skips
+- Or point Atlas's Hermes base URL at the LAN address (`http://192.168.1.250:8642`), which skips
   Traefik's limits entirely; Hermes' own `gateway.api_server.max_concurrent_runs` (default 10)
   still caps concurrent agent runs.

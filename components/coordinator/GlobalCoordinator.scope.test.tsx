@@ -108,11 +108,11 @@ async function mount() {
       <GlobalCoordinator />
     </QueryClientProvider>,
   );
-  // The tray's quick actions appear once the Chief of staff area has loaded.
+  // The tray's quick actions appear once Atlas area has loaded.
   await screen.findByRole("button", { name: "Quick action (tray)" });
 }
-const openSheet = () => fireEvent.click(screen.getByRole("button", { name: "Chief of staff" }));
-const closeSheet = () => fireEvent.click(screen.getByRole("button", { name: "Close Chief of staff sheet" }));
+const openSheet = () => fireEvent.click(screen.getByRole("button", { name: "Atlas" }));
+const closeSheet = () => fireEvent.click(screen.getByRole("button", { name: "Close Atlas sheet" }));
 const chip = () => screen.getByTestId("chip").textContent;
 const draft = () => screen.getByTestId("draft").textContent;
 const askAboutR40 = () => fireEvent.click(screen.getByRole("button", { name: "Ask about R-40" }));

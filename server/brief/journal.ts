@@ -4,7 +4,7 @@ import { getDb, schema } from "@/server/db";
 import { addDays } from "@/lib/time";
 
 /**
- * Check-in journal: Jarvis only ever held today's Daily Compass answer (one
+ * Check-in journal: Atlas only ever held today's Daily Compass answer (one
  * snapshot, overwritten each day). The brief needs to look back ("yesterday you
  * named X as today's one thing"), so each day's validated answer is copied here
  * when it is read. Nothing is invented: only what the check-in recorded.

@@ -60,7 +60,7 @@ import { useCoordinatorRuns } from "@/components/coordinator/running/useCoordina
 
 import type { ConversationListResponse } from "@/lib/work";
 import { parseUserMessage, splitAttachedContext } from "@/lib/chat/display";
-// PR A (pinned Chief of staff thread): thread switcher, paging, live decisions and questionnaire replies.
+// PR A (pinned Atlas thread): thread switcher, paging, live decisions and questionnaire replies.
 import { ThreadBar, usePinThread } from "@/components/coordinator/thread/ThreadBar";
 import { EarlierThreads } from "@/components/coordinator/thread/EarlierThreads";
 import { isOpsConversation } from "@/lib/coordinator/thread";
@@ -130,7 +130,7 @@ export function CoordinatorThread({
   onAnswer?: (scope: ComposeScope, text: string, confirmed: boolean) => Promise<boolean>;
   info: CoordinatorResponse;
   compact?: boolean;
-  /** Who the owner is talking to, as shown on replies ("Chief of staff" in the global rail). */
+  /** Who the owner is talking to, as shown on replies ("Atlas" in the global rail). */
   name?: string;
   context?: PageContext | null;
   /** The owner turned this page's context off (it can be shared again). */
@@ -145,7 +145,7 @@ export function CoordinatorThread({
   onDraft?: (text: string) => void;
   /**
    * Which thread the panel is on, when the host keeps it (as it keeps the draft). The phone sheet unmounts this
-   * component when it closes: without the host's copy it would reopen on the Chief of staff thread with a draft
+   * component when it closes: without the host's copy it would reopen on Atlas thread with a draft
    * that was written for another one.
    */
   selection?: ThreadSelection;
@@ -235,7 +235,7 @@ export function CoordinatorThread({
   });
   // Excluded areas fetch nothing at all.
   const smartSettings = useSmartSettings(!d.excluded);
-  /** An earlier thread is open in the panel (not the Chief of staff thread). */
+  /** An earlier thread is open in the panel (not Atlas thread). */
   const viewingEarlier = !!sessionId && !!d.sessionId && sessionId !== d.sessionId && !fresh;
   const pathname = usePathname();
   const quickActions = useQuickActions(!d.excluded);
@@ -379,7 +379,7 @@ export function CoordinatorThread({
       .then((s) => {
         setSessionId(s.id);
         setFresh(false);
-        // A thread the panel starts is the Chief of staff thread from now on.
+        // A thread the panel starts is Atlas thread from now on.
         pinThread.mutate(s.id);
         return s.id;
       })
@@ -412,7 +412,7 @@ export function CoordinatorThread({
   };
   const [chips, setChips] = useState<ContextChip[]>([]);
   const [sheet, setSheet] = useState(false);
-  /** Opens a thread in the panel: an earlier one by id, or (null) the Chief of staff thread itself. */
+  /** Opens a thread in the panel: an earlier one by id, or (null) Atlas thread itself. */
   const openThread = (id: string | null) => {
     // Attachments and context picked for one thread never ride along to another.
     if (attachments.drafts.length) attachments.clear();
@@ -468,7 +468,7 @@ export function CoordinatorThread({
         }
       }
       toast(notice ?? sentText, notice ? "warn" : undefined);
-      // The owner's first message in the thread the panel picked makes it the pinned Chief of staff thread.
+      // The owner's first message in the thread the panel picked makes it the pinned Atlas thread.
       if (!d.pinned && !viewingEarlier && target === d.sessionId && !pinThread.isPending) pinThread.mutate(target);
       void qc.invalidateQueries({ queryKey: ["session", target] });
       void qc.invalidateQueries({ queryKey: ["work", "coordinator"] });
@@ -985,7 +985,7 @@ export function CoordinatorThread({
                 : running
                   ? undefined
                   : compact
-                    ? `Ask ${name === "Coordinator" ? "the coordinator" : "your " + name.toLowerCase()}…`
+                    ? `Ask ${name === "Coordinator" ? "the coordinator" : name === "Atlas" ? "Atlas" : "your " + name.toLowerCase()}…`
                     : "Ask the coordinator…"
             }
             // A run in flight takes the words as guidance, as on the chat page. Stop stays on the run's own row, where

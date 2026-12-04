@@ -35,12 +35,12 @@ describe("coordinator parity (server)", () => {
 
   it("a conversation filed directly under an area gets the coordinator brief with its session id; deeper chats get only the delegation rule", () => {
     const area = store.createItem(owner, { kind: "area", title: "General Dev" }, cid);
-    const project = store.createItem(owner, { kind: "project", title: "Jarvis", parentId: area.id }, cid);
+    const project = store.createItem(owner, { kind: "project", title: "Atlas", parentId: area.id }, cid);
     store.placeConversation(owner, { sessionId: "api_coord", parentId: area.id, title: "General Dev coordinator" }, cid);
     store.placeConversation(owner, { sessionId: "api_deep", parentId: project.id, title: "Deep chat" }, cid);
     const noTools = filedChatContext(owner, "api_coord", "devchief")!;
     expect(noTools).toContain("You are the General Dev coordinator");
-    expect(noTools).toContain("Jarvis conversation id: api_coord");
+    expect(noTools).toContain("Atlas conversation id: api_coord");
     expect(noTools).toContain("**Next action:**");
     expect(noTools).not.toContain("**Current state:**");
     expect(noTools).toContain("never claim you changed anything");
@@ -55,7 +55,7 @@ describe("coordinator parity (server)", () => {
     expect(withTools).toContain("D-n");
     expect(withTools).toContain("jarvis_run_event");
     const deep = filedChatContext(owner, "api_deep", "devchief")!;
-    expect(deep).not.toContain("coordinator in Jarvis");
+    expect(deep).not.toContain("coordinator in Atlas");
     expect(deep).toContain("If you dispatch sub-agents with delegate_task");
   });
 
@@ -340,13 +340,13 @@ describe("coordinator parity (server)", () => {
     const area = store.createItem(owner, { kind: "area", title: "Truncated" }, cid);
     store.placeConversation(owner, { sessionId: "api_tr", parentId: area.id, title: "Truncated coordinator" }, cid);
     const at = "2026-11-06T16:41:20.000Z";
-    const goalA = "Resume owning Jarvis Phase 2 implementation from the handoff and ship the board";
+    const goalA = "Resume owning Atlas Phase 2 implementation from the handoff and ship the board";
     const goalB = "Review the Phase 2 board for regressions and post findings on the PR";
     const a = sub("sa-0-53892b77", "running", { delegationId: "deleg_t", subagentId: "sa-0-53892b77", title: goalA, startedAt: at, updatedAt: at });
     const b = sub("sa-1-ff85b8a7", "running", { delegationId: "deleg_t", subagentId: "sa-1-ff85b8a7", title: goalB, startedAt: at, updatedAt: at });
     const child = (id: string, title: string, end: string) =>
       sub(id, "unknown", { delegationId: null, childSessionId: id, title, startedAt: "2026-11-06T16:41:23.000Z", endedAt: end, updatedAt: end });
-    const ca = child("20261106_164123_0e04e3", "Subagent: Resume owning Jarvis Phase 2 implementation…", "2026-11-06T18:02:00.000Z");
+    const ca = child("20261106_164123_0e04e3", "Subagent: Resume owning Atlas Phase 2 implementation…", "2026-11-06T18:02:00.000Z");
     const cb = child("20261106_164123_451eb3", "Subagent: Review the Phase 2 board for regressi...", "2026-11-06T17:30:00.000Z");
     syncDelegatedRuns(owner, "api_tr", "devchief", [a, b, ca, cb], new Date("2026-11-09T01:00:00Z"));
     expect(
@@ -360,9 +360,9 @@ describe("coordinator parity (server)", () => {
   });
 
   it("a truncated title shared by two dispatches pairs neither by title; a too-short prefix never matches", () => {
-    expect(sameTaskTitle("Subagent: Resume owning Jarvis…", "Resume owning Jarvis Phase 2")).toBe(true);
-    expect(sameTaskTitle("Subagent: Resume…", "Resume owning Jarvis Phase 2")).toBe(false);
-    expect(sameTaskTitle("Subagent: Resume owning Jarvis", "Resume owning Jarvis Phase 2")).toBe(false);
+    expect(sameTaskTitle("Subagent: Resume owning Atlas…", "Resume owning Atlas Phase 2")).toBe(true);
+    expect(sameTaskTitle("Subagent: Resume…", "Resume owning Atlas Phase 2")).toBe(false);
+    expect(sameTaskTitle("Subagent: Resume owning Atlas", "Resume owning Atlas Phase 2")).toBe(false);
     expect(sameTaskTitle("Subagent: Task B", "task b")).toBe(true);
     const area = store.createItem(owner, { kind: "area", title: "Ambiguous" }, cid);
     store.placeConversation(owner, { sessionId: "api_am", parentId: area.id, title: "Ambiguous coordinator" }, cid);

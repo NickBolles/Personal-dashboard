@@ -1,6 +1,6 @@
 # Capture AI triage
 
-Owner request (2026-11-12): every capture is looked at by AI to see whether Jarvis can resolve it.
+Owner request (2026-11-12): every capture is looked at by AI to see whether Atlas can resolve it.
 
 ## Pipeline
 
@@ -15,18 +15,18 @@ Owner request (2026-11-12): every capture is looked at by AI to see whether Jarv
 
 | Outcome            | When                                                                                                                                                  | What happens                                                                                                                                                                                                                                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Done (auto)        | low-risk + reversible + confidence ≥ 0.75 + allowed: Skylight list add, Skylight calendar event (date AND time, or all-day), Jarvis to-do             | Done through the existing write paths (`runSkylightWrite` + `recordWrite` = same audit/Undo as UI writes, 12 writes/min; `createItem`/`updateItem`), inside `withVia("agent:<profile>")`. The capture becomes a **ready_to_settle** item "Done: added “X” to Groceries on Skylight" with Undo (24 h) and Correct. Never settled. |
-| Needs you          | something essential is missing (an appointment without a date/time)                                                                                   | The capture becomes an item with ONE D-n decision (choices: add it to a Skylight to-do list, keep it as a Jarvis to-do; never a guessed date). Answering a choice runs it (owner consent).                                                                                                                                       |
+| Done (auto)        | low-risk + reversible + confidence ≥ 0.75 + allowed: Skylight list add, Skylight calendar event (date AND time, or all-day), Atlas to-do              | Done through the existing write paths (`runSkylightWrite` + `recordWrite` = same audit/Undo as UI writes, 12 writes/min; `createItem`/`updateItem`), inside `withVia("agent:<profile>")`. The capture becomes a **ready_to_settle** item "Done: added “X” to Groceries on Skylight" with Undo (24 h) and Correct. Never settled. |
+| Needs you          | something essential is missing (an appointment without a date/time)                                                                                   | The capture becomes an item with ONE D-n decision (choices: add it to a Skylight to-do list, keep it as an Atlas to-do; never a guessed date). Answering a choice runs it (owner consent).                                                                                                                                       |
 | Suggested          | risky or outside the allowlist: devices (HA), messages, purchases, finance, deletes; or triage-only mode / allowlist off / low confidence / back-fill | Shown on the inbox row only; nothing is done. Low-risk suggestions get "Do it" (owner confirm); risky ones never.                                                                                                                                                                                                                |
 | (left as captured) | a note/idea, or auto-handle off                                                                                                                       | The existing one-tap filing suggestion stays.                                                                                                                                                                                                                                                                                    |
 
 Every outcome that changes something registers an agent run (R-n, `delegationId capture:<inboxId>`), so it shows in
-Activity and Chief of staff Running/Changes. Failures leave the capture as captured with "Triage failed · Retry".
+Activity and Atlas Running/Changes. Failures leave the capture as captured with "Triage failed · Retry".
 
 ## Owner controls
 
 Settings → AI → Captures: **Auto-handle captures** (default on), **Triage only, never act**, allowlist chips
-(Skylight list items, Skylight calendar events, Jarvis to-dos). Stored in `ai.settings.capture.actions`
+(Skylight list items, Skylight calendar events, Atlas to-dos). Stored in `ai.settings.capture.actions`
 (absent = defaults). Per-area **Exclude from AI** is honoured (excluded areas are never destinations and captures
 filed into them are skipped); credential-looking captures are never sent; HA rules unchanged.
 

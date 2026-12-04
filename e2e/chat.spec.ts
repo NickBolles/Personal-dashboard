@@ -128,7 +128,7 @@ test("the Send button sends a multi-line message", async ({ page }) => {
   await expect(page.getByText(/Got it: "button first/)).toBeVisible({ timeout: 15_000 });
 });
 
-test("a message with a Jarvis chat URL and the word token sends (no false credential block)", async ({ page }) => {
+test("a message with an Atlas chat URL and the word token sends (no false credential block)", async ({ page }) => {
   await page.goto("/chat/sess_morning");
   const composer = page.getByLabel("Message Hermes");
   await composer.fill("Fix the issues blocking this. Chat token expired again https://jarvis.nickbolles.com/chat/api_1794067488_cb8ce8e2");

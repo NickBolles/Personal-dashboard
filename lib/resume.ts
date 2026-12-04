@@ -6,7 +6,7 @@
  * One list of what the owner can pick up: agent runs in flight (running / waiting / stalled /
  * failed in the last 24 h), recent conversations by last activity with their Areas path, and
  * the Unfiled bucket. Every row has exactly one primary "Resume" target (`href`).
- * Reads only Jarvis's own data (conversation index, work items, agent runs): never Hermes live.
+ * Reads only Atlas's own data (conversation index, work items, agent runs): never Hermes live.
  */
 import type { RunLive } from "@/lib/agent-runs";
 

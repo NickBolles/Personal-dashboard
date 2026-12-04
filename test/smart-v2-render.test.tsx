@@ -5,10 +5,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
 import { BatchedAnswers } from "@/components/smart/AnswerBatch";
 import { SmartSurface } from "@/components/smart/SmartSurface";
-import type { JarvisSpec } from "@/lib/jarvis-ui/catalog";
+import type { AtlasSpec } from "@/lib/jarvis-ui/catalog";
 import type { AppliedEntry, SurfaceView } from "@/lib/jarvis-ui/types";
 
-const matrix: JarvisSpec = {
+const matrix: AtlasSpec = {
   v: 1,
   catalog: "jarvis-ui@1",
   root: "r",
@@ -30,7 +30,7 @@ const matrix: JarvisSpec = {
     },
   },
 };
-const form: JarvisSpec = {
+const form: AtlasSpec = {
   v: 1,
   catalog: "jarvis-ui@1",
   root: "r",
@@ -50,7 +50,7 @@ const form: JarvisSpec = {
 };
 let view: SurfaceView;
 let post: MockInstance<typeof api.post>;
-function mount(spec: JarvisSpec, session = "iris-live", batch = false) {
+function mount(spec: AtlasSpec, session = "iris-live", batch = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
@@ -132,7 +132,7 @@ describe("v2 live surface", () => {
     const first = mount(form);
     const next = await screen.findByLabelText("Next week (required)");
     await waitFor(() => expect((next as HTMLTextAreaElement).disabled).toBe(false));
-    expect(screen.getByText("proposed · from Jarvis data, editable")).toBeTruthy();
+    expect(screen.getByText("proposed · from Atlas data, editable")).toBeTruthy();
     fireEvent.change(next, { target: { value: "Iris next one\nIris next two" } });
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
     await waitFor(() => expect(view.state.pending).toBe(2));

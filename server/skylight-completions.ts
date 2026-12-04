@@ -6,7 +6,7 @@ import { newId } from "@/server/crypto";
 import type { SourceData } from "@/integrations/types";
 
 /**
- * Persist the completed chores of a fresh Skylight read and stamp each card with the time Jarvis
+ * Persist the completed chores of a fresh Skylight read and stamp each card with the time Atlas
  * first saw it completed (Skylight only gives the date). The snapshot is replaced on every sync,
  * so without this a completion would have no time and no history (Activity, Home trend).
  * `prevPayload` is the last snapshot: an action that was open there is an open → done transition.

@@ -1,5 +1,5 @@
 /**
- * Modules: each tool Jarvis connects to (Hermes, Todos, Skylight, Home
+ * Modules: each tool Atlas connects to (Hermes, Todos, Skylight, Home
  * Assistant, Finance…) declares the capabilities people can be granted and
  * sensible defaults per role. Navigation, Home sources, search, "Ask about…"
  * context and API checks are all derived from these, on the web and the phone.

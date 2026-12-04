@@ -11,7 +11,7 @@ import { DEFAULT_AGENT_SETTINGS, agentSettingsSchema, PROFILE_NAME_RE, type Agen
  *
  * Hermes multiplexes named profiles on one API server under `/p/<profile>/`,
  * each with its own profile-scoped API_SERVER_KEY. A route here names the env
- * var holding that key (Jarvis secrets env file); the key itself is never stored
+ * var holding that key (Atlas secrets env file); the key itself is never stored
  * in the database or sent to the browser.
  */
 

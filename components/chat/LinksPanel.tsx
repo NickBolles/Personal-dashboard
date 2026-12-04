@@ -19,7 +19,7 @@ export function usePanelLinks(sessionId: string, timeline: TimelineItem[], readO
     queryKey: key,
     queryFn: () => api.get<{ links: PanelLink[] }>(`/api/hermes/sessions/${encodeURIComponent(sessionId)}/links-panel`),
     staleTime: 15_000,
-    // A thread that has not started yet (the Chief of staff panel before its first message) has nothing to read.
+    // A thread that has not started yet (Atlas panel before its first message) has nothing to read.
     enabled: !!sessionId,
   });
   const seen = useMemo(() => extractLinks(timeline), [timeline]);

@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2749d8"/>
-  <circle cx="256" cy="256" r="148" fill="none" stroke="#ffffff" stroke-width="28" opacity="0.35"/>
-  <path d="M300 150v150c0 44-30 72-74 72-30 0-54-14-66-38" fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="352" cy="164" r="22" fill="#ffffff"/>
+  <rect width="512" height="512" rx="112" fill="#3a54d6"/>
+  <g id="glyph">
+    <path d="M112 372 Q256 20 400 372" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round"/>
+    <path d="M172 300H340" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" opacity="0.55"/>
+    <circle cx="384" cy="142" r="30" fill="#ffffff"/>
+  </g>
 </svg>

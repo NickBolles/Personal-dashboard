@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Suggestions (task threads H1-H8, docs/home-priorities.md): a coordinator's idea for its channel, drawn on the
- * agent surface. The owner Starts or Sends it with their own tap; Jarvis never applies one by itself.
+ * agent surface. The owner Starts or Sends it with their own tap; Atlas never applies one by itself.
  */
 
 /** Open per channel (H3); a sixth replaces the weakest. */
@@ -22,7 +22,7 @@ export type Suggestion = {
   id: string;
   channelId: string;
   channelTitle: string;
-  /** "Home coordinator suggests", "Chief of staff suggests" */
+  /** "Home coordinator suggests", "Atlas suggests" */
   who: string;
   topic: string;
   act: SuggestionAct;

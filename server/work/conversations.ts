@@ -121,7 +121,7 @@ function quietly(fn: () => void) {
 function refresh(user: CurrentUser, retried = false): Promise<boolean> {
   let p = refreshing.get(user.id);
   if (!p) {
-    // Changes Jarvis makes while this request is in flight (new chat, rename, archive, fork, run)
+    // Changes Atlas makes while this request is in flight (new chat, rename, archive, fork, run)
     // are newer than Hermes' snapshot: then the result is dropped and fetched once more.
     const seq = indexMutationSeq(user.id);
     let again = false;
@@ -133,7 +133,7 @@ function refresh(user: CurrentUser, retried = false): Promise<boolean> {
           return false;
         }
         if (indexMutationSeq(user.id) !== seq) {
-          // Older than a change Jarvis just made: it must not touch the index or the tree titles.
+          // Older than a change Atlas just made: it must not touch the index or the tree titles.
           again = !retried;
           return true;
         }

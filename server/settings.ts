@@ -18,7 +18,7 @@ export const layoutSchema = z.object({
     const kept = list.filter((s) => !seen.has(s.id) && seen.add(s.id));
     return [...kept, ...HOME_SECTION_IDS.filter((id) => !seen.has(id)).map((id) => ({ id, visible: true }))];
   }),
-  /** phone: follow the wallpaper (Material You) instead of Jarvis blue */
+  /** phone: follow the wallpaper (Material You) instead of Atlas blue */
   dynamicColor: z.boolean(),
   theme: z.enum(["system", "light", "dark"]),
   density: z.enum(["comfortable", "compact"]),

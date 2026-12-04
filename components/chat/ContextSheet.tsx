@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
-import type { HomePayload, JarvisNotification } from "@/lib/contracts";
+import type { HomePayload, AtlasNotification } from "@/lib/contracts";
 import { encodeRef, type RefOptionsResponse } from "@/lib/references";
 import { flattenSections } from "@/lib/chat-context";
 import type { PanelLink } from "@/server/chat/links";
@@ -100,7 +100,7 @@ function Sheet({
   const home = useQuery({ queryKey: ["home", "cached"], queryFn: () => api.get<HomePayload>("/api/home?cached=1"), staleTime: 30_000 });
   const alerts = useQuery({
     queryKey: ["notifications", "inbox"],
-    queryFn: () => api.get<{ notifications: JarvisNotification[] }>("/api/notifications"),
+    queryFn: () => api.get<{ notifications: AtlasNotification[] }>("/api/notifications"),
     staleTime: 30_000,
   });
   const links = useQuery({

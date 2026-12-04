@@ -273,7 +273,7 @@ describe("durable execution identity", () => {
 });
 
 describe("execution endpoint", () => {
-  it("merges persisted children, forks, registered runs and child-session Jarvis runs with bounded safe output; the chat's own turns are not background work", async () => {
+  it("merges persisted children, forks, registered runs and child-session Atlas runs with bounded safe output; the chat's own turns are not background work", async () => {
     upsertExecution(
       "parent-1",
       {

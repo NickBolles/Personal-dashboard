@@ -16,7 +16,7 @@ import { isClosed, isContainer, rollup, STATUS_LABELS, type ItemPrimary, type Wo
 import { WORK_GROUP, WORK_RANK, workStateOfLive, type WorkGroup, type WorkState } from "@/lib/work-words";
 
 /**
- * Where a D-n or R-n chip on an item or project page jumps: the Chief of staff panel, opened over this page at the
+ * Where a D-n or R-n chip on an item or project page jumps: Atlas panel, opened over this page at the
  * decision ("needs") or at the run's report and timeline ("running").
  */
 export const coordHref = (itemId: string, tab: "needs" | "running", ref: string) =>

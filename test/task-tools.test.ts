@@ -141,11 +141,11 @@ describe("start a task (through MCP, against the mock assistant)", () => {
     expect(row(task.id).primarySessionId).toBe(sessionId);
   });
 
-  it("an area without a coordinator is served by the Chief of staff's agent", () => {
+  it("an area without a coordinator is served by Atlas's agent", () => {
     const { task } = tree();
     const bare = store.createItem(owner, { kind: "area", title: "Garden" }, cid);
     const loose = store.createItem(owner, { kind: "thread", title: "Order mulch", parentId: bare.id }, cid);
-    // "Portfolio" is the Chief of staff's area here (the same rule the Chief of staff panel uses).
+    // "Portfolio" is Atlas's area here (the same rule Atlas panel uses).
     expect(workerFor(owner, item(task.id))).toBe("momentumchief");
     expect(workerFor(owner, item(loose.id))).toBe("momentumchief");
     // An assignee that is a routed agent wins; one that is not routed does not.

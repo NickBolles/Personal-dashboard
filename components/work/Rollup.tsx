@@ -12,7 +12,7 @@ const dot = (parts: (string | false | null | undefined)[]) => parts.filter(Boole
 
 /**
  * Needs you and Working on a project or area page, rolled up from everything under it. A decision opens in the
- * Chief of staff panel; a run opens the task it is on (whose timeline is what the run reported).
+ * Atlas panel; a run opens the task it is on (whose timeline is what the run reported).
  * Neither group is drawn when it is empty.
  */
 export function RollupGroups({ id, rollup, onSelect }: { id: string; rollup: Pick<ContainerRollup, "needs" | "working">; onSelect: (id: string) => void }) {

@@ -14,7 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import com.nickbolles.jarvis.data.AppGraph
 import com.nickbolles.jarvis.data.PairingState
 import com.nickbolles.jarvis.push.PushRegistrar
-import com.nickbolles.jarvis.ui.nav.JarvisRoot
+import com.nickbolles.jarvis.ui.nav.AtlasRoot
 import com.nickbolles.jarvis.ui.nav.LaunchRequest
 import com.nickbolles.jarvis.web.TwaLauncherActivity
 import com.nickbolles.jarvis.widgets.WidgetUpdater
@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requests.value = LaunchRequest.from(intent)
-        setContent { JarvisRoot(requests) }
+        setContent { AtlasRoot(requests) }
 
         val graph = AppGraph.get(this)
         lifecycleScope.launch {

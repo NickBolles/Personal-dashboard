@@ -326,7 +326,7 @@ test("raycast palette: axe clean and no overflow at 200% text zoom (root, typed,
   const made = await page.request.post("/api/work/items", { data: { kind: "area", title: `Zoom aviary ${nonce}` }, headers: { "x-jarvis-csrf": "1" } });
   expect(made.ok()).toBeTruthy();
   await page.getByRole("heading", { name: "Now" }).waitFor();
-  const box = page.getByRole("combobox", { name: "Search Jarvis" });
+  const box = page.getByRole("combobox", { name: "Search Atlas" });
   await expect(async () => {
     await page.keyboard.press("Control+k");
     await expect(box).toBeFocused({ timeout: 1000 });
@@ -602,7 +602,7 @@ test("drive + offline bible (#141/#142): axe clean and no overflow at 200% text 
   }
 });
 
-test("agents + coordinator (Work from Jarvis 2): axe clean and no overflow at 200% text zoom (item agent panel, map strip, coordinator pane)", async ({
+test("agents + coordinator (Work from Atlas 2): axe clean and no overflow at 200% text zoom (item agent panel, map strip, coordinator pane)", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -746,7 +746,7 @@ test("a11y + 200% text: item Agent panel with a delegation (children, copyable t
   await expectNoHorizontalOverflow(page, { soft: true });
 });
 
-test("a11y + 200% text: Chief of staff rail, phone tray and sheet with quick actions", async ({ page }, info) => {
+test("a11y + 200% text: Atlas rail, phone tray and sheet with quick actions", async ({ page }, info) => {
   test.setTimeout(120_000);
   // Other specs leave D-n/R-n rows behind; a failing one makes the tray open Running instead of Chat.
   await page.route(/\/api\/coordinator\/decisions(?:\?.*)?$/, (route) => route.fulfill({ json: { decisions: [], counts: { open: 0, deferred: 0 } } }));
@@ -838,22 +838,22 @@ test("a11y + 200% text: Chief of staff rail, phone tray and sheet with quick act
   };
   await page.goto("/decisions");
   if (info.project.name === "desktop") {
-    const rail = page.getByRole("complementary", { name: "Chief of staff" });
+    const rail = page.getByRole("complementary", { name: "Atlas" });
     await expect(rail.getByTestId("quick-action-proposal")).toBeVisible();
     await axe("rail open", ".gc-rail");
     await zoom();
-    await rail.getByRole("button", { name: "Collapse Chief of staff" }).click();
+    await rail.getByRole("button", { name: "Collapse Atlas" }).click();
     await expect(rail).toHaveAttribute("data-open", "false");
     await axe("rail strip", ".gc-rail");
     await zoom();
     return;
   }
-  const tray = page.getByRole("button", { name: "Chief of staff", exact: true });
+  const tray = page.getByRole("button", { name: "Atlas", exact: true });
   await expect(page.getByTestId("quick-actions-tray")).toBeVisible();
   await axe("tray");
   await zoom();
   await tray.click();
-  const sheet = page.getByRole("dialog", { name: "Chief of staff" });
+  const sheet = page.getByRole("dialog", { name: "Atlas" });
   // The tray opens where its sentence points (here: the approvals under Tasks); the chat is one tab away.
   await sheet.getByRole("tab", { name: "Chat", exact: true }).click();
   await expect(sheet.getByTestId("quick-action-proposal")).toBeVisible();
@@ -1040,10 +1040,10 @@ test("a11y + 200% text: the bot panel's Tasks tab, a question answered from its 
   };
   await page.goto("/more");
   const desktop = info.project.name === "desktop";
-  const scope = desktop ? page.getByRole("complementary", { name: "Chief of staff" }) : page.getByRole("dialog", { name: "Chief of staff" });
+  const scope = desktop ? page.getByRole("complementary", { name: "Atlas" }) : page.getByRole("dialog", { name: "Atlas" });
   const sel = desktop ? ".gc-rail" : ".gc-sheet";
   // The tray is one button; its status sentence says what waits. Tasks is a tab inside.
-  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Chief of staff", exact: true }).click();
+  if (!desktop) await page.locator(".gc-tray").getByRole("button", { name: "Atlas", exact: true }).click();
   await scope.getByRole("tab", { name: /^Tasks/ }).click();
   const list = scope.getByTestId("task-list");
   await expect(list.getByTestId("task-row")).toHaveCount(4);
@@ -1078,7 +1078,7 @@ test("alder settings appearance + sub-page section nav: one h1, current section 
   await expect(page.locator("html")).toHaveAttribute("data-density", "compact");
   await page.getByRole("radio", { name: "System", exact: true }).click();
   await page.getByRole("radio", { name: "Auto", exact: true }).click();
-  // The section nav is a container query (page ≥ 720 px): at 1280 the Chief of staff rail leaves less, so check it on a wide desktop.
+  // The section nav is a container query (page ≥ 720 px): at 1280 Atlas rail leaves less, so check it on a wide desktop.
   if ((page.viewportSize()?.width ?? 0) >= 1024) await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("/settings/agents");
   await expect(page.getByRole("heading", { name: /^Coordinators/ })).toBeVisible();
@@ -1100,7 +1100,7 @@ test("Prismv2 dynamic review sheet/panel: WCAG22AA + 200% text reflow", async ({
   if (testInfo.project.name === "desktop") await page.locator(".gc-priority").getByRole("button", { name: "Fill in", exact: true }).click();
   else {
     // Tap only once the tray shows the card line: an earlier tap opens the sheet without the card.
-    const tray = page.getByRole("button", { name: "Chief of staff", exact: true });
+    const tray = page.getByRole("button", { name: "Atlas", exact: true });
     await expect(tray).toContainText("Weekly review");
     await tray.click();
   }

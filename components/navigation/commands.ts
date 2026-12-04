@@ -27,14 +27,14 @@ export const OPEN_CAPTURE_EVENT = "jarvis:work-capture";
 export const NEW_CHAT_EVENT = "jarvis:new-chat";
 /** Header "New" menu → Areas page: create an item/project/area where you are (detail: { kind }). */
 export const NEW_WORK_EVENT = "jarvis:new-work";
-/** Open the global Chief of staff rail/sheet without sending anything. */
+/** Open the global Atlas rail/sheet without sending anything. */
 export const OPEN_COORDINATOR_EVENT = "jarvis:chief-of-staff";
 /**
- * A shell overlay the Chief of staff sheet stepped aside for (search, Manage quick actions) has closed. On /chief
+ * A shell overlay Atlas sheet stepped aside for (search, Manage quick actions) has closed. On /chief
  * the sheet is the page, so it comes back.
  */
 export const OVERLAY_CLOSED_EVENT = "jarvis:overlay-closed";
-/** Show the pinned Chief of staff thread in the panel (its /chat address was asked for), whatever thread it is on. */
+/** Show the pinned Atlas thread in the panel (its /chat address was asked for), whatever thread it is on. */
 export const COORDINATOR_PINNED_THREAD = "jarvis:chief-of-staff-pinned";
 
 /** The Work item open in /work right now, if any. */
@@ -73,7 +73,7 @@ export function useCommands(): Command[] {
       { id: "search", label: "Search everything", group: "Search", keywords: "find look up", run: () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT)) },
       work && {
         id: "work.coordinator",
-        label: "Chief of staff",
+        label: "Atlas",
         group: "Work",
         keywords: "global coordinator portfolio agent",
         run: () => window.dispatchEvent(new Event(OPEN_COORDINATOR_EVENT)),
@@ -84,9 +84,9 @@ export function useCommands(): Command[] {
       work && { id: "work.today", label: "Go to Areas", group: "Go to", keywords: "areas work overview map portfolio continue", run: go("/areas") },
       work && {
         id: "go.chief",
-        label: "Go to Chief of staff",
+        label: "Go to Atlas",
         group: "Go to",
-        keywords: "chief of staff coordinator conversation chat expand full",
+        keywords: "Atlas coordinator conversation chat expand full",
         run: go("/chief"),
       },
       work && {

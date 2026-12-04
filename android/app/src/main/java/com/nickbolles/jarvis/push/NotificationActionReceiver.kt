@@ -7,7 +7,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.nickbolles.jarvis.data.AppGraph
 import kotlinx.coroutines.launch
 
-/** "Mark handled" on a notification: tells Jarvis (alert → acted), then clears it. */
+/** "Mark handled" on a notification: tells Atlas (alert → acted), then clears it. */
 class NotificationActionReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_HANDLED = "com.nickbolles.jarvis.HANDLED"

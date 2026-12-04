@@ -51,7 +51,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nickbolles.jarvis.data.ApiException
 import com.nickbolles.jarvis.data.AppGraph
-import com.nickbolles.jarvis.data.JarvisNotification
+import com.nickbolles.jarvis.data.AtlasNotification
 import com.nickbolles.jarvis.data.Loadable
 import com.nickbolles.jarvis.data.NotificationsResponse
 import com.nickbolles.jarvis.data.Resource
@@ -81,7 +81,7 @@ class AlertsViewModel(private val graph: AppGraph) : ViewModel() {
     }
 
     /** read | dismiss | acted | restore. Optimistic, then the server's state. */
-    fun transition(n: JarvisNotification, t: String, onMessage: (String) -> Unit) {
+    fun transition(n: AtlasNotification, t: String, onMessage: (String) -> Unit) {
         val current = list.state.value.data
         if (current != null && t in setOf("dismiss", "acted") && !showAll) {
             list.set(current.copy(notifications = current.notifications.filterNot { it.id == n.id }))
@@ -133,8 +133,8 @@ fun AlertsContent(
     showAll: Boolean,
     onShowAll: (Boolean) -> Unit,
     onRefresh: () -> Unit,
-    onOpen: (JarvisNotification) -> Unit,
-    onTransition: (JarvisNotification, String) -> Unit,
+    onOpen: (AtlasNotification) -> Unit,
+    onTransition: (AtlasNotification, String) -> Unit,
     onMarkAllRead: () -> Unit,
 ) {
     val data = state.data
@@ -168,7 +168,7 @@ fun AlertsContent(
 }
 
 @Composable
-private fun AlertRow(n: JarvisNotification, onOpen: (JarvisNotification) -> Unit, onTransition: (JarvisNotification, String) -> Unit) {
+private fun AlertRow(n: AtlasNotification, onOpen: (AtlasNotification) -> Unit, onTransition: (AtlasNotification, String) -> Unit) {
     val state = rememberSwipeToDismissBoxState()
     LaunchedEffect(state.currentValue) {
         when (state.currentValue) {

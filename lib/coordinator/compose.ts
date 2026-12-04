@@ -1,6 +1,6 @@
 /**
  * The one composer: what its next message is about. Steer, Reply, Retry and "ask about this" do not get a text
- * box of their own; they put a reference chip in the Chief of staff composer, and the owner types and sends there.
+ * box of their own; they put a reference chip in Atlas composer, and the owner types and sends there.
  * Pure and client-safe; the lines produced are the same one-line commands the coordinator brief already knows
  * (lib/coordinator/control.ts, server/work/chat-context.ts).
  */

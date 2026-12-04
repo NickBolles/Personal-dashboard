@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// One-shot admin import of an existing read-only GitHub App into Jarvis (docs/github-app.md).
-//   docker exec Jarvis node scripts/import-github-app.mjs /data/private/github-app.json [--allow nickbolles,momentumbets] [--replace] [--no-verify]
+// One-shot admin import of an existing read-only GitHub App into Atlas (docs/github-app.md).
+//   docker exec Atlas node scripts/import-github-app.mjs /data/private/github-app.json [--allow nickbolles,momentumbets] [--replace] [--no-verify]
 // The JSON holds the manifest-conversion shape: { id, slug, client_id?, client_secret?, webhook_secret?, pem }.
 // Secrets are encrypted with the same AES-256-GCM envelope as server/crypto.ts (JARVIS_SECRET_KEY or <data>/secret.key)
 // and never printed: the output is only the App id/slug/owner and its installation accounts.
-// Run it after Jarvis has started once on the new version (so the migration has created the tables).
+// Run it after Atlas has started once on the new version (so the migration has created the tables).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -47,7 +47,7 @@ const dbPath = process.env.JARVIS_DB_PATH ?? path.join(dataDir, "jarvis.db");
 let key;
 if (process.env.JARVIS_SECRET_KEY) key = Buffer.from(process.env.JARVIS_SECRET_KEY, "base64");
 else if (fs.existsSync(path.join(dataDir, "secret.key"))) key = Buffer.from(fs.readFileSync(path.join(dataDir, "secret.key"), "utf8").trim(), "base64");
-if (!key || key.length !== 32) die("no encryption key: set JARVIS_SECRET_KEY or start Jarvis once so <data>/secret.key exists");
+if (!key || key.length !== 32) die("no encryption key: set JARVIS_SECRET_KEY or start Atlas once so <data>/secret.key exists");
 function encrypt(plain) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv("aes-256-gcm", key, iv);
@@ -108,7 +108,7 @@ if (!meta.owner) die("unknown App owner: verify against GitHub (drop --no-verify
 if (!fs.existsSync(dbPath)) die(`no database at ${dbPath}`);
 const db = new Database(dbPath);
 const has = (t) => !!db.prepare("select name from sqlite_master where type='table' and name=?").get(t);
-if (!has("github_apps")) die("the github_apps table doesn't exist yet: start Jarvis on this version once (it runs migrations), then retry");
+if (!has("github_apps")) die("the github_apps table doesn't exist yet: start Atlas on this version once (it runs migrations), then retry");
 const existing = db.prepare("select app_id, slug from github_apps limit 1").get();
 if (existing && !flag("--replace")) die(`a GitHub App is already set up (${existing.app_id} ${existing.slug}); pass --replace to overwrite it`);
 const admin = db.prepare("select id from users where role='admin' and disabled_at is null order by created_at limit 1").get();

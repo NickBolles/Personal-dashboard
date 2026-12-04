@@ -19,7 +19,7 @@ import type { AgentResolution } from "@/lib/agents";
 
 /**
  * Areas (phase 4) glue between the assistant layer (server/assistant: Hermes
- * owns conversation content) and the Areas tree (server/work: Jarvis owns
+ * owns conversation content) and the Areas tree (server/work: Atlas owns
  * placement, lineage and lifecycle). Kept out of both so neither imports the
  * other in a cycle.
  */

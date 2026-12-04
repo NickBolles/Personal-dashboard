@@ -341,7 +341,7 @@
 }
 
 /* ==== sleek controls ====
-   Owner taste (AGENTS.md: "compact, dense, premium: no chonky inputs"), same approach as the Chief of staff panel
+   Owner taste (AGENTS.md: "compact, dense, premium: no chonky inputs"), same approach as Atlas panel
    (coordinator.css): on the chat page every action is quiet text or a small icon, and each card or dock has one
    strong control. Unlayered on purpose, so these win over the library tiers in @layer components and over the
    size utilities on the legacy buttons. Sizes are in rem, so they still grow with text zoom. The visual box is

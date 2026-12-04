@@ -1,4 +1,4 @@
-/** PR A: the pinned Chief of staff thread (selection, smoke exclusion, pin persistence), paging, live decisions, questionnaires. */
+/** PR A: the pinned Atlas thread (selection, smoke exclusion, pin persistence), paging, live decisions, questionnaires. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { __setTestDatabase, getDb, schema } from "@/server/db";
@@ -21,7 +21,7 @@ const conv = (id: string, title: string, updatedAt: string, extra: Partial<Threa
 });
 
 describe("coordinator thread selection (pure)", () => {
-  const owner = conv("api_owner", "Chief of staff", "2026-11-13T10:00:00Z");
+  const owner = conv("api_owner", "Atlas", "2026-11-13T10:00:00Z");
   const smoke = conv("api_smoke", "zz-smoke 15:42 api_smoke", "2026-11-14T10:00:00Z");
   const later = conv("api_later", "What needs me?", "2026-11-14T09:00:00Z");
 
@@ -142,7 +142,7 @@ describe("coordinator pin (server)", () => {
   it("a pinned thread persists; new chats and smoke chats under the area don't take over; unpin falls back", () => {
     const u = userOf(owner);
     const area = store.createItem(u, { kind: "area", title: "Portfolio" }, cid);
-    addConv(owner, area.id, "api_owner", "Chief of staff", "2026-11-13T10:00:00.000Z");
+    addConv(owner, area.id, "api_owner", "Atlas", "2026-11-13T10:00:00.000Z");
     expect(coordinatorFor(u, area.id)).toMatchObject({ sessionId: "api_owner", pinned: false });
     // A smoke chat is never picked by the rule.
     addConv(owner, area.id, "api_smoke", "zz-smoke 15:42 api_smoke", "2026-11-14T10:00:00.000Z");
@@ -185,7 +185,7 @@ describe("coordinator pin (server)", () => {
     const u = userOf(owner);
     const area = store.createItem(u, { kind: "area", title: "Portfolio" }, cid);
     const other = store.createItem(u, { kind: "area", title: "Finance" }, cid);
-    addConv(owner, area.id, "api_owner", "Chief of staff", "2026-11-13T10:00:00.000Z");
+    addConv(owner, area.id, "api_owner", "Atlas", "2026-11-13T10:00:00.000Z");
     addConv(owner, area.id, "api_later", "What needs me?", "2026-11-14T09:00:00.000Z");
     expect(pinnedCoordinatorSession(u, area.id)).toBeNull();
     pinCoordinatorThread(u, area.id, "api_owner", cid);

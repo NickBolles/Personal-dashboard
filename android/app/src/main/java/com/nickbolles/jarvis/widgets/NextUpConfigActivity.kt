@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.lifecycleScope
-import com.nickbolles.jarvis.ui.theme.JarvisTheme
+import com.nickbolles.jarvis.ui.theme.AtlasTheme
 import kotlinx.coroutines.launch
 
 /** Shown when "Next up" is added to the home screen: how many items to show. */
@@ -36,7 +36,7 @@ class NextUpConfigActivity : ComponentActivity() {
         setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return finish()
         setContent {
-            JarvisTheme {
+            AtlasTheme {
                 Surface {
                     var count by remember { mutableIntStateOf(3) }
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

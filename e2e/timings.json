@@ -11,7 +11,7 @@
         "Skylight grouped chores with suggested actions: axe clean, ≥40px targets and reflow at 200% text zoom": 14600,
         "Skylight write dialogs: axe clean and reflow at 200% text zoom": 6900,
         "a11y + 200% text: CW v3 Needs you list, risk-flagged decision detail and Running groups": 11200,
-        "a11y + 200% text: Chief of staff rail, phone tray and sheet with quick actions": 7100,
+        "a11y + 200% text: Atlas rail, phone tray and sheet with quick actions": 7100,
         "a11y + 200% text: area page (project cards, tree, coordinator column/sheet)": 11700,
         "a11y + 200% text: item Agent panel with a delegation (children, copyable transcript, Stalled)": 4200,
         "a11y + reflow: /alerts": 4700,
@@ -56,7 +56,7 @@
         "a11y + reflow: /todos": 7200,
         "a11y + reflow: /workflows": 5400,
         "a11y + reflow: /workouts": 4900,
-        "agents + coordinator (Work from Jarvis 2): axe clean and no overflow at 200% text zoom (item agent panel, map strip, coordinator pane)": 12300,
+        "agents + coordinator (Work from Atlas 2): axe clean and no overflow at 200% text zoom (item agent panel, map strip, coordinator pane)": 12300,
         "alder settings appearance + sub-page section nav: one h1, current section and 200% reflow": 7400,
         "approval card: axe clean and no overflow at 200% text zoom (choices + undo states)": 6800,
         "chat composer with attachments: axe clean and no overflow at 200% text zoom": 7300,
@@ -78,7 +78,7 @@
         "Settings → Agents: add a profile route, test it, turn routing on": 3200,
         "a chat started under a routed area runs on its profile, streamed as AG-UI": 5200,
         "a dropped AG-UI stream never shows a false completion; it reconciles": 3000,
-        "the global composer asks the open area's agent, files the chat there; the chip switches back to Jarvis": 7200,
+        "the global composer asks the open area's agent, files the chat there; the chip switches back to Atlas": 7200,
         "with routing off, an area's profile is only a hint (and says so)": 3200
       },
       "areas-v2.spec.ts": {
@@ -105,7 +105,7 @@
         "Enter inserts a newline, Ctrl+Enter sends": 3400,
         "Track in Paperclip: create once, reuse from another conversation": 8500,
         "a dropped stream never shows a false completion; it reconciles": 3100,
-        "a message with a Jarvis chat URL and the word token sends (no false credential block)": 2900,
+        "a message with an Atlas chat URL and the word token sends (no false credential block)": 2900,
         "a real secret inside a message is removed before sending, not blocked": 2900,
         "approval requested inline, answered, then run completes": 4400,
         "drafts survive reload and are per conversation": 5000,
@@ -121,7 +121,7 @@
       "chief-global-coordinator.spec.ts": {
         "Expand: the same thread at full size keeps the draft and the place; wide screens add a side column": 3500,
         "a message link opens that reply on /chief, even one that was paged away, and is then used up": 2200,
-        "the pinned Chief of staff thread's chat address leads to /chief; another conversation keeps its own": 6900
+        "the pinned Atlas thread's chat address leads to /chief; another conversation keeps its own": 6900
       },
       "coord-thread-global-coordinator.spec.ts": {
         "a D-n decision card replies conversationally without answering the owner decision": 4100,
@@ -147,7 +147,7 @@
       "global-coordinator.spec.ts": {
         "desktop chat panel temporarily owns the coordinator rail": 2600,
         "desktop rail collapse, expansion and width survive navigation and reload": 5900,
-        "phone opens the Chief of staff sheet on two pages with fresh Viewing context": 300,
+        "phone opens Atlas sheet on two pages with fresh Viewing context": 300,
         "phone sheet reflows at 320px with 200 percent text": 300
       },
       "icon-actions.spec.ts": {
@@ -169,7 +169,7 @@
         "keyboard-only: reach the composer, send, and use a dialog with focus restore": 8100
       },
       "live-global-coordinator.spec.ts": {
-        "a run in the Chief of staff panel streams there, and its approval is answered there, on one connection": 8800
+        "a run in Atlas panel streams there, and its approval is answered there, on one connection": 8800
       },
       "palette-raycast.spec.ts": {
         "action panel and breadcrumb Backspace": 4100,
@@ -191,8 +191,8 @@
         "with smart replies off, the reply shows its summary and no JSON": 1900
       },
       "visual.spec.ts": {
-        "chief of staff phone tray: a long failing line truncates inside the viewport and the composer stays reachable (#257)": 100,
-        "chief of staff tray never overlaps the tablet dock (640–900px)": 100,
+        "Atlas phone tray: a long failing line truncates inside the viewport and the composer stays reachable (#257)": 100,
+        "Atlas tray never overlaps the tablet dock (640–900px)": 100,
         "tide orb: reduced motion stops flow, aura and twinkle": 300,
         "visual: Prismv2 matrix Gantt BarChart chat (dark)": 2200,
         "visual: Prismv2 matrix Gantt BarChart chat (light)": 2100,
@@ -236,12 +236,12 @@
         "visual: chat work summary (light)": 2000,
         "visual: chat work summary live (dark)": 1900,
         "visual: chat work summary live (light)": 1900,
-        "visual: chief of staff at 1000px (dark)": 2400,
-        "visual: chief of staff at 1000px (light)": 2400,
-        "visual: chief of staff phone tray and sheet (dark)": 100,
-        "visual: chief of staff phone tray and sheet (light)": 100,
-        "visual: chief of staff rail open, collapsed and chat strip (dark)": 5000,
-        "visual: chief of staff rail open, collapsed and chat strip (light)": 5900,
+        "visual: Atlas at 1000px (dark)": 2400,
+        "visual: Atlas at 1000px (light)": 2400,
+        "visual: Atlas phone tray and sheet (dark)": 100,
+        "visual: Atlas phone tray and sheet (light)": 100,
+        "visual: Atlas rail open, collapsed and chat strip (dark)": 5000,
+        "visual: Atlas rail open, collapsed and chat strip (light)": 5900,
         "visual: compact decision batch in the shared coordinator": 4900,
         "visual: configuration transfer": 2500,
         "visual: coordinator pane (dark)": 3100,
@@ -333,7 +333,7 @@
         "Skylight grouped chores with suggested actions: axe clean, ≥40px targets and reflow at 200% text zoom": 12100,
         "Skylight write dialogs: axe clean and reflow at 200% text zoom": 5400,
         "a11y + 200% text: CW v3 Needs you list, risk-flagged decision detail and Running groups": 8500,
-        "a11y + 200% text: Chief of staff rail, phone tray and sheet with quick actions": 6900,
+        "a11y + 200% text: Atlas rail, phone tray and sheet with quick actions": 6900,
         "a11y + 200% text: area page (project cards, tree, coordinator column/sheet)": 8100,
         "a11y + 200% text: item Agent panel with a delegation (children, copyable transcript, Stalled)": 3300,
         "a11y + reflow: /alerts": 3500,
@@ -378,7 +378,7 @@
         "a11y + reflow: /todos": 4700,
         "a11y + reflow: /workflows": 3100,
         "a11y + reflow: /workouts": 3100,
-        "agents + coordinator (Work from Jarvis 2): axe clean and no overflow at 200% text zoom (item agent panel, map strip, coordinator pane)": 8000,
+        "agents + coordinator (Work from Atlas 2): axe clean and no overflow at 200% text zoom (item agent panel, map strip, coordinator pane)": 8000,
         "alder settings appearance + sub-page section nav: one h1, current section and 200% reflow": 4500,
         "approval card: axe clean and no overflow at 200% text zoom (choices + undo states)": 7900,
         "chat composer with attachments: axe clean and no overflow at 200% text zoom": 5100,
@@ -411,7 +411,7 @@
         "Settings → Agents: add a profile route, test it, turn routing on": 3000,
         "a chat started under a routed area runs on its profile, streamed as AG-UI": 3200,
         "a dropped AG-UI stream never shows a false completion; it reconciles": 2300,
-        "the global composer asks the open area's agent, files the chat there; the chip switches back to Jarvis": 4300,
+        "the global composer asks the open area's agent, files the chat there; the chip switches back to Atlas": 4300,
         "with routing off, an area's profile is only a hint (and says so)": 1800
       },
       "ai-actions.spec.ts": {
@@ -429,7 +429,7 @@
       "android-wrapper.spec.ts": {
         "?search=1 opens search (the app's search shortcut)": 2000,
         "a plain browser tab keeps the web push controls": 1600,
-        "asset links are public JSON for the Jarvis Android package": 0,
+        "asset links are public JSON for the Atlas Android package": 0,
         "inside the Android app with working FCM the web push opt-in is hidden": 1700,
         "inside the Android app without Firebase, web push is offered (FCM not configured)": 2400
       },
@@ -462,7 +462,7 @@
       },
       "brief.spec.ts": {
         "settings list what it knows, with export, import and a confirmed reset": 8900,
-        "turn it on, read it, correct it, and keep what Jarvis noticed": 34000,
+        "turn it on, read it, correct it, and keep what Atlas noticed": 34000,
         "with AI off the brief is built from Home priorities, and Home shows no brief card": 7600
       },
       "capture.spec.ts": {
@@ -502,7 +502,7 @@
         "Enter inserts a newline, Ctrl+Enter sends": 1100,
         "Track in Paperclip: create once, reuse from another conversation": 2900,
         "a dropped stream never shows a false completion; it reconciles": 2800,
-        "a message with a Jarvis chat URL and the word token sends (no false credential block)": 1200,
+        "a message with an Atlas chat URL and the word token sends (no false credential block)": 1200,
         "a real secret inside a message is removed before sending, not blocked": 1200,
         "approval requested inline, answered, then run completes": 3300,
         "drafts survive reload and are per conversation": 1800,
@@ -518,7 +518,7 @@
       "chief-global-coordinator.spec.ts": {
         "Expand: the same thread at full size keeps the draft and the place; wide screens add a side column": 4200,
         "a message link opens that reply on /chief, even one that was paged away, and is then used up": 2000,
-        "the pinned Chief of staff thread's chat address leads to /chief; another conversation keeps its own": 4900
+        "the pinned Atlas thread's chat address leads to /chief; another conversation keeps its own": 4900
       },
       "configuration.spec.ts": {
         "encrypted export, wrong password, safe preview and explicit replacement": 7400
@@ -535,7 +535,7 @@
       },
       "coordinator-followups.spec.ts": {
         "phone accepts a proposed quick action and can Undo without closing the sheet": 2400,
-        "phone search shortcut closes the Chief of staff sheet and focuses the palette": 2100
+        "phone search shortcut closes Atlas sheet and focuses the palette": 2100
       },
       "coordinator-parity.spec.ts": {
         "coordinator parity: active parent receives steering and can be stopped directly": 2900,
@@ -573,7 +573,7 @@
       "global-coordinator.spec.ts": {
         "desktop chat panel temporarily owns the coordinator rail": 200,
         "desktop rail collapse, expansion and width survive navigation and reload": 200,
-        "phone opens the Chief of staff sheet on two pages with fresh Viewing context": 3000,
+        "phone opens Atlas sheet on two pages with fresh Viewing context": 3000,
         "phone sheet reflows at 320px with 200 percent text": 1700
       },
       "hermes-busy.spec.ts": {
@@ -584,7 +584,7 @@
         "a paused media player counts as powered on (#246)": 1700,
         "allowlisted control requires confirmation and reports success only after readback": 2500,
         "an agent's device proposal becomes a decision and only the owner's confirm runs it": 2700,
-        "ask Hermes about my home attaches a snapshot of what Jarvis sees": 1800,
+        "ask Hermes about my home attaches a snapshot of what Atlas sees": 1800,
         "controls are disabled offline and never queued": 2200,
         "garage: Open (high-risk) and Close are each other's Undo": 3700,
         "lights: a tap switches with readback and Undo switches back": 4000,
@@ -622,7 +622,7 @@
         "keyboard-only: reach the composer, send, and use a dialog with focus restore": 2700
       },
       "live-global-coordinator.spec.ts": {
-        "a run in the Chief of staff panel streams there, and its approval is answered there, on one connection": 8100
+        "a run in Atlas panel streams there, and its approval is answered there, on one connection": 8100
       },
       "orb-hold.spec.ts": {
         "orb long-press at 1000x880: radial opens, no text selection, petals on screen": 3500,
@@ -701,7 +701,7 @@
       "skylight-zz-everywhere.spec.ts": {
         "skyall: Todos completes in one tap and Undo restores the chore": 1700,
         "skyall: completes a chore from Today with motion, then Undo restores it": 3300,
-        "skyall: completes a chore from the Chief of staff tray card": 2700,
+        "skyall: completes a chore from Atlas tray card": 2700,
         "skyall: reduced motion completes instantly with no animation": 1200,
         "skyall: swipe right on a phone completes without a confirmation modal": 1800
       },
@@ -728,8 +728,8 @@
         "alder task segments persist in URL, retain due groups, and focus the existing add form": 3600
       },
       "visual.spec.ts": {
-        "chief of staff phone tray: a long failing line truncates inside the viewport and the composer stays reachable (#257)": 6800,
-        "chief of staff tray never overlaps the tablet dock (640–900px)": 6100,
+        "Atlas phone tray: a long failing line truncates inside the viewport and the composer stays reachable (#257)": 6800,
+        "Atlas tray never overlaps the tablet dock (640–900px)": 6100,
         "tide orb: reduced motion stops flow, aura and twinkle": 1700,
         "visual: Prismv2 matrix Gantt BarChart chat (dark)": 3000,
         "visual: Prismv2 matrix Gantt BarChart chat (light)": 2600,
@@ -773,12 +773,12 @@
         "visual: chat work summary (light)": 2100,
         "visual: chat work summary live (dark)": 2400,
         "visual: chat work summary live (light)": 2400,
-        "visual: chief of staff at 1000px (dark)": 300,
-        "visual: chief of staff at 1000px (light)": 400,
-        "visual: chief of staff phone tray and sheet (dark)": 4800,
-        "visual: chief of staff phone tray and sheet (light)": 4800,
-        "visual: chief of staff rail open, collapsed and chat strip (dark)": 400,
-        "visual: chief of staff rail open, collapsed and chat strip (light)": 300,
+        "visual: Atlas at 1000px (dark)": 300,
+        "visual: Atlas at 1000px (light)": 400,
+        "visual: Atlas phone tray and sheet (dark)": 4800,
+        "visual: Atlas phone tray and sheet (light)": 4800,
+        "visual: Atlas rail open, collapsed and chat strip (dark)": 400,
+        "visual: Atlas rail open, collapsed and chat strip (light)": 300,
         "visual: compact decision batch in the shared coordinator": 5800,
         "visual: configuration transfer": 2500,
         "visual: coordinator pane (dark)": 3600,
@@ -931,7 +931,7 @@
         "Skylight grouped chores with suggested actions: axe clean, ≥40px targets and reflow at 200% text zoom": 10300,
         "Skylight write dialogs: axe clean and reflow at 200% text zoom": 3800,
         "a11y + 200% text: CW v3 Needs you list, risk-flagged decision detail and Running groups": 6800,
-        "a11y + 200% text: Chief of staff rail, phone tray and sheet with quick actions": 6000,
+        "a11y + 200% text: Atlas rail, phone tray and sheet with quick actions": 6000,
         "a11y + 200% text: area page (project cards, tree, coordinator column/sheet)": 6900,
         "a11y + 200% text: item Agent panel with a delegation (children, copyable transcript, Stalled)": 2400,
         "a11y + reflow: /alerts": 3200,
@@ -976,7 +976,7 @@
         "a11y + reflow: /todos": 3600,
         "a11y + reflow: /workflows": 2900,
         "a11y + reflow: /workouts": 2700,
-        "agents + coordinator (Work from Jarvis 2): axe clean and no overflow at 200% text zoom (item agent panel, map strip, coordinator pane)": 7600,
+        "agents + coordinator (Work from Atlas 2): axe clean and no overflow at 200% text zoom (item agent panel, map strip, coordinator pane)": 7600,
         "alder settings appearance + sub-page section nav: one h1, current section and 200% reflow": 3500,
         "approval card: axe clean and no overflow at 200% text zoom (choices + undo states)": 5800,
         "chat composer with attachments: axe clean and no overflow at 200% text zoom": 4600,
@@ -995,8 +995,8 @@
         "workflow start form + run panel: axe clean and no overflow at 200% text zoom": 14000
       },
       "visual.spec.ts": {
-        "chief of staff phone tray: a long failing line truncates inside the viewport and the composer stays reachable (#257)": 6200,
-        "chief of staff tray never overlaps the tablet dock (640–900px)": 200,
+        "Atlas phone tray: a long failing line truncates inside the viewport and the composer stays reachable (#257)": 6200,
+        "Atlas tray never overlaps the tablet dock (640–900px)": 200,
         "tide orb: reduced motion stops flow, aura and twinkle": 200,
         "visual: Prismv2 matrix Gantt BarChart chat (dark)": 300,
         "visual: Prismv2 matrix Gantt BarChart chat (light)": 200,
@@ -1040,12 +1040,12 @@
         "visual: chat work summary (light)": 1700,
         "visual: chat work summary live (dark)": 1900,
         "visual: chat work summary live (light)": 1900,
-        "visual: chief of staff at 1000px (dark)": 200,
-        "visual: chief of staff at 1000px (light)": 300,
-        "visual: chief of staff phone tray and sheet (dark)": 4100,
-        "visual: chief of staff phone tray and sheet (light)": 4200,
-        "visual: chief of staff rail open, collapsed and chat strip (dark)": 300,
-        "visual: chief of staff rail open, collapsed and chat strip (light)": 300,
+        "visual: Atlas at 1000px (dark)": 200,
+        "visual: Atlas at 1000px (light)": 300,
+        "visual: Atlas phone tray and sheet (dark)": 4100,
+        "visual: Atlas phone tray and sheet (light)": 4200,
+        "visual: Atlas rail open, collapsed and chat strip (dark)": 300,
+        "visual: Atlas rail open, collapsed and chat strip (light)": 300,
         "visual: compact decision batch in the shared coordinator": 3500,
         "visual: configuration transfer": 1500,
         "visual: coordinator pane (dark)": 2900,

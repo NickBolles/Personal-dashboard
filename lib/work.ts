@@ -242,7 +242,7 @@ export type WorkItem = {
 
 // --- Areas: per-area settings (phase 4) ---
 
-/** What Jarvis may attach automatically as context (server/context.ts builds screened, masked snapshots). */
+/** What Atlas may attach automatically as context (server/context.ts builds screened, masked snapshots). */
 export const CONTEXT_SOURCES = ["overview", "skylight", "home_assistant", "todos", "daily_compass", "paperclip"] as const;
 export type ContextSource = (typeof CONTEXT_SOURCES)[number];
 export const CONTEXT_SOURCE_LABELS: Record<ContextSource, string> = {
@@ -730,7 +730,7 @@ const widgetConfigSchema = z
   })
   .strict()
   .refine((c) => c.html === undefined || utf8Bytes(c.html) <= CUSTOM_HTML_MAX_BYTES, { path: ["html"], message: "Custom HTML is limited to 100 KB" })
-  .refine((c) => !c.href || safeHref(c.href) !== null, { path: ["href"], message: "Links must be http(s) or a Jarvis path" });
+  .refine((c) => !c.href || safeHref(c.href) !== null, { path: ["href"], message: "Links must be http(s) or an Atlas path" });
 
 export const widgetCreateSchema = z
   .object({
@@ -821,7 +821,7 @@ function escapeAttr(s: string) {
  * The srcdoc for a custom HTML widget. The CSP meta comes first so it governs
  * everything the author wrote (later meta tags can only tighten it). Rendered
  * only inside <iframe sandbox="allow-scripts">: opaque origin, no cookies, no
- * storage, no Jarvis APIs (connect-src falls back to 'none').
+ * storage, no Atlas APIs (connect-src falls back to 'none').
  */
 export function buildCustomWidgetSrcdoc(html: string) {
   if (utf8Bytes(html) > CUSTOM_HTML_MAX_BYTES) throw new Error("Custom HTML is limited to 100 KB");

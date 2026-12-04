@@ -1,6 +1,6 @@
 /**
- * Sub-agent control from Jarvis (coordinator parity, board 1A). Hermes exposes steer/stop for
- * delegate_task children only to the PARENT agent (`delegate_task action=steer|stop`), so Jarvis
+ * Sub-agent control from Atlas (coordinator parity, board 1A). Hermes exposes steer/stop for
+ * delegate_task children only to the PARENT agent (`delegate_task action=steer|stop`), so Atlas
  * sends the parent conversation a one-line command that the coordinator brief
  * (server/work/chat-context.ts) tells it to execute:
  *   - parent run still active → POST /api/hermes/runs/<runId>/steer { input: text }

@@ -30,11 +30,11 @@ test.beforeEach(async ({ page }, info) => {
   await stubCoordinator(page);
 });
 
-test("phone search shortcut closes the Chief of staff sheet and focuses the palette", async ({ page }) => {
+test("phone search shortcut closes Atlas sheet and focuses the palette", async ({ page }) => {
   await page.goto("/more");
-  const sheet = page.getByRole("dialog", { name: "Chief of staff" });
-  const box = page.getByRole("combobox", { name: "Search Jarvis" });
-  await page.getByRole("button", { name: "Chief of staff", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Atlas" });
+  const box = page.getByRole("combobox", { name: "Search Atlas" });
+  await page.getByRole("button", { name: "Atlas", exact: true }).click();
   await expect(sheet).toBeVisible();
   await expect(async () => {
     await page.keyboard.press("Control+k");
@@ -78,8 +78,8 @@ test("phone accepts a proposed quick action and can Undo without closing the she
     await route.fulfill({ json: { ok: true } });
   });
   await page.goto("/more");
-  await page.getByRole("button", { name: "Chief of staff", exact: true }).click();
-  const sheet = page.getByRole("dialog", { name: "Chief of staff" });
+  await page.getByRole("button", { name: "Atlas", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Atlas" });
   const proposal = sheet.getByTestId("quick-action-proposal");
   await proposal.getByRole("button", { name: "Add", exact: true }).click();
   const notice = sheet.getByRole("status").filter({ hasText: "Added ·" });

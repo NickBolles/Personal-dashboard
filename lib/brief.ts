@@ -5,7 +5,7 @@
  * allowlisted context (server/brief/context.ts) or, when AI is off or
  * unavailable, built by rules from the Home ranking (server/brief/rules.ts).
  *
- * The model never supplies facts: it copies opaque refs, and Jarvis hydrates
+ * The model never supplies facts: it copies opaque refs, and Atlas hydrates
  * titles, times and numbers from its own data. The model writes only the
  * narrative (headline, why, card text).
  */
@@ -20,7 +20,7 @@ export const BRIEF_VERSION = 1;
  * they say they value have drifted apart) are about the person.
  */
 export const BRIEF_CARD_KINDS = ["focus", "watch", "nudge", "defer", "win", "reflect", "insight", "idea", "callout"] as const;
-/** Widgets Jarvis fills with its own data; the model only chooses to show them and may add one line. */
+/** Widgets Atlas fills with its own data; the model only chooses to show them and may add one line. */
 export const BRIEF_WIDGET_KINDS = ["schedule", "momentum", "household", "dates", "compass", "training"] as const;
 export const BRIEF_BLOCK_KINDS = [...BRIEF_CARD_KINDS, ...BRIEF_WIDGET_KINDS] as const;
 export type BriefCardKind = (typeof BRIEF_CARD_KINDS)[number];
@@ -188,7 +188,7 @@ export type BriefBlockView = Omit<BriefBlockDoc, "actions"> & {
 };
 
 /**
- * The rows under the picks: everything that is not one of the top few things, as cards built by Jarvis
+ * The rows under the picks: everything that is not one of the top few things, as cards built by Atlas
  * on read. Three rows of two cards: Next up (Urgent, Decisions), Initiatives (Habits, In progress) and
  * Coming up (On the calendar, Low priority).
  */
@@ -256,7 +256,7 @@ export function assistIntent(title: string): BriefAssistIntent | null {
   return null;
 }
 
-/** How the agent stands on a request, from Jarvis' own run records (lib/agent-runs.ts RunLive). */
+/** How the agent stands on a request, from Atlas' own run records (lib/agent-runs.ts RunLive). */
 export type BriefImprovementLive = "running" | "waiting" | "failed" | "finished" | "idle";
 export type BriefAssistTarget = { kind: "action" | "item"; id: string };
 export type BriefAssistView = {
@@ -357,7 +357,7 @@ export type BriefSettings = {
   buildAt: string;
   /** the Insights carousel moves to the next card by itself until it is touched */
   cycle: boolean;
-  /** the area whose agent takes "Improve" requests (null: Jarvis picks, see server/brief/improve.ts) */
+  /** the area whose agent takes "Improve" requests (null: Atlas picks, see server/brief/improve.ts) */
   improveAreaId: string | null;
   /** what the model may see (Finance and AI-excluded areas are never sent) */
   share: {
@@ -424,10 +424,10 @@ export type BriefView = {
     /** open safety alerts the picks left out: always shown, whatever the model chose */
     alerts: BriefPickView[];
     blocks: BriefBlockView[];
-    /** what the model was given, by label ("Todos", "Calendar", "3 things you taught Jarvis") */
+    /** what the model was given, by label ("Todos", "Calendar", "3 things you taught Atlas") */
     basedOn: string[];
   };
-  /** today's calendar, for the day arc and the "right now" line (Jarvis' own data, whatever the model placed) */
+  /** today's calendar, for the day arc and the "right now" line (Atlas' own data, whatever the model placed) */
   day?: { events: BriefScheduleEvent[]; known: boolean };
   /** the cards under the picks, in order; the page groups them into rows (BRIEF_DECK_GROUP_OF). May be empty. */
   deck: BriefDeckCard[];
@@ -490,7 +490,7 @@ export type BriefStepInput = z.infer<typeof briefStepSchema>;
 export const briefImproveSchema = z
   .object({
     text: z.string().trim().min(3).max(BRIEF_LIMITS.improve),
-    /** omit to let Jarvis pick; null files it under Miscellaneous */
+    /** omit to let Atlas pick; null files it under Miscellaneous */
     areaId: z.string().min(1).max(80).nullable().optional(),
     clientKey: key,
   })

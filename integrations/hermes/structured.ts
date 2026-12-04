@@ -24,7 +24,7 @@ export function syncModel(settings = getAiSettings()) {
 
 /**
  * Structured requests: some sources (Skylight, Daily Compass) are owned by
- * Hermes tools rather than reachable by Jarvis directly. Jarvis asks Hermes
+ * Hermes tools rather than reachable by Atlas directly. Atlas asks Hermes
  * for a JSON answer in a throwaway hidden session, validates it with zod, and
  * fails closed on anything else. Nothing is reported as done unless the
  * answer itself says so after Hermes read it back.
@@ -59,7 +59,7 @@ const pollMs = () => Number(process.env.JARVIS_STRUCTURED_POLL_MS ?? 750);
 export function structuredInstructions(source: string, example: unknown) {
   return [
     `${STRUCTURED_MARKER} source=${source}`,
-    "This is an automated request from the Jarvis dashboard, not a person.",
+    "This is an automated request from the Atlas dashboard, not a person.",
     "Use your tools to do exactly the task below. Do not ask questions and do not take any action the task does not name.",
     "Reply with ONE JSON object and nothing else: no prose, no markdown. It must have this shape:",
     JSON.stringify(example),

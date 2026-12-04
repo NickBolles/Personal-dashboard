@@ -8,7 +8,7 @@ import { hasBlock, splitBlocks } from "@/lib/jarvis-ui/parser";
 import { validateBlock } from "@/lib/jarvis-ui/validator";
 import type { SmartSettings } from "@/lib/jarvis-ui/types";
 import { answerQuestions } from "@/lib/jarvis-ui/answers";
-import type { JarvisSpec, PropsOf } from "@/lib/jarvis-ui/catalog";
+import type { AtlasSpec, PropsOf } from "@/lib/jarvis-ui/catalog";
 import { SmartSurface } from "./SmartSurface";
 import { AnswerBatch, BatchedAnswers } from "./AnswerBatch";
 import { hideCaptureBlocks } from "@/lib/workflows/runs";
@@ -80,7 +80,7 @@ export function AssistantText({ text: raw, live = false, messageId }: { text: st
 }
 
 /** Informational siblings keep their content without a second surface, form header or Apply tray. */
-function AnswerNotes({ spec, elementId }: { spec: JarvisSpec; elementId: string }) {
+function AnswerNotes({ spec, elementId }: { spec: AtlasSpec; elementId: string }) {
   const element = spec.elements[elementId];
   if (!element) return null;
   if (element.type === "Text") return <Markdown text={(element.props as PropsOf<"Text">).text} />;

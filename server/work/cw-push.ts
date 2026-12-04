@@ -23,7 +23,7 @@ export const DIGEST_EVERY_MS = 2 * 3_600_000;
 const DIGEST_KEY = (userId: string) => `cw:digest-at:${userId}`;
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-/** Push bodies leave Jarvis (push services): credential-like text is never sent, account numbers are masked. */
+/** Push bodies leave Atlas (push services): credential-like text is never sent, account numbers are masked. */
 function safeText(text: string, fallback: string) {
   if (detectSensitivity(text) === "credentials") return fallback;
   return clip(maskAccountNumbers(text.replace(/\s+/g, " ").trim()), 180);
@@ -47,7 +47,7 @@ export function pushRaisedDecision(d: DecisionRow) {
       severity: risky ? "high" : "normal",
       title: `${ref} needs you`,
       // A credential-flagged question is never sent to a push service, even when it looks harmless.
-      body: parseRisk(d.riskJson).includes("credential") ? "Open Jarvis to see the question." : safeText(d.question, "Open Jarvis to see the question."),
+      body: parseRisk(d.riskJson).includes("credential") ? "Open Atlas to see the question." : safeText(d.question, "Open Atlas to see the question."),
       source: "jarvis",
       deepLink: coordLink({ coord: "needs", d: ref }),
       dedupeKey: `cw:decision:${ref}`,

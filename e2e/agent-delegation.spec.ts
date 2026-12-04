@@ -3,7 +3,7 @@ import { appPost } from "./helpers";
 
 /**
  * Delegated runs on items (docs/agent-tools.md "Delegations"): a coordinator registers a
- * delegation through Jarvis MCP (jarvis_run_start/update) and it shows on the item's Agent
+ * delegation through Atlas MCP (jarvis_run_start/update) and it shows on the item's Agent
  * panel (child summaries, copyable transcript path) and the Agents strip. With the browser
  * clock moved past the stall window the run reads "Stalled" (nothing is changed server-side).
  * Words ("Mortise", "Tenon gauge") are unique to this spec; names carry a nonce and the token

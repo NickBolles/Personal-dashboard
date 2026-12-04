@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { JarvisNotification } from "@/lib/contracts";
+import type { AtlasNotification } from "@/lib/contracts";
 import { relativeTime } from "@/lib/time";
 import { api } from "@/lib/client/api";
 import { ErrorNote, Page, PageHeader, SourceBadge, cx, useToast, LoadingState, EmptyState, Segmented } from "@/components/ui";
@@ -14,7 +14,7 @@ import { useAccess } from "@/components/access";
 import type { DecisionsResponse } from "@/lib/decisions";
 import { decisionHref } from "@/lib/decision-route";
 
-const SEVERITY: Record<JarvisNotification["severity"], { tone: Tone; label: string }> = {
+const SEVERITY: Record<AtlasNotification["severity"], { tone: Tone; label: string }> = {
   critical: { tone: "danger", label: "Critical" },
   high: { tone: "warn", label: "High" },
   normal: { tone: "accent", label: "Normal" },
@@ -36,7 +36,7 @@ export function AlertsView() {
   });
   const q = useQuery({
     queryKey: ["notifications", filter],
-    queryFn: () => api.get<{ notifications: JarvisNotification[]; unread: number }>(`/api/notifications?filter=${filter}`),
+    queryFn: () => api.get<{ notifications: AtlasNotification[]; unread: number }>(`/api/notifications?filter=${filter}`),
     refetchInterval: 30_000,
   });
   const t = useMutation({
@@ -50,7 +50,7 @@ export function AlertsView() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 
-  const open = async (n: JarvisNotification) => {
+  const open = async (n: AtlasNotification) => {
     if (!n.readAt) await t.mutateAsync({ id: n.id, transition: "read" }).catch(() => undefined);
     router.push(n.deepLink);
   };

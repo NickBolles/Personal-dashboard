@@ -1,4 +1,4 @@
-/** Scoped agent tokens + Jarvis MCP (docs/agent-tools.md): auth, scopes, Finance denial, never-settle, attribution, undo, runs. */
+/** Scoped agent tokens + Atlas MCP (docs/agent-tools.md): auth, scopes, Finance denial, never-settle, attribution, undo, runs. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
@@ -108,7 +108,7 @@ describe("agent tokens", () => {
   });
 });
 
-describe("Jarvis MCP", () => {
+describe("Atlas MCP", () => {
   let token: string;
   let area: { id: string };
   let finance: { id: string };

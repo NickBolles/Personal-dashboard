@@ -11,7 +11,7 @@ import { isRiskyDecision, viewOfDecision, type DecisionView } from "@/lib/decisi
 import { DECISIONS_KEY, useDecisionFlow, type DecisionsResponse, type NeedsOpenOptions } from "./useCoordinatorDecisions";
 
 /**
- * The Chief of staff "Needs you" list: every open decision as the shared row (components/decisions), oldest
+ * Atlas "Needs you" list: every open decision as the shared row (components/decisions), oldest
  * waits first. A low-risk row answers from its chips; a risky one opens the card. "Accept N low-risk" takes the
  * agents' recommendations in one confirmed step.
  */

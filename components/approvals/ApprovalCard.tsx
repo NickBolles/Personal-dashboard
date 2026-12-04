@@ -14,7 +14,7 @@ export const APPROVE_UNDO_SECONDS = 8;
 const LABEL: Record<Choice, string> = { once: "Approve once", session: "Approve for this session", always: "Always allow", deny: "Deny" };
 
 /**
- * What each grant covers, in plain words. Jarvis only forwards the choice; the scope is Hermes’ own
+ * What each grant covers, in plain words. Atlas only forwards the choice; the scope is Hermes’ own
  * (`once` answers this one prompt, `session` is its session-scoped grant, `always` its permanent one).
  * Nothing here describes the command itself: the card shows exactly what Hermes sent.
  */

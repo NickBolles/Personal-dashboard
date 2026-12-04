@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-/** The web app running inside the Jarvis Android app (Trusted Web Activity). */
+/** The web app running inside the Atlas Android app (Trusted Web Activity). */
 
-test("asset links are public JSON for the Jarvis Android package", async ({ playwright, baseURL }) => {
+test("asset links are public JSON for the Atlas Android package", async ({ playwright, baseURL }) => {
   const anon = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
   const res = await anon.get("/.well-known/assetlinks.json", { maxRedirects: 0 });
   expect(res.status()).toBe(200);

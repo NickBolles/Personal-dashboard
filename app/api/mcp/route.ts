@@ -14,9 +14,9 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "cache-control": "no-store" };
 
 /**
- * Jarvis MCP endpoint (docs/agent-tools.md). Authenticated ONLY by a scoped agent token
+ * Atlas MCP endpoint (docs/agent-tools.md). Authenticated ONLY by a scoped agent token
  * (Authorization: Bearer jva_…): cookies, proxy identity and device tokens are not accepted here,
- * and agent tokens are not accepted anywhere else. A browser Origin other than Jarvis' own is
+ * and agent tokens are not accepted anywhere else. A browser Origin other than Atlas' own is
  * refused (DNS-rebinding guard from the MCP spec). Bad tokens count toward the sign-in throttle.
  */
 export async function POST(req: NextRequest) {

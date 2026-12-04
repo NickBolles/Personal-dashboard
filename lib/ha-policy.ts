@@ -1,5 +1,5 @@
 /**
- * Home Assistant control policy (owner decision 2026-11-07: "Jarvis should be
+ * Home Assistant control policy (owner decision 2026-11-07: "Atlas should be
  * able to modify garage door and home assistant devices"). Pure and
  * client-safe: the server enforces it, the House page uses it for labels,
  * risk and Undo.
@@ -29,7 +29,7 @@ export type ServicePolicy = { label: string; risk: HaRisk; data?: ServiceDataSpe
 
 const svc = (label: string, risk: HaRisk = "low", data?: ServiceDataSpec["kind"]): ServicePolicy => ({ label, risk, data });
 
-/** Every service Jarvis may call, per domain. Anything else is refused. */
+/** Every service Atlas may call, per domain. Anything else is refused. */
 export const HA_DOMAIN_POLICY: Record<string, Record<string, ServicePolicy>> = {
   light: { turn_on: svc("Turn on", "low", "brightness"), turn_off: svc("Turn off"), toggle: svc("Toggle") },
   switch: { turn_on: svc("Turn on", "standard"), turn_off: svc("Turn off", "standard"), toggle: svc("Toggle", "standard") },
@@ -164,7 +164,7 @@ export function isPoweredOn(entityId: string, state: string): boolean {
   return state === "on";
 }
 
-/** Switched off (as opposed to unavailable/unknown, where Jarvis can't tell). */
+/** Switched off (as opposed to unavailable/unknown, where Atlas can't tell). */
 export function isPoweredOff(entityId: string, state: string): boolean {
   if (domainOf(entityId) === "media_player") return state === "off" || state === "standby";
   return state === "off";

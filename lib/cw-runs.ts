@@ -57,13 +57,13 @@ export const RUN_EVENT_TYPES = [
   "resumed",
 ] as const;
 export type RunEventType = (typeof RUN_EVENT_TYPES)[number];
-/** Types only Jarvis writes (from run_start / run_update); agents send the rest via jarvis_run_event. */
+/** Types only Atlas writes (from run_start / run_update); agents send the rest via jarvis_run_event. */
 export const SYSTEM_RUN_EVENTS: readonly RunEventType[] = ["started", "done", "failed", "interrupted", "resumed"];
 
 /**
  * The key moments of a task (task threads D4): started, found, made, asked, decided, blocked, handed off, resumed,
  * stopped, failed, done. Each is one line under 140 characters. An agent reports the four it can know itself
- * (found, made, blocked, handed off) as `moment` on a `progress` event; Jarvis writes the rest from what happens
+ * (found, made, blocked, handed off) as `moment` on a `progress` event; Atlas writes the rest from what happens
  * (a run starting, a question, an answer, a stop, an end).
  */
 export const AGENT_MOMENTS = ["found", "made", "blocked", "handed_off"] as const;

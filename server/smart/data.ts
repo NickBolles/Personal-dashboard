@@ -23,7 +23,7 @@ import { itemExcluded, getSmartSettings } from "./store";
 
 /**
  * Hydrators for the v1.1 refs (spec §12a): `metric:`, `cal:week:` and `pr:`.
- * Every number, check and event here comes from Jarvis data or a read-only
+ * Every number, check and event here comes from Atlas data or a read-only
  * GitHub GET, never from the model. AI-excluded items' PRs don't resolve.
  */
 

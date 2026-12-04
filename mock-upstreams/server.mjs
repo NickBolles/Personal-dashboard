@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Mock upstreams for Jarvis: one HTTP server, one path prefix per service.
+// Mock upstreams for Atlas: one HTTP server, one path prefix per service.
 //   /hermes/*   Hermes API Server       /paperclip/*   Paperclip
 //   /ha/*       Home Assistant          /skylight/*    Skylight
 //   /google/*   Google OAuth + Tasks    /compass/*     Daily Compass HTTP

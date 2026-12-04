@@ -124,7 +124,7 @@ export function executionRuns(user: CurrentUser, sessionId: string, childIds: st
     .limit(EXECUTION_LIMIT)
     .all()
     .flatMap((r) => {
-      // Jarvis's own mirror of a sub-agent (server/work/delegated-runs.ts) is already shown as that sub-agent.
+      // Atlas's own mirror of a sub-agent (server/work/delegated-runs.ts) is already shown as that sub-agent.
       if (r.delegationId?.startsWith("sub:")) return [];
       const item = db
         .select()
@@ -199,7 +199,7 @@ export function agentRuns(user: CurrentUser, items: WorkItem[] = listItems(user.
   const links = linksByItem(ids);
   const sessions = sessionsByItem(live, links);
 
-  // Hermes runs Jarvis started, by session.
+  // Hermes runs Atlas started, by session.
   const runsBySession = new Map<string, RunSample[]>();
   const allSessions = [...new Set([...sessions.values()].flatMap((s) => [...s]))];
   if (can(user, "hermes.chat"))
@@ -263,7 +263,7 @@ export function agentRuns(user: CurrentUser, items: WorkItem[] = listItems(user.
         reports.set(r.subjectId, { title: r.title, summary: r.summary.slice(0, 400), at: r.createdAt, href: `/areas?item=${encodeURIComponent(r.subjectId)}` });
   }
 
-  // Runs agents registered through Jarvis MCP (agent_runs; docs/agent-tools.md).
+  // Runs agents registered through Atlas MCP (agent_runs; docs/agent-tools.md).
   const external = new Map<string, ExternalRun[]>();
   for (const part of chunks(ids))
     for (const r of db

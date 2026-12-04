@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The Chief of staff queue reads and answers decisions through the one shared flow
+ * Atlas queue reads and answers decisions through the one shared flow
  * (components/decisions/useAnswerDecision.ts). This module keeps the queue's import path for its callers
  * (GlobalCoordinator, ItemCard) and the panel's own option type.
  */

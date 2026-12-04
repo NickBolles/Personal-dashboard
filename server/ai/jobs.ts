@@ -138,7 +138,7 @@ export type EnqueueInput = {
   financeOverride?: boolean;
   /** start no earlier than (ISO) */
   notBefore?: string;
-  /** started by Jarvis, not a person (capture auto-triage/investigate): stopped by the subscription meter */
+  /** started by Atlas, not a person (capture auto-triage/investigate): stopped by the subscription meter */
   background?: boolean;
   correlationId: string;
 };

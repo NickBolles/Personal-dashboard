@@ -333,7 +333,7 @@ describe("ask Hermes about a source", () => {
     };
     const user = all.data.find((m) => m.role === "user")!.content;
     expect(user).toContain("Is the garage open?");
-    expect(user).toContain("Context from Jarvis:");
+    expect(user).toContain("Context from Atlas:");
     expect(user).toContain("Home Assistant — as of");
     expect(user).toContain("Skylight — as of");
   });

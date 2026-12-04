@@ -64,7 +64,7 @@ import com.nickbolles.jarvis.data.ApiException
 import com.nickbolles.jarvis.data.AppGraph
 import com.nickbolles.jarvis.data.ApprovalRequest
 import com.nickbolles.jarvis.data.ContextSource
-import com.nickbolles.jarvis.data.JarvisApi
+import com.nickbolles.jarvis.data.AtlasApi
 import com.nickbolles.jarvis.data.Loadable
 
 import com.nickbolles.jarvis.data.RunEvent
@@ -231,7 +231,7 @@ class ConversationViewModel(private val graph: AppGraph, private val sessionId: 
         _state.update { it.copy(sending = true, pendingUser = text, outcome = null) }
         viewModelScope.launch {
             try {
-                val run = graph.call { it.startRun(sessionId, text.trim(), JarvisApi.newIdempotencyKey(), sources.toList(), attached) }
+                val run = graph.call { it.startRun(sessionId, text.trim(), AtlasApi.newIdempotencyKey(), sources.toList(), attached) }
                 _state.update { it.copy(sending = false) }
                 attach(run.runId)
             } catch (e: ApiException) {
@@ -345,7 +345,7 @@ fun ConversationContent(
         }
         if (detail?.session?.readOnly == true) {
             Text(
-                "Shared with you, read only. Fork it in Jarvis on the web to continue it as your own.",
+                "Shared with you, read only. Fork it in Atlas on the web to continue it as your own.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(16.dp),

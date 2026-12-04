@@ -7,16 +7,16 @@ structured list of what needs you; the brief is the opinionated read on top of i
 
 - **Works without AI.** Until you turn the AI brief on, the page is built by rules from Home priorities and
   nothing is sent anywhere.
-- **Written by Jarvis when you turn it on.** One AI job per build on your Hermes, inside the household AI budget,
+- **Written by Atlas when you turn it on.** One AI job per build on your Hermes, inside the household AI budget,
   at most four a day; optionally ready each morning at a time you pick. It names the one thing to start with,
-  what comes next, and a few cards (focus, watch, nudge, not today, momentum, tonight) next to widgets Jarvis
+  what comes next, and a few cards (focus, watch, nudge, not today, momentum, tonight) next to widgets Atlas
   fills from its own data (your day, trend, household, coming up, Daily Compass).
 - **It notices things about you.** Besides the day, the brief carries what it noticed (a streak, a drop-off in
   workouts, something that keeps slipping), an honest take when what you do has drifted from what you said
   matters, and small ideas with one to three things to do. A card can ask you one question, answered in a chat.
   It reads your finished work, workouts and the week ahead, and may draw on what Hermes remembers of you.
   What it comes to believe about you (values, principles, drivers, patterns) arrives as proposals you keep.
-- **Facts stay Jarvis'.** The model copies refs; titles, times and numbers always come from Jarvis. Open safety
+- **Facts stay Atlas'.** The model copies refs; titles, times and numbers always come from Atlas. Open safety
   alerts are shown whatever the model picked.
 - **It learns in the open.** Thumbs on each pick and card (a wrong call can say why), notes, a journal
   of your Daily Compass check-ins and whether you did what it picked. What it notices arrives as a proposal and is
@@ -31,7 +31,7 @@ structured list of what needs you; the brief is the opinionated read on top of i
   on, and the next opens when it is done. Small things on a card can be ticked off, and the next brief is told
   how many you did. None of this calls a model.
 - **The brief in rows.** Under the picks ("Today") the page now runs Next up (Urgent, Decisions), Insights (a
-  carousel of what Jarvis noticed, its idea and honest take, and what it proposes to remember), Initiatives
+  carousel of what Atlas noticed, its idea and honest take, and what it proposes to remember), Initiatives
   (Habits, In progress) and Coming up (On the calendar, Low priority). Steps on an insight fold away.
 - **A sparkle on some tasks.** Where a task looks like an errand ("Schedule vet appointment", "Call plumber",
   "Renew car registration") there is a small teal action under it ("Find how to book"). One tap starts an
@@ -50,7 +50,7 @@ structured list of what needs you; the brief is the opinionated read on top of i
 ## 2026-11-13 — One shape per thing: chat and Activity
 
 The same thing was drawn several ways and mentioned several times on one screen. This change applies the
-shared rules to the Chief of staff's Chat and Activity tabs (decisions and item pages follow in their own changes).
+shared rules to Atlas's Chat and Activity tabs (decisions and item pages follow in their own changes).
 
 - **One row.** A run in Activity and a piece of background work in Chat are the same row (`ThingRow` in
   `@/components/ui`): its R-n and state on top, the title under it (tap it to open the item), then a one-line
@@ -75,15 +75,15 @@ shared rules to the Chief of staff's Chat and Activity tabs (decisions and item 
 - **Sheets.** The phone sheet has a grab bar: drag it down to close. The "In this chat" sheet drags up for full
   height and down to close; its "Full height" and "Done" buttons are gone.
 
-## 2026-11-10 — Chief of staff and chat clarity pass
+## 2026-11-10 — Atlas and chat clarity pass
 
 What changed for the owner (details in the PR):
 
-- **One honest status.** The phone tray is one button with one sentence ("Checkout smoke tests stalled · 21 need you · 2 working") instead of "Failing · Chief of staff" plus `!23` / `↻14` badges. A run that got stuck _after_ you last opened Activity turns it red; once you have looked it is still counted ("3 stuck") but no longer shouts, and failures older than three days fold under "Older failures". Rules: `lib/coordinator/status.ts`.
-- **Three tabs, not five.** Chat · Needs you · Activity. Activity is what agents are doing (Stuck, Working, Finished since you looked) plus what the Chief of staff changed (grouped by item, with Undo). The Context tab is now the page chip in the composer (Ask about this page · remove · share again).
+- **One honest status.** The phone tray is one button with one sentence ("Checkout smoke tests stalled · 21 need you · 2 working") instead of "Failing · Atlas" plus `!23` / `↻14` badges. A run that got stuck _after_ you last opened Activity turns it red; once you have looked it is still counted ("3 stuck") but no longer shouts, and failures older than three days fold under "Older failures". Rules: `lib/coordinator/status.ts`.
+- **Three tabs, not five.** Chat · Needs you · Activity. Activity is what agents are doing (Stuck, Working, Finished since you looked) plus what Atlas changed (grouped by item, with Undo). The Context tab is now the page chip in the composer (Ask about this page · remove · share again).
 - **Needs you reads like a list of questions.** The question is the headline, the D-n ref is a quiet handle, an item title that only repeats the question is dropped, paragraph-long agent "questions" get a short heading and the rest as body text, raw statuses (`ready_to_settle`) read as words, run approvals lead the list, and stalled runs are no longer listed here a second time (they are in Activity). No more sideways overflow.
 - **Sleeker controls.** Inside the panel, actions are quiet text or small icons at every width (tap areas stay generous through hit-slop); decision answers are compact, aligned option cards with the risk stated before the second tap.
-- **Coordinator composer parity.** The Chief of staff composer has the full chat’s add menu (photo or file, camera, context) and paste-to-attach, and its replies render smart (`jarvis-ui`) blocks through the same renderer as full chat.
+- **Coordinator composer parity.** Atlas composer has the full chat’s add menu (photo or file, camera, context) and paste-to-attach, and its replies render smart (`jarvis-ui`) blocks through the same renderer as full chat.
 - **Full chat.** An idle conversation no longer carries a status tray of zeros; your messages show your words (page context becomes a caption, one-tap decisions a receipt); the conversation list gives titles the row.
 
 Optimised for a Galaxy Z Fold 6 at normal zoom, closed and unfolded (`scripts/ux-shots.mjs` has both sizes). Demo data for all of this: `node scripts/demo-seed-coordinator.mjs`.
@@ -100,7 +100,7 @@ Optimised for a Galaxy Z Fold 6 at normal zoom, closed and unfolded (`scripts/ux
   line says exactly that, with the age of what is shown and "Try again", instead of "may be out of date".
   Background-work cards show the step in progress, the outcome or the error, progress when the source
   reports it, and their links, ordered failed → waiting → working → done.
-- **Item and project cards.** Wherever the Chief of staff lists what it changed (Activity → Changes, and under
+- **Item and project cards.** Wherever Atlas lists what it changed (Activity → Changes, and under
   a reply in Chat), each item or project is a card in the same family as the run cards: one state chip for
   what matters now ("Needs you" when a decision is open on it, "Run failed", "Run stuck", "Working", else its
   own status), where it sits, the next step and a due chip ("Due Nov 22", "Overdue 3 d"), who is on it when
@@ -155,7 +155,7 @@ Optimised for a Galaxy Z Fold 6 at normal zoom, closed and unfolded (`scripts/ux
 
 Both changes were explicitly approved by the owner on 2026-11-07:
 
-- "Yes Jarvis should be able to modify garage door and home assistant devices."
+- "Yes Atlas should be able to modify garage door and home assistant devices."
 - "[We should] remove the restriction on AI in finance data — we should be able to do that, that muddies the water of features and stuff."
 
 **Home Assistant control.** The default allowed controls now cover lights, switches, input booleans, fans, climate, media players, scenes, scripts, vacuums, covers (including garage Open and Close, which are each other's Undo — #219), locks and alarm panels. Every write is confirmed and read back, with Undo where an inverse exists. Locks, alarm panels and opening a garage are high-risk: an explicit confirm naming the device and its state, a per-person rate limit, household tablets limited to garage open/close, lock/unlock and arming (never disarm; owner decision 2026-11-07: "Yes shared tablet should be able to control garages and doors."), and never executed by agents or scheduled jobs — they can only propose a change, which becomes a Needs-you decision. A stored "Allowed controls" value still overrides the default. Details: docs/home-control.md.

@@ -5,7 +5,7 @@ import { newId } from "@/server/crypto";
 import { getOwner } from "@/server/auth";
 import { capabilitiesFor, asRole } from "@/server/access";
 import { categoryPushEnabled, getPreferences } from "@/server/settings";
-import type { ActionSource, JarvisNotification, NotificationCategory, NotificationSeverity } from "@/lib/contracts";
+import type { ActionSource, AtlasNotification, NotificationCategory, NotificationSeverity } from "@/lib/contracts";
 
 export type NotifyInput = {
   type: string;
@@ -21,7 +21,7 @@ export type NotifyInput = {
 
 type Row = typeof schema.notifications.$inferSelect;
 
-export function toNotification(r: Row): JarvisNotification {
+export function toNotification(r: Row): AtlasNotification {
   return {
     id: r.id,
     type: r.type,
@@ -37,7 +37,7 @@ export function toNotification(r: Row): JarvisNotification {
     dedupeKey: r.dedupeKey ?? undefined,
     occurrences: r.occurrences,
     deepLink: r.deepLink,
-    source: r.source as JarvisNotification["source"],
+    source: r.source as AtlasNotification["source"],
   };
 }
 

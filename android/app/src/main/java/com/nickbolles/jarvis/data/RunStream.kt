@@ -63,7 +63,7 @@ class SseParser {
  * completion from a closed stream: it asks the server for the run's real
  * status and emits Terminal only when Hermes says so.
  */
-class RunStream(private val api: JarvisApi) {
+class RunStream(private val api: AtlasApi) {
     fun events(runId: String, afterSeq: String? = null, maxReconnects: Int = 8): Flow<RunEvent> = flow {
         var last = afterSeq
         var attempts = 0

@@ -16,7 +16,7 @@ import { autoMatchMembers, describeGroups, classifySkylightChore, groupMemberIds
 
 /**
  * Skylight has no official API. Two modes:
- * - "hermes" (default): Skylight is Hermes-owned. Jarvis sends a structured,
+ * - "hermes" (default): Skylight is Hermes-owned. Atlas sends a structured,
  *   read-only request and caches the validated answer (integrations/hermes/structured.ts).
  * - "direct": community-client contracts (go-skylight, skycli, pyskylight) —
  *   see docs/research/integrations-api.md.
@@ -190,7 +190,7 @@ function choreCategory(rel: Record<string, unknown> | undefined): string | null 
   return many.success && many.data.data[0] ? String(many.data.data[0].id) : null;
 }
 
-/** The owner's member ids: configured, else a unique name match against the Jarvis owner. */
+/** The owner's member ids: configured, else a unique name match against the Atlas owner. */
 async function ownerMembers(members: SkylightMember[], configured: string[]): Promise<string[]> {
   if (configured.length) return configured;
   try {
@@ -284,7 +284,7 @@ function toInstant(v: string, ctx: AdapterContext) {
 /**
  * Status fields shared by both modes. A completed chore keeps its card (status "completed", no primary
  * action) so Today, Todos and the Skylight page can show what's done; its `updatedAt` is replaced
- * with the time Jarvis first saw it completed (server/skylight-completions.ts).
+ * with the time Atlas first saw it completed (server/skylight-completions.ts).
  */
 export function choreState(completed: boolean, due: string | undefined, ctx: AdapterContext) {
   return {
@@ -567,7 +567,7 @@ async function fetchDirect(ctx: AdapterContext): Promise<SourceData> {
           ...(frequency ? { recurrenceFrequency: frequency } : {}),
           ...(recurring && a.start ? { instanceDate: String(a.start).slice(0, 10) } : {}),
           ...(recurring && a.start_time ? { instanceTime: String(a.start_time).slice(0, 5) } : {}),
-          // Skylight's own flag (not Jarvis' group classification): only these completions may name who did it.
+          // Skylight's own flag (not Atlas' group classification): only these completions may name who did it.
           ...(a.up_for_grabs === true ? { upForGrabs: true } : {}),
           ...(a.start ? { startDate: String(a.start).slice(0, 10) } : {}),
           ...(a.start_time ? { startTime: String(a.start_time).slice(0, 5) } : {}),
@@ -649,9 +649,9 @@ export const skylightAdapter: SourceAdapter = {
               answer = await runStructured({ ...skylightHermesRequest(ctx), interactive: true });
             } catch (err) {
               if (!(err instanceof UpstreamError) || err.kind !== "bad_response") throw err;
-              // The usual cause: the Hermes profile serving Jarvis lacks the reader skill or its Skylight credentials.
+              // The usual cause: the Hermes profile serving Atlas lacks the reader skill or its Skylight credentials.
               throw new Error(
-                `${err.message}. Check that the Hermes profile serving Jarvis has the jarvis-skylight-read skill installed and SKYLIGHT_USERNAME, SKYLIGHT_PASSWORD and SKYLIGHT_FRAME_ID set (docs/operations/skylight-reliability.md), or switch to “Directly” and sign in.`,
+                `${err.message}. Check that the Hermes profile serving Atlas has the jarvis-skylight-read skill installed and SKYLIGHT_USERNAME, SKYLIGHT_PASSWORD and SKYLIGHT_FRAME_ID set (docs/operations/skylight-reliability.md), or switch to “Directly” and sign in.`,
               );
             }
             saveSnapshot("skylight", ctx.today, answer);

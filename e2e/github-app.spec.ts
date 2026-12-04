@@ -55,7 +55,7 @@ test("create GitHub App via the manifest flow; installations, allowlist, App-sig
   const panel = page.locator("#panel-github");
   await expect(panel.getByRole("heading", { name: "GitHub App (recommended)" })).toBeVisible();
   await expect(panel.getByTestId("gh-app-http-warning")).toBeVisible(); // e2e runs on http
-  const name = `Jarvis e2e ${Date.now().toString(36)}`;
+  const name = `Atlas e2e ${Date.now().toString(36)}`;
   await panel.getByLabel("App name").fill(name);
   await panel.getByRole("button", { name: "Create GitHub App" }).click();
 
@@ -72,11 +72,11 @@ test("create GitHub App via the manifest flow; installations, allowlist, App-sig
   });
   await page.getByRole("link", { name: "Create GitHub App" }).click();
 
-  // Back in Jarvis: stored, no secrets in the page or the API.
+  // Back in Atlas: stored, no secrets in the page or the API.
   await expect(page).toHaveURL(/\/settings\/connections#github$/);
   await expect(page.getByTestId("gh-app-notice")).toContainText("GitHub App created");
   await expect(panel.getByTestId("gh-app")).toContainText(name);
-  await expect(panel.getByTestId("gh-app-install")).toHaveAttribute("href", /^https:\/\/github\.com\/apps\/jarvis-e2e-[a-z0-9]+\/installations\/new$/);
+  await expect(panel.getByTestId("gh-app-install")).toHaveAttribute("href", /^https:\/\/github\.com\/apps\/atlas-e2e-[a-z0-9]+\/installations\/new$/);
   const mockApp = (await (await page.request.get(`${MOCK_URL}/github/__mock/app`)).json()) as { webhookSecret: string; slug: string };
   const settingsText = await (await page.request.get("/api/github")).text();
   expect(settingsText).not.toContain(mockApp.webhookSecret);
@@ -101,7 +101,7 @@ test("create GitHub App via the manifest flow; installations, allowlist, App-sig
   await expect(rows.filter({ hasText: "NickBolles" })).toContainText("Repos: Personal-dashboard");
   await expect(rows.filter({ hasText: "evil-corp" })).toContainText("Ignored: not in the allowlist");
   await expect(rows.filter({ hasText: "momentumbets" })).toContainText("Ignored"); // default allowlist: token owners + App owner
-  await panel.getByLabel("Accounts Jarvis accepts").fill("nickbolles, momentumbets");
+  await panel.getByLabel("Accounts Atlas accepts").fill("nickbolles, momentumbets");
   await panel.getByRole("button", { name: "Save allowlist" }).click();
   await expect(rows.filter({ hasText: "momentumbets" })).toContainText("In use");
   await expect(rows.filter({ hasText: "evil-corp" })).toContainText("Ignored");
@@ -127,7 +127,7 @@ test("create GitHub App via the manifest flow; installations, allowlist, App-sig
     });
   };
   const repo = { full_name: "momentumbets/mb-stack", owner: { login: "momentumbets" } };
-  // The PR as GitHub reports it: merged, head at the commit the check_suite below is for (Jarvis ignores runs for older heads).
+  // The PR as GitHub reports it: merged, head at the commit the check_suite below is for (Atlas ignores runs for older heads).
   const sha = crypto.createHash("sha1").update(String(nonce)).digest("hex");
   await page.request.post(`${MOCK_URL}/github/__mock/pr`, {
     data: { owner: "momentumbets", repo: "mb-stack", number: nonce, state: "closed", merged: true, title: `CI watch ${nonce}`, sha },

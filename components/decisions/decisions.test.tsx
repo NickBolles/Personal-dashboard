@@ -182,7 +182,7 @@ describe("the Needs you list (/decisions, Today, Map, Portfolio)", () => {
     expect(onAsk).toHaveBeenCalledWith("D-9", "Question 9?");
     expect(api.post).not.toHaveBeenCalled();
   });
-  it("with no composer on the page, Something else opens the Chief of staff on that decision and keeps the page's parameters", () => {
+  it("with no composer on the page, Something else opens Atlas on that decision and keeps the page's parameters", () => {
     window.history.replaceState(null, "", "/areas?item=wk_10");
     render(<DecisionsList entries={[entry(10)]} />, { wrapper });
     fireEvent.click(screen.getByRole("button", { name: /^Open decision D-10/ }));
@@ -264,7 +264,7 @@ describe("the Needs you list (/decisions, Today, Map, Portfolio)", () => {
     expect(within(approvalRow).queryByRole("button")).toBeNull();
     expect(within(stalledRow).queryByRole("button")).toBeNull();
   });
-  it("orders decisions as the Chief of staff queue does: waiting over a day, then risky, then the rest", () => {
+  it("orders decisions as Atlas queue does: waiting over a day, then risky, then the rest", () => {
     const old = entry(1, { at: new Date(clock - 3 * 86_400_000).toISOString() });
     const risky = entry(3, { risk: ["money"] });
     const plain = entry(2);

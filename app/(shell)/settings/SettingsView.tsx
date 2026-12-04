@@ -60,7 +60,7 @@ export function SettingsView() {
       <PageHeader title="Settings" />
       <div className="grid grid-cols-1 items-start gap-x-5 gap-y-4 @min-[560px]:grid-cols-[minmax(0,248px)_minmax(0,1fr)] @min-[760px]:gap-x-6 @min-[1000px]:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
         <nav aria-label="Settings sections" className="min-w-0 @min-[560px]:sticky @min-[560px]:top-4">
-          {/* The account avatar lives here (the command orb carries the Jarvis mark instead). */}
+          {/* The account avatar lives here (the command orb carries the Atlas mark instead). */}
           <div className="card mb-3 flex items-center gap-3 px-3 py-2.5" data-testid="settings-account">
             <span
               aria-hidden="true"

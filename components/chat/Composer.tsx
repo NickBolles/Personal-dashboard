@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * The one message composer. The chat page and the Chief of staff (rail, phone sheet, area pane) both write here, so
+ * The one message composer. The chat page and Atlas (rail, phone sheet, area pane) both write here, so
  * `@` context, `#` pull requests, `/` commands, the model, drafts that survive a reload, a retry that never runs
  * twice, steering a run in flight and the compact row while an approval waits all behave the same wherever the
  * owner is typing.
  *
  * What differs per surface comes in through slots, never forks:
  * - `tray`: the status strip over the field (the chat page's "In this chat" line)
- * - `scope`: what the next message is about (the Chief of staff's D-n / R-n chip)
+ * - `scope`: what the next message is about (Atlas's D-n / R-n chip)
  * - `lead`: what rides along with it (the "Viewing: …" page context)
  * - `accessory`: shortcuts that fill the field (quick-action chips)
  * - `footer`: the surface's own row under the field
@@ -39,7 +39,7 @@ export type ComposerHandle = {
 };
 
 export type ComposerProps = {
-  /** page: the chat page's dock, above the bottom bar. panel: inside the Chief of staff rail, sheet or an area pane. */
+  /** page: the chat page's dock, above the bottom bar. panel: inside Atlas rail, sheet or an area pane. */
   surface: "page" | "panel";
   /** The conversation the draft and the retry key are kept under (on this device). null keeps nothing. */
   sessionId: string | null;
@@ -111,7 +111,7 @@ export type ComposerProps = {
   /** The `/` commands this surface can run. Without `onCommand` there are none. */
   commands?: readonly CommandId[];
   /**
-   * Test ids. Two composers can be on one page (the chat page and the Chief of staff rail), so a panel names its
+   * Test ids. Two composers can be on one page (the chat page and Atlas rail), so a panel names its
    * own; the defaults are the chat page's.
    */
   testIds?: { input?: string; send?: string; add?: string; file?: string; camera?: string; library?: string };
@@ -225,7 +225,7 @@ export function Composer({
       setLoaded(true);
       return;
     }
-    // Another conversation was open in this composer (a thread switch in the Chief of staff panel). The words in
+    // Another conversation was open in this composer (a thread switch in Atlas panel). The words in
     // the field were written there: they stay there as its draft, and this conversation gets its own back. A
     // conversation that has only just been created (no id → id) keeps what was typed for it.
     const left = from && from !== sessionId ? latest.current.text : null;

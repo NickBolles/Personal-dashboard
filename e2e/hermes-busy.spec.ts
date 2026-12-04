@@ -3,7 +3,7 @@ import { MOCK_URL, mock, startConversation } from "./helpers";
 
 /**
  * Hermes behind Traefik answers 429 "max connections reached: 10" when too many requests are in
- * flight. Jarvis keeps its own connection budget and retries a 429 with backoff, and when Hermes stays
+ * flight. Atlas keeps its own connection budget and retries a 429 with backoff, and when Hermes stays
  * busy it says so plainly instead of failing silently.
  */
 test.describe("Hermes busy (429)", () => {

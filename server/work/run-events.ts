@@ -25,7 +25,7 @@ import { listItems } from "./store";
 type RunDb = Pick<DB, "select" | "insert" | "update">;
 const T = schema.agentRuns;
 const E = schema.runEvents;
-/** Run ids are opaque Jarvis ids; malformed R-n references never fall back to ids. */
+/** Run ids are opaque Atlas ids; malformed R-n references never fall back to ids. */
 export const runIdentifier = z
   .string()
   .min(1)

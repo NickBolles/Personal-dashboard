@@ -57,7 +57,7 @@ class ScreenshotTest {
     @Test fun home_dark() = compose.snapshot("home_dark", dark = true) { HomeContent(Loadable(home), prefs.layout, emptySet(), ActionHandlers(), {}, userName = "Nick") }
 
     @Test fun home_offline_from_cache() = compose.snapshot("home_offline") {
-        HomeContent(Loadable(home, error = "Can't reach Jarvis (timeout)", fromCache = true), prefs.layout, emptySet(), ActionHandlers(), {})
+        HomeContent(Loadable(home, error = "Can't reach Atlas (timeout)", fromCache = true), prefs.layout, emptySet(), ActionHandlers(), {})
     }
 
     @Test fun alerts() = compose.snapshot("alerts") {

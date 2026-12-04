@@ -1,4 +1,4 @@
-/* Jarvis service worker.
+/* Atlas service worker.
  * - App shell: hashed static assets cache-first; pages network-first with an offline fallback.
  *   A cached page from an older build than the newest known release is not served on a merely
  *   slow network (it would boot an outdated app); see handleNavigate.
@@ -248,9 +248,9 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: "Jarvis", body: event.data ? event.data.text() : "" };
+    data = { title: "Atlas", body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "Jarvis";
+  const title = data.title || "Atlas";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",

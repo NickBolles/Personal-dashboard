@@ -2,7 +2,7 @@ import { expect, test, type Request } from "@playwright/test";
 import { appPost, expectNoHorizontalOverflow } from "./helpers";
 
 /**
- * PR A — one pinned Chief of staff thread. The coordinator rail (desktop 1280) and tray sheet (phone 412) show the
+ * PR A — one pinned Atlas thread. The coordinator rail (desktop 1280) and tray sheet (phone 412) show the
  * whole thread through "Load earlier" (no 6-message cap), then earlier threads above it behind one grey "Earlier"
  * divider, greyed (one continuous chat, never /chat), start a new
  * thread only behind a confirm with Undo, draw a D-n decision a reply carries as the live decision block (F1) and

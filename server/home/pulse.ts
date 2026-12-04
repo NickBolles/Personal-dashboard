@@ -9,7 +9,7 @@ import { getPreferences } from "@/server/settings";
 const TZ = process.env.TZ || "America/Chicago";
 
 /**
- * Today counts for Home: approvals waiting (Jarvis-tracked Hermes runs paused on
+ * Today counts for Home: approvals waiting (Atlas-tracked Hermes runs paused on
  * an approval), work awaiting validation, merged-but-not-settled work (GitHub
  * PR links the read-only App marked merged) and a 14-day added-vs-completed
  * trend from work item timestamps. Read-only: never settles anything.

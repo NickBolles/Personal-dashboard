@@ -15,7 +15,7 @@ const DOT: Record<BriefImprovementLive, ThingState> = { running: "working", wait
  */
 export function ImproveDialog({ improve, actions, onClose }: { improve: BriefImproveView; actions: BriefActions; onClose: () => void }) {
   const [text, setText] = useState("");
-  // Untouched, Jarvis picks (and remembers nothing new); once changed, the choice is sent and kept.
+  // Untouched, Atlas picks (and remembers nothing new); once changed, the choice is sent and kept.
   const [area, setArea] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
   const busy = actions.improve.isPending;

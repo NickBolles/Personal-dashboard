@@ -304,7 +304,7 @@ async function items(page: Page) {
 async function dragTo(page: Page, from: ReturnType<Page["locator"]>, to: ReturnType<Page["locator"]>, at: { x: number; y: number } = { x: 0.5, y: 0.5 }) {
   // Both ends must be on screen: earlier tests can leave the target below the fold (order-sensitive flake).
   // The tree re-renders after a refetch (e.g. right after Undo), so a row can detach mid-scroll: retry until both are stable.
-  // The fixed Chief of staff tray can sit over a row once other specs' areas push the tree down: hide it for the drag.
+  // The fixed Atlas tray can sit over a row once other specs' areas push the tree down: hide it for the drag.
   const hideTray = await page.addStyleTag({ content: ".gc-tray, .gc-tray-qa { visibility: hidden !important; }" });
   let a!: NonNullable<Awaited<ReturnType<typeof from.boundingBox>>>;
   let b!: NonNullable<Awaited<ReturnType<typeof to.boundingBox>>>;
@@ -566,7 +566,7 @@ test("work dashboard: resize, drag reorder and the new widgets", async ({ page }
   const before = await order();
   await page.evaluate(() => window.scrollTo(0, 0));
   // The edit controls wrap to two rows on phones, which puts the second widget's handle under the fixed
-  // Chief of staff tray at scroll 0; the pointer would grab the tray instead of the handle.
+  // Atlas tray at scroll 0; the pointer would grab the tray instead of the handle.
   const hideTray = await page.addStyleTag({ content: ".gc-tray, .gc-tray-qa { visibility: hidden !important; }" });
   await dragTo(page, page.locator('li[data-widget-index="1"] [data-widget-handle]'), page.locator('li[data-widget-index="0"]'), { x: 0.5, y: 0.3 });
   await hideTray.evaluate((el) => (el as Element).remove());

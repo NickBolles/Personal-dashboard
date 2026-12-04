@@ -130,7 +130,7 @@ test("scoped dock keeps the area's agent; palette Ask stages in the global Chief
   const title = `Momentum bets ${Date.now().toString(36)}`;
   const areaId = await routedArea(page, title);
 
-  // Outside Areas the composer is plain Jarvis.
+  // Outside Areas the composer is plain Atlas.
   const palette = page.getByRole("dialog", { name: "Search" });
   // Retry until the page has hydrated and the shortcut is listening.
   const openPalette = () =>
@@ -162,7 +162,7 @@ test("scoped dock keeps the area's agent; palette Ask stages in the global Chief
   await openPalette();
   await palette.getByRole("combobox").fill("? what should we bet on next week");
   const ask = palette.getByTestId("palette-ask");
-  await expect(ask).toContainText("Ask Chief of staff");
+  await expect(ask).toContainText("Ask Atlas");
   await page.evaluate(() => {
     window.addEventListener(
       "jarvis:coordinator-prompt",

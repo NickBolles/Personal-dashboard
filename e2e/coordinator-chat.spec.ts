@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { appPost, mock, startConversation } from "./helpers";
 
 /**
- * Coordinator chat PR 1: adopt an existing Hermes chat (one Jarvis didn't start) into an area,
+ * Coordinator chat PR 1: adopt an existing Hermes chat (one Atlas didn't start) into an area,
  * Hermes control frames as compact cards (async delegation, background process, compaction), and
  * clarify questions answered with one tap. All against the mock Hermes (never a real profile).
  * The mock seeds `sess_mc_notices` (normal chat), `sess_mc_botchat` (hidden Bot Chat) and a
@@ -67,7 +67,7 @@ test("adopt an existing chat into an area; its notices render as cards", async (
   await confirm.getByRole("button", { name: "Adopt and file" }).click();
   await expect(confirm).toBeHidden();
 
-  // Opened from Jarvis, on the profile it lives on.
+  // Opened from Atlas, on the profile it lives on.
   await page.goto("/chat/sess_mc_notices");
   const notice = page.getByTestId("chat-notice").filter({ hasText: "2 subagents finished" });
   await expect(notice).toBeVisible();

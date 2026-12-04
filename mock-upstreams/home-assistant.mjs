@@ -41,7 +41,7 @@ export function createHomeAssistant({ token }) {
     set("light.living_room", "off", { friendly_name: "Living room lamp" });
     set("camera.front_door", "idle", { friendly_name: "Front door camera" });
     set("camera.driveway", "recording", { friendly_name: "Driveway camera" });
-    // Devices Jarvis can control since the 2026-11-07 policy (switches, fans, climate, media, scenes…).
+    // Devices Atlas can control since the 2026-11-07 policy (switches, fans, climate, media, scenes…).
     set("switch.coffee_maker", "off", { friendly_name: "Coffee maker" });
     set("fan.bedroom_fan", "on", { friendly_name: "Bedroom fan", percentage: 50 });
     set("climate.thermostat", "heat", {
@@ -187,7 +187,7 @@ export function createHomeAssistant({ token }) {
       ]);
     }
     if (path === "/api/template" && m === "POST") {
-      // Only the Jarvis area template is understood: `{% for e in [ids] %}{{ e }}\t{{ area_name(e) … }}`.
+      // Only the Atlas area template is understood: `{% for e in [ids] %}{{ e }}\t{{ area_name(e) … }}`.
       const body = await readBody(req);
       const ids =
         String(body.template ?? "")

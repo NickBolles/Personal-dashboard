@@ -5,7 +5,7 @@ import { isAllowedPushEndpoint, listSubscriptions, removeSubscription, saveSubsc
 const subSchema = z.object({
   endpoint: z.string().url().max(2000).refine(isAllowedPushEndpoint, "Not a browser push service endpoint"),
   keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }),
-  /** Set by the client when it runs inside the Jarvis Android app. */
+  /** Set by the client when it runs inside the Atlas Android app. */
   source: z.enum(["android-app", "browser"]).optional(),
 });
 

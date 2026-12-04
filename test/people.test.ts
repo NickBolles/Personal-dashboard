@@ -319,7 +319,7 @@ describe("conversations are private unless shared", () => {
     expect((await listSessions(as(wife))).find((x) => x.id === s.id)?.readOnly).toBe(false);
   });
 
-  it("conversations made outside Jarvis belong to the owner", async () => {
+  it("conversations made outside Atlas belong to the owner", async () => {
     const ownerList = await listSessions(as(owner));
     const wifeList = await listSessions(as(wife));
     const unowned = ownerList.filter((s) => !getDb().select().from(schema.sessionMeta).where(eq(schema.sessionMeta.sessionId, s.id)).get());

@@ -8,7 +8,7 @@ import { listItems } from "./store";
 import { registerAgentRun, finishRegisteredRun } from "./registered-runs";
 import type { ExecutionRecord, ExecState } from "@/lib/chat-execution";
 
-/** Prefix of agent_runs.delegation_id rows Jarvis created itself from a conversation's sub-agents. */
+/** Prefix of agent_runs.delegation_id rows Atlas created itself from a conversation's sub-agents. */
 export const AUTO_RUN_PREFIX = "sub:";
 const MAX_PER_CALL = 20;
 
@@ -56,7 +56,7 @@ const ELLIPSIS = /\s*(?:…|\.\.\.)$/;
 /** A truncated child title must keep at least this much of the goal to count as a prefix match. */
 const MIN_PREFIX = 12;
 /**
- * Same task title. Hermes' session list truncates long child titles with "…" ("Subagent: Resume owning Jarvis
+ * Same task title. Hermes' session list truncates long child titles with "…" ("Subagent: Resume owning Atlas
  * Phase 2 implementation…"), so a child title ending in an ellipsis matches a dispatch goal that starts with it (#261).
  */
 export function sameTaskTitle(childTitle: string | null | undefined, dispatchTitle: string | null | undefined): boolean {
@@ -133,7 +133,7 @@ export function takeCapped(userId: string, parentSessionId: string) {
 export const mirrorKey = (parentSessionId: string, recordId: string) => `${AUTO_RUN_PREFIX}${parentSessionId}:${recordId}`.slice(0, 200);
 
 /**
- * Coordinator parity (board 1A): every delegate_task sub-agent Jarvis sees in a FILED conversation becomes an
+ * Coordinator parity (board 1A): every delegate_task sub-agent Atlas sees in a FILED conversation becomes an
  * agent run on the conversation's item, so it shows on the item, the Agents strip and the Resume hub even when
  * the agent never called jarvis_run_start. Idempotent (delegation id `sub:<parent>:<record id>`; rows written
  * before #251 used `sub:<record id>` and are adopted), skipped when the agent registered the same

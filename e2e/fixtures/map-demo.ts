@@ -28,8 +28,8 @@ const item = (o: Record<string, unknown>) => ({
 });
 
 export const mapDemoItems = [
-  item({ id: "ma_j", parentId: null, kind: "area", title: "Jarvis" }),
-  item({ id: "mp_wfj", parentId: "ma_j", kind: "project", title: "Work from Jarvis" }),
+  item({ id: "ma_j", parentId: null, kind: "area", title: "Atlas" }),
+  item({ id: "mp_wfj", parentId: "ma_j", kind: "project", title: "Work from Atlas" }),
   item({
     id: "mi_map",
     parentId: "mp_wfj",
@@ -78,7 +78,7 @@ export const mapDemoDecisions = {
       href: "/areas?item=mi_dec",
       at,
       itemId: "mi_dec",
-      areaTitle: "Jarvis",
+      areaTitle: "Atlas",
       sessionId: null,
       // The decision row behind the entry (every real one has it): low-risk, with a recommendation.
       ref: "D-12",
@@ -103,7 +103,7 @@ export const mapDemo = {
   items: mapDemoItems,
   links: {
     mi_map: [
-      { kind: "github_pr", url: "https://github.com/NickBolles/Personal-dashboard/pull/170", title: "Work from Jarvis 1" },
+      { kind: "github_pr", url: "https://github.com/NickBolles/Personal-dashboard/pull/170", title: "Work from Atlas 1" },
       { kind: "url", url: "https://artifacts.ai.nickbolles.com/v/portfolio-map-20261102/", title: "Portfolio board" },
     ],
     mi_ds7: [{ kind: "chat_session", url: "/chat/sess_demo", title: "Design chat" }],
@@ -115,7 +115,7 @@ export const mapDemo = {
   decisions: mapDemoDecisions,
 };
 
-/** Item detail for the "Jarvis" demo area page (project cards, tree, coordinator column/sheet). */
+/** Item detail for the "Atlas" demo area page (project cards, tree, coordinator column/sheet). */
 const areaSettings = {
   agentMode: null,
   instructions: null,
@@ -140,7 +140,7 @@ export const mapDemoAreaDetail = {
       role: "coordinator",
       targetId: "sess_coord",
       url: null,
-      title: "Jarvis coordinator",
+      title: "Atlas coordinator",
       createdAt: at,
     },
     { id: "ml_plan", itemId: "ma_j", kind: "chat_session", role: "context", targetId: "sess_plan", url: null, title: "Plan the areas merge", createdAt: at },
@@ -150,8 +150,8 @@ export const mapDemoAreaDetail = {
   events: [],
   lineage: [],
   settle: { allowed: false, reason: null },
-  validationDefault: { value: "required", explicit: false, areaId: "ma_j", areaTitle: "Jarvis" },
-  area: { id: "ma_j", title: "Jarvis", builtIn: false, settings: areaSettings },
+  validationDefault: { value: "required", explicit: false, areaId: "ma_j", areaTitle: "Atlas" },
+  area: { id: "ma_j", title: "Atlas", builtIn: false, settings: areaSettings },
   githubRefresh: false,
   blockedBy: [],
   blocking: [],
