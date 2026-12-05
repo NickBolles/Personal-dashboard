@@ -125,7 +125,38 @@ test("a task you do by hand is marked done from the path, and Undo puts it back"
     .toBe("in_progress");
 });
 
+/** Atlas's thread for the call-out test, in the browser only: each worker's data has no Atlas area of its own. */
+async function stubAtlas(page: Page) {
+  const at = new Date().toISOString();
+  const session = { id: "callout-test", title: "Portfolio coordinator", pinned: true, archived: false };
+  await page.route("**/api/work/coordinator/global", (route) =>
+    route.fulfill({
+      json: {
+        area: { id: "portfolio", title: "Portfolio" },
+        scope: "global",
+        agent: { requested: "chiefofstaff", profile: "chiefofstaff", routed: true, reason: "routed" },
+        sessionId: session.id,
+        sessionTitle: session.title,
+        pinned: true,
+        excluded: false,
+        prompt: null,
+        lastRunAt: null,
+      },
+    }),
+  );
+  await page.route("**/api/hermes/sessions/callout-test**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === "POST") return route.fulfill({ json: { runId: "callout-run", status: "queued" } });
+    if (path.endsWith("/area")) return route.fulfill({ json: { enabled: false } });
+    if (path.endsWith("/execution"))
+      return route.fulfill({ json: { sessionId: session.id, parent: null, records: [], sources: [{ source: "transcript", state: "ok" }], fetchedAt: at } });
+    if (path.endsWith("/files") || path.endsWith("/links-panel")) return route.fulfill({ json: { files: [], links: [] } });
+    return route.fulfill({ json: { session, children: [], links: [], timeline: [] } });
+  });
+}
+
 test("the Atlas call-out sends what you type to Atlas", async ({ page }, info) => {
+  await stubAtlas(page);
   await page.goto("/home");
   const callout = page.getByTestId("home-callout");
   const field = callout.getByRole("textbox", { name: "Ask Atlas" });
@@ -137,14 +168,8 @@ test("the Atlas call-out sends what you type to Atlas", async ({ page }, info) =
     await field.fill(text);
     await expect(send).toBeEnabled({ timeout: 1000 });
   }).toPass();
-  // Name the step that stalls: a failed API call on the way, a covered button, or a send that never left.
-  page.on("response", (r) => {
-    if (r.url().includes("/api/") && r.status() >= 400) console.log(`call-out: ${r.request().method()} ${new URL(r.url()).pathname} -> ${r.status()}`);
-  });
-  const sent = page.waitForRequest((r) => r.method() === "POST" && /\/api\/hermes\/sessions\/[^/]+\/runs$/.test(new URL(r.url()).pathname), {
-    timeout: 20_000,
-  });
-  await send.click({ timeout: 10_000 });
+  const sent = page.waitForRequest((r) => r.method() === "POST" && /\/api\/hermes\/sessions\/[^/]+\/runs$/.test(new URL(r.url()).pathname));
+  await send.click();
   expect(((await sent).postDataJSON() as { input: string }).input).toBe(text);
   await expect(field).toHaveValue("");
   const panel = info.project.name === "desktop" ? page.getByRole("complementary", { name: "Atlas" }) : page.getByRole("dialog", { name: "Atlas" });
