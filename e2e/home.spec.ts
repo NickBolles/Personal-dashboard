@@ -15,7 +15,7 @@ test("Now shows at most three ranked actions with provenance", async ({ page, re
   const cards = page.locator("section[aria-labelledby=now-h] article");
   await expect(cards.first()).toBeVisible();
   expect(await cards.count()).toBeLessThanOrEqual(3);
-  // Highest priority first: home-critical, then Hermes/Paperclip awaiting you, then overdue.
+  // Highest priority first: home-critical, then Hermes awaiting you, then overdue.
   await expect(cards.nth(0)).toContainText("Home Assistant");
   await expect(cards.nth(0)).toContainText("Needs attention now");
   await expect(cards.nth(0)).toContainText("Garage door");

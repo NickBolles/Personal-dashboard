@@ -251,7 +251,7 @@ export const WorkIcon = ({ className }: P) =>
     className,
   );
 
-/** Workouts (distinct from Initiatives' flag). */
+/** Workouts. */
 export const DumbbellIcon = ({ className }: P) =>
   base(
     <>
@@ -382,6 +382,15 @@ export const ExpandIcon = ({ className }: P) =>
       <path d="M20 4l-7 7" />
       <path d="M10 20H4v-6" />
       <path d="M4 20l7-7" />
+    </>,
+    className,
+  );
+export const MenuIcon = ({ className }: P) => base(<path d="M4 7h16M4 12h16M4 17h16" />, className);
+export const SessionsIcon = ({ className }: P) =>
+  base(
+    <>
+      <path d="m12 3 9 5-9 5-9-5z" />
+      <path d="m3 13 9 5 9-5" />
     </>,
     className,
   );

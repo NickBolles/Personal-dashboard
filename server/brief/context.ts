@@ -119,7 +119,6 @@ export type BriefContext = {
 const SOURCE_SHARE: Partial<Record<NextAction["source"], keyof BriefSettings["share"]>> = {
   todos: "todos",
   work: "work",
-  paperclip: "work",
   skylight: "household",
   home_assistant: "household",
   daily_compass: "checkins",
@@ -312,7 +311,6 @@ export async function briefContext(user: CurrentUser, now = new Date()): Promise
   const sources = new Set(candidates.map((c) => c.action.source));
   if (sources.has("todos")) basedOn.push("Todos");
   if (sources.has("work")) basedOn.push("Areas");
-  if (sources.has("paperclip")) basedOn.push("Initiatives");
   if (sources.has("hermes")) basedOn.push("Things waiting on you");
   if (sources.has("skylight") || (share.household && exceptions.length)) basedOn.push("Household");
   if (share.calendar && (events.length || weekAhead.length)) basedOn.push("Calendar");

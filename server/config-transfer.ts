@@ -52,8 +52,15 @@ const payloadSchema = z
   .refine((data) => new Set(data.integrations.map((e) => e.kind)).size === data.integrations.length);
 export type Configuration = z.infer<typeof payloadSchema>;
 
+/** Integrations Atlas no longer has: their entries in older export files are dropped on import, not rejected. */
+const RETIRED_KINDS = new Set(["paperclip"]);
+function withoutRetired(data: unknown): unknown {
+  const list = (data as { integrations?: unknown } | null)?.integrations;
+  if (!Array.isArray(list)) return data;
+  return { ...(data as object), integrations: list.filter((e) => !RETIRED_KINDS.has(String((e as { kind?: unknown } | null)?.kind))) };
+}
 function validated(data: unknown): Configuration {
-  const parsed = payloadSchema.safeParse(data);
+  const parsed = payloadSchema.safeParse(withoutRetired(data));
   if (!parsed.success || Buffer.byteLength(JSON.stringify(parsed.data)) > MAX_PLAINTEXT_BYTES) throw badFile();
   return parsed.data;
 }

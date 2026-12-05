@@ -98,11 +98,6 @@
       "count": 1
     }
   },
-  "app/(shell)/initiatives/InitiativesView.tsx": {
-    "jarvis-ui/no-legacy-imports": {
-      "count": 1
-    }
-  },
   "app/(shell)/more/page.tsx": {
     "jarvis-ui/no-arbitrary-values": {
       "count": 2
@@ -299,7 +294,7 @@
   },
   "components/chat/ChatThread.tsx": {
     "jarvis-ui/no-arbitrary-values": {
-      "count": 4
+      "count": 3
     },
     "jarvis-ui/no-legacy-imports": {
       "count": 1
@@ -391,7 +386,7 @@
       "count": 1
     },
     "jarvis-ui/no-native-controls": {
-      "count": 6
+      "count": 3
     }
   },
   "components/chat/things/ChatTray.tsx": {
@@ -485,7 +480,7 @@
   },
   "components/navigation/AppShell.tsx": {
     "jarvis-ui/no-arbitrary-values": {
-      "count": 18
+      "count": 15
     },
     "jarvis-ui/no-native-controls": {
       "count": 6

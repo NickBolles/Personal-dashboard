@@ -77,7 +77,7 @@ test("phone opens Atlas sheet on two pages with fresh Viewing context", async ({
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
   await expect(tray).toBeFocused();
-  await page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link", { name: "More", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "More", exact: true }).click();
   await tray.click();
   sheet = page.getByRole("dialog", { name: "Atlas" });
   await expect(sheet.locator(".gc-context")).toContainText("Viewing: More");

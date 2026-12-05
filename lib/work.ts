@@ -243,7 +243,7 @@ export type WorkItem = {
 // --- Areas: per-area settings (phase 4) ---
 
 /** What Atlas may attach automatically as context (server/context.ts builds screened, masked snapshots). */
-export const CONTEXT_SOURCES = ["overview", "skylight", "home_assistant", "todos", "daily_compass", "paperclip"] as const;
+export const CONTEXT_SOURCES = ["overview", "skylight", "home_assistant", "todos", "daily_compass"] as const;
 export type ContextSource = (typeof CONTEXT_SOURCES)[number];
 export const CONTEXT_SOURCE_LABELS: Record<ContextSource, string> = {
   overview: "Today overview",
@@ -251,8 +251,17 @@ export const CONTEXT_SOURCE_LABELS: Record<ContextSource, string> = {
   home_assistant: "Home Assistant",
   todos: "Todos",
   daily_compass: "Daily Compass",
-  paperclip: "Paperclip",
 };
+export function isContextSource(s: unknown): s is ContextSource {
+  return typeof s === "string" && (CONTEXT_SOURCES as readonly string[]).includes(s);
+}
+/** Context sources that no longer exist (Paperclip was removed): still accepted from older phone apps and saved settings, then dropped. */
+const RETIRED_CONTEXT_SOURCES = ["paperclip"] as const;
+/** Context sources in requests and stored settings: retired values are dropped, anything else unknown is rejected. */
+export const contextSourcesSchema = z
+  .array(z.enum([...CONTEXT_SOURCES, ...RETIRED_CONTEXT_SOURCES]))
+  .max(CONTEXT_SOURCES.length + RETIRED_CONTEXT_SOURCES.length)
+  .transform((xs) => [...new Set(xs.filter(isContextSource))]);
 
 /**
  * Settle policy per area (owner decision, phase 4): `manual` never suggests,
@@ -330,7 +339,7 @@ export const areaSettingsSchema = z
     defaultModel: optText(120),
     defaultProvider: optText(100),
     defaultRepo: optText(201).refine((v) => v === null || repoRe.test(v), "Use owner/repo"),
-    contextSources: z.array(z.enum(CONTEXT_SOURCES)).max(CONTEXT_SOURCES.length),
+    contextSources: contextSourcesSchema,
     settlePolicy: z.enum(SETTLE_POLICIES),
     quietDays: z.number().int().min(1).max(90),
     aiPolicy: z.enum(AI_POLICIES),

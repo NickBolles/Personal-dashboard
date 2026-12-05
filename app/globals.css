@@ -854,6 +854,212 @@
   }
 }
 
+/* Phone top row (objects plan): Areas · [Home | Tasks | Make] · Alerts · you. Every target keeps 44px. */
+.jv-phone-top {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.jv-phone-top-row {
+  display: flex;
+  height: 52px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+.atlas-bar-orb {
+  display: flex;
+  width: 60px;
+  min-height: 60px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+.jv-phone-icon {
+  position: relative;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.jv-phone-icon[aria-current="page"] {
+  color: var(--accent);
+}
+.jv-phone-avatar {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.jv-seg {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  margin: 0 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.jv-seg-item {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+.jv-seg-item > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jv-seg-item[aria-current="page"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 3px rgb(0 0 0 / 0.06);
+}
+
+/* Phone bottom bar: orb · pill · area switch · Sessions. */
+.atlas-bar .atlas-bar-btn {
+  position: relative;
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: var(--muted);
+}
+.atlas-bar .atlas-bar-btn:hover,
+.atlas-bar .atlas-bar-btn[aria-expanded="true"] {
+  color: var(--text);
+}
+.atlas-bar-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 18px;
+  border-radius: 999px;
+  background: var(--warn);
+  padding: 0 4px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.atlas-area-dot,
+.atlas-pill-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 999px;
+}
+.atlas-pill-dot {
+  background: var(--accent);
+}
+.atlas-pill-fallback {
+  display: flex;
+  min-height: 52px;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+  padding: 4px 12px;
+  color: var(--text);
+}
+.atlas-pill-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.atlas-pill-copy > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.atlas-pill-copy strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.atlas-pill-copy span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+/* The coordinator's tray takes the slot when it is on the page (the fallback steps aside). */
+.jv-shell:has(.gc-tray) .atlas-pill-fallback {
+  visibility: hidden;
+}
+
+/* The orb's "Jump to" grid: every space one tap away, above the palette's list (empty query only). */
+.jump-grid {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 10px 10px;
+}
+.jump-grid-h {
+  display: block;
+  padding: 0 4px 6px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.jump-grid ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 4px;
+}
+.jump-tile {
+  display: flex;
+  min-height: 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 10px;
+  padding: 6px 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+}
+.jump-tile > span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.jump-tile:hover,
+.jump-tile:focus-visible {
+  background: var(--surface-2);
+  color: var(--text);
+}
+@media (max-width: 639.98px) {
+  .jump-grid ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* Chat on phones: the composer docks above the bottom bar; while the keyboard is open (or the text field has
    focus on a touch screen) the bar + orb hide and the composer sits directly above the keyboard. */
 .chat-dock {

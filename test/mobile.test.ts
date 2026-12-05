@@ -149,7 +149,7 @@ beforeAll(async () => {
   updatePreferences({ timezone: "America/Chicago" });
   for (const [kind, p] of Object.entries(demoPresets()!)) saveIntegration(kind as IntegrationKind, { enabled: true, config: p!.config, secrets: p!.secrets });
   token = redeemPairingCode(createPairingCode(userId).code, { name: "Pixel test" }).token;
-  for (const s of ["todos", "skylight", "home_assistant", "daily_compass", "hermes", "paperclip"] as const) await refreshSource(s);
+  for (const s of ["todos", "skylight", "home_assistant", "daily_compass", "hermes"] as const) await refreshSource(s);
 });
 
 afterAll(() => {
