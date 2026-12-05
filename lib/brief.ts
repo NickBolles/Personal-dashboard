@@ -11,6 +11,7 @@
  */
 import { z } from "zod";
 import type { NextAction } from "@/lib/contracts";
+import type { Outside } from "@/lib/outside";
 
 export const BRIEF_VERSION = 1;
 
@@ -429,6 +430,8 @@ export type BriefView = {
   };
   /** today's calendar, for the day arc and the "right now" line (Atlas' own data, whatever the model placed) */
   day?: { events: BriefScheduleEvent[]; known: boolean };
+  /** the weather and today's sunrise and sunset, for the sun on the sky (absent when nothing tells Atlas) */
+  outside?: Outside;
   /** the cards under the picks, in order; the page groups them into rows (BRIEF_DECK_GROUP_OF). May be empty. */
   deck: BriefDeckCard[];
   /** "Improve": whether this person can hand a change to an agent from here, where it goes, and what is under way */

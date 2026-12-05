@@ -56,6 +56,8 @@ export function createHomeAssistant({ token }) {
     set("scene.movie_night", "scening", { friendly_name: "Movie night" });
     set("script.goodnight", "off", { friendly_name: "Goodnight" });
     set("input_boolean.guest_mode", "off", { friendly_name: "Guest mode" });
+    // Home's sky reads the weather from here (and sunset from the location in /api/config).
+    set("weather.forecast_home", "sunny", { friendly_name: "Forecast Home", temperature: 48.2, temperature_unit: "°F" });
     set("vacuum.roomba", "docked", { friendly_name: "Roomba" });
     state.todos.set("todo.shopping_list", [
       { uid: "ha-1", summary: "Milk", status: "needs_action" },
@@ -136,7 +138,8 @@ export function createHomeAssistant({ token }) {
         { entry_id: "e4", domain: "hue", title: "Hue", state: "not_loaded", disabled_by: "user" },
       ]);
     }
-    if (path === "/api/config") return json(res, 200, { location_name: "Home", time_zone: "America/Chicago", version: "2026.10.0" });
+    if (path === "/api/config")
+      return json(res, 200, { location_name: "Home", time_zone: "America/Chicago", version: "2026.10.0", latitude: 44.96, longitude: -89.63 });
     if (path === "/api/states") return json(res, 200, [...state.entities.values()]);
     if ((match = path.match(/^\/api\/states\/(.+)$/))) {
       const e = state.entities.get(decodeURIComponent(match[1]));

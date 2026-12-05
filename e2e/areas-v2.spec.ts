@@ -28,7 +28,7 @@ const views = (page: Page) => page.getByRole("tablist", { name: "Views" });
 const tab = (page: Page, name: string) => views(page).getByRole("tab", { name, exact: true });
 
 test("view tabs keep the selected node and stay in the same spot", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const s = await seed(page);
   // An area keeps its four views as tabs.
   await page.goto(`/areas?item=${s.area}`);
@@ -117,7 +117,7 @@ test("view tabs keep the selected node and stay in the same spot", async ({ page
 });
 
 test("task page: the first message from the Chat pane creates the task's chat and makes it primary", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const s = await seed(page);
   await page.goto(`/areas?item=${s.item}`);
   await expect(page.getByRole("heading", { level: 2, name: `Bilby lantern ${s.nonce}` })).toBeVisible();
@@ -146,7 +146,7 @@ test("task page: the first message from the Chat pane creates the task's chat an
 });
 
 test("graph: tap a node to re-centre, breadcrumb back out, list fallback", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const s = await seed(page);
   await page.goto(`/areas?item=${s.area}&tab=graph`);
   const graph = page.getByTestId("radial-graph");
@@ -179,7 +179,7 @@ test("graph: tap a node to re-centre, breadcrumb back out, list fallback", async
 });
 
 test("/areas/map redirects to the Graph tab and keeps the query", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const s = await seed(page);
   await page.goto(`/areas/map?root=${s.project}&from=bookmark`);
   await expect(page).toHaveURL(new RegExp(`/areas\\?item=${s.project}&tab=graph&from=bookmark$`));
@@ -191,7 +191,7 @@ test("/areas/map redirects to the Graph tab and keeps the query", async ({ page 
 
 test("desktop: picking a tree row keeps the open tab", async ({ page }, info) => {
   test.skip(!info.project.name.startsWith("desktop"), "the side tree is beside the page on desktop only");
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const s = await seed(page);
   await page.goto(`/areas?item=${s.item}&tab=graph`);
   await expect(page.getByTestId("radial-graph")).toBeVisible();
@@ -202,7 +202,7 @@ test("desktop: picking a tree row keeps the open tab", async ({ page }, info) =>
 
 test("phone overview: areas, needs you, in progress, outstanding", async ({ page }, info) => {
   test.skip(info.project.name.startsWith("desktop"), "phone layout");
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const s = await seed(page);
   const p = await page.request.patch(`/api/work/items/${s.item}`, {
     data: { status: "in_progress", nextAction: "Polish the lantern glass" },

@@ -53,7 +53,7 @@ test.beforeEach(async ({ page }) => {
 
 test("work: organize, hand off, merge, validate, settle and reopen", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page
     .getByRole("navigation", { name: /^(Primary|Main)$/ })
     .getByRole("link", { name: "Areas", exact: true })

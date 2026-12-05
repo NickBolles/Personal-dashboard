@@ -22,7 +22,7 @@ const patch = (page: Page, id: string, data: Record<string, unknown>) =>
 
 test("item activity shows an edit with Undo, and filters narrow it", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { id } = await makeItem(page, nonce);
   expect((await patch(page, id, { summary: `Veneer glue-up ${nonce}` })).ok()).toBeTruthy();
   await page.goto(`/areas?item=${id}`);
@@ -52,7 +52,7 @@ test("item activity shows an edit with Undo, and filters narrow it", async ({ pa
 
 test("global activity: area filter and Load older paging", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { areaId, id } = await makeItem(page, `${nonce}g`);
   // 55 edits → more than one 50-row page in this area.
   for (let i = 0; i < 55; i++) expect((await patch(page, id, { nextAction: `Plane edge ${i} ${nonce}` })).ok()).toBeTruthy();

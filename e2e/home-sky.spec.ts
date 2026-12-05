@@ -70,3 +70,16 @@ test("a task finished today is a star: hover, tap and keyboard open its details"
   const results = await new AxeBuilder({ page: page as never }).include(".brief-sky").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 });
+
+test("the sun says the weather and today's sunset, from Home Assistant", async ({ page }) => {
+  await page.goto("/brief");
+  // The mock Home Assistant reports 48.2 °F and sunny; sunset is worked out from its location.
+  const sun = page.getByRole("button", { name: /^Now, / });
+  await expect(sun).toHaveAccessibleName(/, 48° and sunny, sunset (at|was) \d{1,2}:\d{2}/);
+  await sun.hover();
+  const card = page.locator(".sky-pop").filter({ hasText: "48° and sunny" });
+  await expect(card).toBeVisible();
+  await expect(card.getByText(/^Sunset (at|was) \d{1,2}:\d{2}/)).toBeVisible();
+  // It leads what is true right now, too.
+  await expect(page.getByRole("list", { name: "Right now" })).toContainText("48° and sunny");
+});

@@ -95,6 +95,8 @@ export function CoordinatorThread({
   onAskPage,
   draft,
   onDraft,
+  outbox,
+  onOutboxSent,
   selection,
   onSelection,
   inlineActions,
@@ -143,6 +145,12 @@ export function CoordinatorThread({
   onAskPage?: () => void;
   draft?: string;
   onDraft?: (text: string) => void;
+  /**
+   * A message the owner sent from elsewhere (Home's Atlas call-out) for Atlas thread. It goes as its own message,
+   * without the composer's draft, chips or attachments, once the panel is on Atlas thread; then `onOutboxSent`.
+   */
+  outbox?: { id: number; text: string } | null;
+  onOutboxSent?: (id: number) => void;
   /**
    * Which thread the panel is on, when the host keeps it (as it keeps the draft). The phone sheet unmounts this
    * component when it closes: without the host's copy it would reopen on Atlas thread with a draft
@@ -734,6 +742,17 @@ export function CoordinatorThread({
       return false;
     }
   };
+  const smartReplyRef = useRef(smartReply);
+  useEffect(() => {
+    smartReplyRef.current = smartReply;
+  });
+  const outboxSent = useRef<number | null>(null);
+  useEffect(() => {
+    // Sent once, on Atlas thread: an earlier or new thread the panel was on is switched away from first.
+    if (!outbox || d.excluded || outboxSent.current === outbox.id || sessionId !== null || fresh) return;
+    outboxSent.current = outbox.id;
+    void smartReplyRef.current(outbox.text, newIdempotencyKey("callout")).finally(() => onOutboxSent?.(outbox.id));
+  }, [outbox, d.excluded, sessionId, fresh, onOutboxSent]);
   return (
     <SmartScope session={sid} reply={d.excluded ? null : smartReply} liveDecision={liveDecision}>
       {!compact && !d.excluded && tasksSlot && areaWork.length

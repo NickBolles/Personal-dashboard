@@ -33,7 +33,7 @@ async function seed(page: Page, nonce: string) {
 
 test("map: area rollups, drill-down and filters", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const ids = await seed(page, nonce);
   // "Map is Areas": /map is a bookmark alias of the /areas landing.
   await page.goto("/map");
@@ -97,7 +97,7 @@ test("map: area rollups, drill-down and filters", async ({ page }) => {
 
 test("areas landing: card opens the area in place, Back returns; /map redirects keep the query", async ({ page }) => {
   const nonce = `l${Date.now().toString(36)}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const ids = await seed(page, nonce);
   await page.goto("/areas");
   await expect(page.getByTestId("chief-of-staff")).toBeVisible();
@@ -134,7 +134,7 @@ test("areas landing: card opens the area in place, Back returns; /map redirects 
 
 test("decisions: answer with one tap → activity row + undo, then answer from the card", async ({ page }) => {
   const nonce = `d${Date.now().toString(36)}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { gannet } = await seed(page, nonce);
   await page.goto("/decisions");
   await expect(page.getByRole("heading", { level: 1, name: "Needs you" })).toBeVisible();

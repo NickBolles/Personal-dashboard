@@ -44,7 +44,8 @@ export function useBrief(enabled = true) {
 type UndoOp =
   | { kind: "feedback"; briefId: string; targetKey: string; verdict: BriefVerdict | null; note?: string }
   | { kind: "note_state"; id: string; state: BriefNoteView["state"] }
-  | { kind: "improve"; id: string };
+  | { kind: "improve"; id: string }
+  | { kind: "work_op"; id: string };
 /** One pending Undo at a time, shown as a toast with an action. */
 export type Undo = { message: string; op: UndoOp } | null;
 
@@ -176,12 +177,34 @@ export function useBriefActions() {
     [fail, qc],
   );
 
+  /**
+   * Mark an Atlas task done from the path: it settles like the task page's status edit (the lifecycle rules still
+   * apply, so a task waiting on a check says so), and Undo takes that edit back.
+   */
+  const settle = useCallback(
+    async (itemId: string, title: string) => {
+      try {
+        const r = await api.patch<{ op: { id: string } | null }>(`/api/work/items/${encodeURIComponent(itemId)}`, {
+          status: "settled",
+          reason: "Marked done from Home",
+        });
+        refresh();
+        void qc.invalidateQueries({ queryKey: ["work"] });
+        if (r.op) setUndo({ message: `Done: ${title}`, op: { kind: "work_op", id: r.op.id } });
+      } catch (e) {
+        fail(e);
+      }
+    },
+    [fail, qc, refresh],
+  );
+
   const runUndo = useCallback(
     async (op: UndoOp) => {
       setUndo(null);
       try {
         if (op.kind === "feedback") setFeedback((await postFeedback(op.briefId, op.targetKey, op.verdict, op.note)).feedback);
         else if (op.kind === "improve") await api.del(`/api/brief/improve/${encodeURIComponent(op.id)}`);
+        else if (op.kind === "work_op") await api.post(`/api/work/ops/${encodeURIComponent(op.id)}/undo`);
         else await api.patch(noteUrl(op.id), { state: op.state });
         refresh();
       } catch (e) {
@@ -191,7 +214,7 @@ export function useBriefActions() {
     [fail, refresh, setFeedback],
   );
 
-  return { build, settings, improve, assist, sendFeedback, patchNote, tick, undo, setUndo, runUndo, error, setError };
+  return { build, settings, improve, assist, sendFeedback, patchNote, tick, settle, undo, setUndo, runUndo, error, setError };
 }
 
 export type BriefActions = ReturnType<typeof useBriefActions>;

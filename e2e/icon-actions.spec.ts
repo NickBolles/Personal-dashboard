@@ -19,7 +19,7 @@ async function makeItem(page: Page, nonce: string) {
 
 test("item header: one ⋯ menu and one primary action; the chat is a pane of the page, opened from its tab or the menu", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { id } = await makeItem(page, nonce);
   await page.goto(`/areas?item=${id}`);
   const header = page.locator("article section").first();
@@ -47,7 +47,7 @@ test("item header: one ⋯ menu and one primary action; the chat is a pane of th
 
 test("areas overview: the coordinator entry is a ✦ icon on the card and opens the pane", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await makeItem(page, nonce);
   await page.goto("/areas");
   const card = page.getByTestId("map-area-card").filter({ hasText: `Wrenfold yard ${nonce}` });

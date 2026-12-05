@@ -88,7 +88,7 @@ test("lights: a tap switches with readback and Undo switches back", async ({ pag
 
 test("an agent's device proposal becomes a decision and only the owner's confirm runs it", async ({ page, request }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const area = await (await appPost(page, "/api/work/items", { kind: "area", title: `Quokkahaven ${nonce}` })).json();
   const areaId = (area.item ?? area).id as string;
   const minted = await appPost(page, "/api/settings/agents/tokens", {

@@ -24,7 +24,7 @@ async function mcpCall(page: Page, token: string, name: string, args: Record<str
 test("a delegation registered over MCP shows on the item and goes Stalled after the window", async ({ page }) => {
   const nonce = `${Date.now().toString(36)}${test.info().retry}${test.info().project.name.length}`;
   const profile = `dlg${nonce}`.slice(0, 30);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const a = await appPost(page, "/api/work/items", { kind: "area", title: `Mortise bench ${nonce}` });
   expect(a.ok(), await a.text()).toBeTruthy();
   const areaId = ((await a.json()) as { item: { id: string } }).item.id;
@@ -86,7 +86,7 @@ test("a delegation registered over MCP shows on the item and goes Stalled after 
 
 test("an archived area still shows its projects with Show archived on (#183)", async ({ page }) => {
   const nonce = `${Date.now().toString(36)}${test.info().retry}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const a = await appPost(page, "/api/work/items", { kind: "area", title: `Dovetail shelf ${nonce}` });
   const areaId = ((await a.json()) as { item: { id: string } }).item.id;
   const p = await appPost(page, "/api/work/items", { kind: "project", title: `Pin board ${nonce}`, parentId: areaId });

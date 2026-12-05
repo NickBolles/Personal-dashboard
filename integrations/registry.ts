@@ -316,6 +316,13 @@ export const INTEGRATIONS: IntegrationDef[] = [
         default: "calendar.family_calendar",
         help: "Optional. One calendar entity per line.",
       },
+      {
+        key: "weatherEntity",
+        label: "Weather for Home's sky",
+        type: "text",
+        placeholder: "weather.forecast_home",
+        help: "Optional. Empty uses the first weather entity Home Assistant has. Sunset comes from Home Assistant's own location.",
+      },
     ],
   },
   {

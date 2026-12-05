@@ -38,7 +38,7 @@ test("todos merges Skylight chores behind a Skylight source chip", async ({ page
 test("today shows a Skylight completion under Recently completed", async ({ page }) => {
   // Make sure a sync has stored the completion first.
   await page.request.get("/api/sources/skylight");
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const toggle = page.getByRole("button", { name: /Recently completed/ });
   await expect(toggle).toBeVisible({ timeout: 15_000 });
   await toggle.click();

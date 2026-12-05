@@ -19,7 +19,7 @@ async function mcpCall(page: Page, token: string, name: string, args: Record<str
 test("mint a token, MCP creates an item attributed to the agent, undo, revoke", async ({ page }) => {
   const nonce = Date.now().toString(36);
   const profile = `e2e${nonce}`.slice(0, 30);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const a = await appPost(page, "/api/work/items", { kind: "area", title: `Spokeshave bench ${nonce}` });
   expect(a.ok(), await a.text()).toBeTruthy();
   const areaId = ((await a.json()) as { item: { id: string } }).item.id;

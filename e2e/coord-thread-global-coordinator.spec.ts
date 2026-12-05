@@ -134,7 +134,7 @@ test.afterEach(async ({ page }) => {
 test("a D-n decision card replies conversationally without answering the owner decision", async ({ page }, info) => {
   const desktop = info.project.name === "desktop";
   const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const a = await appPost(page, "/api/work/items", { kind: "area", title: `Bramble bench ${nonce}` });
   areaId = ((await a.json()) as { item: { id: string } }).item.id;
   const it = await appPost(page, "/api/work/items", { kind: "thread", title: `Bramble ledger ${nonce}`, parentId: areaId });
@@ -199,7 +199,7 @@ test("a D-n decision card replies conversationally without answering the owner d
 
 test("a smoke-style chat filed under the area never becomes its coordinator thread; a pin holds", async ({ page }, info) => {
   const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const a = await appPost(page, "/api/work/items", { kind: "area", title: `Loosestrife desk ${nonce}` });
   areaId = ((await a.json()) as { item: { id: string } }).item.id;
   const chat = async (title: string) => {

@@ -26,7 +26,7 @@ async function expand(page: Page, title: string) {
 test("sidebar: pin and unpin an area, collapse and expand", async ({ page }) => {
   const nonce = Date.now().toString(36);
   const title = `Zephyr ${nonce}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await create(page, { kind: "area", title });
   await page.reload();
   await expect(row(page, title)).toBeVisible();
@@ -59,7 +59,7 @@ test("sidebar: row ⋯ rename and move, F2 / M / Alt+arrow keyboard editing", as
   const area = `Quokka ${nonce}`;
   const a = `Kestrel ${nonce}`;
   const b = `Ibis ${nonce}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const parent = await create(page, { kind: "area", title: area });
   await create(page, { kind: "project", title: a, parentId: parent.id });
   await create(page, { kind: "project", title: b, parentId: parent.id });

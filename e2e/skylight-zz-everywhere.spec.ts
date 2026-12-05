@@ -83,7 +83,7 @@ test.afterEach(async ({ page, request }) => {
 
 test("skyall: completes a chore from Today with motion, then Undo restores it", async ({ page }) => {
   await addChores(page, [{ id: "88355001", summary: "Skyall fold the towels", category: "13600771", start: today() }]);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const section = page.getByTestId("today-chores");
   const row = section.getByRole("article", { name: /Skyall fold the towels/ });
   await expect(row).toBeVisible({ timeout: 15_000 });
@@ -145,7 +145,7 @@ test("skyall: Todos completes in one tap and Undo restores the chore", async ({ 
 
 test("skyall: swipe right on a phone completes without a confirmation modal", async ({ page }) => {
   await addChores(page, [{ id: "88355003", summary: "Skyall sweep the steps", category: "13600771", start: today() }]);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const row = page.getByTestId("today-chores").locator(".sk-row").filter({ hasText: "Skyall sweep the steps" });
   await expect(row).toBeVisible({ timeout: 15_000 });
   const box = (await row.boundingBox())!;
@@ -174,7 +174,7 @@ test("skyall: swipe right on a phone completes without a confirmation modal", as
 test("skyall: reduced motion completes instantly with no animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await addChores(page, [{ id: "88355005", summary: "Skyall empty the dryer", category: "13600771", start: addDays(today(), 0) }]);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const section = page.getByTestId("today-chores");
   const row = section.locator(".sk-row").filter({ hasText: "Skyall empty the dryer" });
   await expect(row).toBeVisible({ timeout: 15_000 });

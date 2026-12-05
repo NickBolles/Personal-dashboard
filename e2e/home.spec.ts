@@ -7,7 +7,7 @@ test.beforeEach(async ({ request }) => {
 
 test("Now shows at most three ranked actions with provenance", async ({ page, request }) => {
   await setHa(request, "cover.garage_door", "open", 45);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const now = page
     .getByRole("list")
     .filter({ has: page.getByRole("article") })
@@ -28,7 +28,7 @@ test("Now shows at most three ranked actions with provenance", async ({ page, re
 
 test("complete a todo only reports success after upstream readback", async ({ page, request }) => {
   await setHa(request, "cover.garage_door", "closed");
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   // Due today, so it's within Now or Later today (two-day-overdue tasks wait in the backlog by design).
   const card = page.locator("article", { hasText: "Call plumber about water heater" });
   await expect(card).toBeVisible();
@@ -46,7 +46,7 @@ const overdue = (n: number) => Array.from({ length: n }, (_, i) => ({ title: `Ov
 
 test("Home keeps to its attention budget and counts the rest honestly", async ({ page, request }) => {
   await mock(request, "/google/tasks", { tasks: overdue(12) });
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await resetTuning(page);
   await page.reload();
   await expect(page.locator("section[aria-labelledby=now-h] article").first()).toBeVisible();
@@ -77,7 +77,7 @@ test.describe("household-timezone triage", () => {
       }
     });
     await mock(request, "/google/tasks", { tasks: overdue(6) });
-    await page.goto("/home");
+    await page.goto("/home?view=list");
     await resetTuning(page);
     await page.reload();
     const card = page.locator("section[aria-labelledby=assist-h] article", { hasText: "Overdue tasks are piling up" });
@@ -110,7 +110,7 @@ test.describe("household-timezone triage", () => {
 
 test("suggestion feedback is reversible from Settings → Home priorities", async ({ page, request }) => {
   await mock(request, "/google/tasks", { tasks: overdue(6) });
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await resetTuning(page);
   await page.reload();
   const card = page.locator("section[aria-labelledby=assist-h] article", { hasText: "Overdue tasks are piling up" });
@@ -125,12 +125,12 @@ test("suggestion feedback is reversible from Settings → Home priorities", asyn
   await expect(page.getByRole("heading", { name: "Home priorities", level: 1 })).toBeVisible();
   const hidden = page.locator("li", { hasText: "Overdue triage suggestion" });
   await hidden.getByRole("button", { name: "Show again" }).click();
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await expect(page.locator("section[aria-labelledby=assist-h] article", { hasText: "Overdue tasks are piling up" })).toBeVisible();
 });
 
 test("every Now card explains itself", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const first = page.locator("section[aria-labelledby=now-h] article").first();
   await expect(first).toBeVisible();
   await first.getByText("Why this?").click();
@@ -141,7 +141,7 @@ test("every Now card explains itself", async ({ page }) => {
 });
 
 test("one failed source never blocks Home, and is not shown as empty", async ({ page, request }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await expect(page.locator("section[aria-labelledby=now-h] article").first()).toBeVisible();
   await mock(request, "/fail", { services: ["todos"] });
   await page.reload();
@@ -154,14 +154,14 @@ test("one failed source never blocks Home, and is not shown as empty", async ({ 
 
 test("unknown home state is labelled, not rendered as 'no exceptions'", async ({ page, request }) => {
   await mock(request, "/fail", { services: ["home_assistant"] });
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await expect(page.getByText(/Home Assistant:/)).toBeVisible({ timeout: 15_000 });
   await expect(page.locator("section[aria-labelledby=glance-h]").getByText("No exceptions")).toHaveCount(0);
   await mock(request, "/fail", { restore: ["home_assistant"] });
 });
 
 test("Today has no inline capture (orb, dock and palette cover it); Ask Hermes starts a conversation and streams a reply", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await expect(page.getByLabel("Today at a glance")).toBeVisible();
   await expect(page.locator("#quick-capture")).toHaveCount(0);
 
@@ -176,7 +176,7 @@ test("Today has no inline capture (orb, dock and palette cover it); Ask Hermes s
 });
 
 test("Today counts: approvals, validation and merged KPIs link to their views, with a 14-day trend", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const strip = page.getByLabel("Today at a glance");
   await expect(strip).toBeVisible();
   // Real counts from local data; each a way in.
