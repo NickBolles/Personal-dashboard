@@ -35,6 +35,7 @@ import { briefContext, eventDay, feedbackRef, noteRef, renderContext, type Brief
 import { resolveOutput, rulesBrief } from "./compose";
 import { briefDeck } from "./deck";
 import { improveView } from "./improve";
+import { outsideFor } from "./outside";
 import { insightsFromBrief } from "@/server/insights/store";
 import {
   feedbackFor,
@@ -218,6 +219,16 @@ function safetyAlerts(c: BriefContext, picked: (BriefPickDoc | null)[]): BriefPi
     .map((a) => ({ actionId: a.id, title: a.title, why: (a.why ?? [])[0] ?? "", state: "open" as const, action: a }));
 }
 
+/** Weather and sunset for the sky. A read of local data that can't fail the page. */
+function withOutside(user: CurrentUser, today: string, now: Date): Pick<BriefView, "outside"> {
+  try {
+    const outside = outsideFor(user, today, now);
+    return outside ? { outside } : {};
+  } catch {
+    return {};
+  }
+}
+
 export async function getBriefView(user: CurrentUser, now = new Date()): Promise<BriefView> {
   const c = await briefContext(user, now);
   const settings = getBriefSettings(user.id);
@@ -295,6 +306,7 @@ export async function getBriefView(user: CurrentUser, now = new Date()): Promise
     timezone: c.timezone,
     brief,
     ...(day?.kind === "schedule" ? { day: { events: day.events, known: day.known } } : {}),
+    ...withOutside(user, c.today, now),
     deck,
     improve: improveView(user),
     build: buildState(jobs, row?.createdAt),

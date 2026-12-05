@@ -138,7 +138,7 @@ test("scoped dock keeps the area's agent; palette Ask stages in the global Chief
       await page.keyboard.press("Control+k");
       await expect(palette.getByRole("combobox")).toBeFocused({ timeout: 1000 });
     }).toPass();
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("heading", { name: "Now" }).waitFor();
   await openPalette();
   await expect(palette.getByRole("button", { name: "? Chief", exact: true })).toBeVisible();

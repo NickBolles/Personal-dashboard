@@ -4,10 +4,12 @@ import { useCallback, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
 import type { InsightAction, InsightActionResult, InsightList, InsightView, InsightWeek } from "@/lib/insights";
+import type { InsightAhead } from "@/lib/insights-ahead";
 
 /** Under the brief's key: a brief action (a rebuild, a tick) refreshes the insights and the sky with it. */
 export const INSIGHTS_KEY = ["brief", "insights"] as const;
 export const INSIGHT_WEEK_KEY = ["brief", "insights", "week"] as const;
+export const INSIGHT_AHEAD_KEY = ["brief", "insights", "ahead"] as const;
 
 /** Insights waiting. Polls, so archiving on one device takes the card (and its glow) away on the others. */
 export function useInsights(enabled = true) {
@@ -23,6 +25,11 @@ export function useInsights(enabled = true) {
 
 export function useInsightWeek() {
   return useQuery({ queryKey: INSIGHT_WEEK_KEY, queryFn: () => api.get<InsightWeek>("/api/insights/week"), staleTime: 60_000 });
+}
+
+/** Focus this week and what is up next. */
+export function useInsightAhead() {
+  return useQuery({ queryKey: INSIGHT_AHEAD_KEY, queryFn: () => api.get<InsightAhead>("/api/insights/ahead"), staleTime: 60_000 });
 }
 
 const MESSAGE: Record<Exclude<InsightAction, "reopen">, (r: InsightActionResult) => string> = {

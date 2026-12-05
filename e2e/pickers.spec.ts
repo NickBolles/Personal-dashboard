@@ -3,7 +3,7 @@ import { pickOption } from "./helpers";
 
 test("unified pickers: keyboard status, local Tomorrow, overview filter and Escape focus", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const headers = { "x-jarvis-csrf": "1" };
   const area = await page.request.post("/api/work/items", { data: { kind: "area", title: `Larkspur grove ${nonce}` }, headers });
   expect(area.ok(), await area.text()).toBeTruthy();

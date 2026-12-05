@@ -123,7 +123,7 @@ test("attachments: axe clean and no overflow at 200% text zoom", async ({ page }
 });
 
 test("a brand-new empty chat takes attachments before its first message", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const created = await page.evaluate(async () => {
     const r = await fetch("/api/hermes/sessions", { method: "POST", headers: { "content-type": "application/json", "x-jarvis-csrf": "1" }, body: "{}" });
     return (await r.json()) as { id: string };

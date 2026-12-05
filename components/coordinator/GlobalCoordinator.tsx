@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
 import type { ActivityItem } from "@/lib/activity";
@@ -118,6 +128,9 @@ export function GlobalCoordinator() {
     router.replace(CHIEF_PATH + (window.location.hash.startsWith("#msg-") ? window.location.hash : ""));
   }, [wantsPinned, router]);
   const [draft, setDraft] = useState("");
+  /** A message sent from Home's Atlas call-out, waiting for Atlas thread to be on screen. */
+  const [outbox, setOutbox] = useState<{ id: number; text: string } | null>(null);
+  const outboxSent = useCallback((id: number) => setOutbox((o) => (o?.id === id ? null : o)), []);
   // Kept here with the draft: the phone sheet unmounts the thread when it closes, and the draft must come back in
   // the thread it was written for.
   const [thread, setThread] = useState<ThreadSelection>(CHIEF_THREAD);
@@ -486,9 +499,18 @@ export function GlobalCoordinator() {
     };
     // ⌘K quick action: open the rail/sheet and fill the composer. Never sends.
     const onPrompt = (e: Event) => {
-      const detail = (e as CustomEvent<{ text?: string; target?: "chief" }>).detail;
+      const detail = (e as CustomEvent<{ text?: string; target?: "chief"; send?: boolean }>).detail;
       const value = detail?.text;
       if (typeof value !== "string") return;
+      // Home's Atlas call-out: the owner pressed Send there, so it goes to Atlas thread as typed. The draft stays.
+      if (detail.send && detail.target === "chief") {
+        if (!value.trim()) return;
+        onOpen();
+        setThread(CHIEF_THREAD);
+        setScope(null);
+        setOutbox({ id: Date.now(), text: value.trim().slice(0, 8000) });
+        return;
+      }
       if (detail.target !== "chief" && document.querySelector('[data-testid="coordinator-pane"]')) return; // an open area pane takes ordinary quick actions
       onOpen();
       setTab("chat");
@@ -772,6 +794,8 @@ export function GlobalCoordinator() {
                   commandRef={commandRef}
                   draft={draft}
                   onDraft={setDraft}
+                  outbox={outbox}
+                  onOutboxSent={outboxSent}
                   selection={thread}
                   onSelection={setThread}
                   context={attached}

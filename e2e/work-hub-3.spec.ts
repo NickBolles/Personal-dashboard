@@ -211,7 +211,7 @@ test("settings → connections → GitHub: add, test, warn, webhook secret; assi
 test("command dock: tap opens the palette, ↑ opens the radial menu, hold-and-slide runs an action, release on the orb cancels, Ctrl+. works", async ({
   page,
 }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("heading", { name: "Now" }).waitFor();
   const o = orb(page);
   await expect(o).toBeVisible();

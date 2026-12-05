@@ -26,7 +26,7 @@ const heading = (page: Page) => page.locator("#work-item-title");
 
 test("detail: tap the title to edit, Enter saves, Undo restores, Esc cancels", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { id, title } = await makeItem(page, nonce);
   await page.goto(`/areas?item=${id}`);
   await expect(heading(page)).toHaveText(title);
@@ -65,7 +65,7 @@ test("detail: tap the title to edit, Enter saves, Undo restores, Esc cancels", a
 
 test("detail: status select excludes Settle; due date and summary save in place", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { id } = await makeItem(page, nonce);
   await page.goto(`/areas?item=${id}`);
   const status = page.locator("#work-status");
@@ -95,7 +95,7 @@ test("detail: status select excludes Settle; due date and summary save in place"
 
 test("Today row: F2 renames the focused row title in place", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { title } = await makeItem(page, nonce, { status: "in_progress", nextAction: "Ink the margins" });
   // /areas opens on the portfolio overview; Today's work queue (with its F2-renamable rows) is /areas/today.
   await page.goto("/areas/today");
@@ -112,7 +112,7 @@ test("Today row: F2 renames the focused row title in place", async ({ page }) =>
 
 test("detail ⋯: Abandon… and Mark superseded… close the item with an optional reason (#114)", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { id, title } = await makeItem(page, nonce);
   await page.goto(`/areas?item=${id}`);
   await expect(heading(page)).toHaveText(title);
@@ -141,7 +141,7 @@ test("detail ⋯: Abandon… and Mark superseded… close the item with an optio
 
 test("undoing a next-action edit after Start focused work is refused with a clear message (#113)", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const { id } = await makeItem(page, nonce);
   await page.goto(`/areas?item=${id}`);
   // The Next line is edited in place: tap it, type, Enter saves.

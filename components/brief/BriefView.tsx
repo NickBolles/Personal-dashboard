@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Banner, Button, ButtonLink, ErrorNote, Page, ProposedBox, Skeleton, Toast, useOnline } from "@/components/ui";
-import { CheckIcon } from "@/components/icons";
-import { formatDueWhen } from "@/components/actions/format";
 import type { BriefBlockView, BriefFeedbackView, BriefPickView, BriefView as View } from "@/lib/brief";
 import { WhileAwayCard } from "@/components/agents/WhileAwayCard";
 import { PickUpStrip } from "@/components/resume/PickUpStrip";
@@ -16,16 +14,11 @@ import { ABOUT_YOU, BriefInsights } from "./BriefInsights";
 import { useInsightActions } from "@/components/insights/useInsights";
 import { HomeSources } from "./HomeSources";
 import { BriefSky } from "./BriefSky";
-import { allPicks, currentPick, useSky } from "./sky";
+import { useSky } from "./sky";
+import { AtlasCallout, RunningNow } from "./HomeDash";
+import { TodayPath, usePathDecisions, withoutPathDecisions } from "./TodayPath";
 import { useBrief, useBriefActions, type BriefActions } from "./useBrief";
 import "./brief.css";
-
-function pickMeta(p: BriefPickView) {
-  const a = p.action;
-  if (p.state === "done") return ["Done"];
-  if (p.state === "gone") return ["No longer open"];
-  return [a?.sourceLabel, a ? formatDueWhen(a) : undefined].filter((x): x is string => Boolean(x));
-}
 
 /** Shown until the person turns the AI brief on: says plainly what it does and what leaves. */
 function TurnOn({ view, actions }: { view: View; actions: BriefActions }) {
@@ -90,71 +83,6 @@ function Alerts({ alerts }: { alerts: BriefPickView[] }) {
   );
 }
 
-/**
- * The picks as one path through the day. The first one still open is the one to
- * be on now: it opens up with its reason, its first step and the page's one
- * primary action. Finished picks stay on the path, checked.
- */
-function Path({ view, actions, fb }: { view: View; actions: BriefActions; fb: (key: string) => BriefFeedbackView | undefined }) {
-  const picks = allPicks(view.brief);
-  if (!picks.length) return null;
-  const current = currentPick(view.brief);
-  const heading = current ? "Today" : "Done for today";
-  return (
-    <section aria-labelledby="brief-path-h">
-      <h2 className="brief-h" id="brief-path-h">
-        {heading}
-      </h2>
-      <ol className="brief-path">
-        {picks.map((p, i) => {
-          const key = `pick:${p.actionId}`;
-          const a = p.action;
-          const isCurrent = p === current;
-          const feedback = <Feedback briefId={view.brief.id} targetKey={key} about={p.title} current={fb(key)} send={actions.sendFeedback} />;
-          return (
-            <li key={p.actionId} data-state={p.state} data-current={isCurrent || undefined}>
-              <span className="brief-node" aria-hidden="true">
-                {p.state === "done" ? <CheckIcon className="h-4 w-4" /> : i + 1}
-              </span>
-              <div className="brief-pick">
-                {isCurrent ? <h3 className="brief-pick-title">{a ? <Link href={a.href}>{p.title}</Link> : p.title}</h3> : null}
-                {!isCurrent && a ? (
-                  <Link href={a.href} className="brief-pick-title">
-                    {p.title}
-                  </Link>
-                ) : null}
-                {!isCurrent && !a ? <span className="brief-pick-title">{p.title}</span> : null}
-                {p.why && p.state !== "done" ? <p className="brief-why">{p.why}</p> : null}
-                {isCurrent && p.step ? (
-                  <p className="brief-step">
-                    <b>First step</b> {p.step}
-                  </p>
-                ) : null}
-                <p className="brief-meta" data-dynamic>
-                  {pickMeta(p).map((m) => (
-                    <span key={m}>{m}</span>
-                  ))}
-                </p>
-                {isCurrent ? (
-                  <div className="brief-row-actions">
-                    {a ? (
-                      <ButtonLink href={a.href} variant="primary" size="sm" external={a.external}>
-                        {a.primaryAction?.kind === "open" ? a.primaryAction.label : "Open"}
-                      </ButtonLink>
-                    ) : null}
-                    {feedback}
-                  </div>
-                ) : null}
-              </div>
-              {isCurrent ? null : feedback}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-
 function Shelf({
   id,
   title,
@@ -203,9 +131,10 @@ function BriefSkeleton() {
 }
 
 /**
- * The daily brief. With `home` it is the Home screen (the person turned the AI
- * brief on): it also keeps the sources fresh, says when one is failing, carries
- * Home's "while you were away" and "pick up" strips, and links to the list view.
+ * The daily brief. With `home` it is the Home screen (for everyone who has the brief; the AI writes its prose only
+ * when turned on): it also keeps the sources fresh, says when one is failing, leads the Today path with the
+ * questions waiting on the person, carries the Atlas call-out, what is running now, Home's "while you were away"
+ * and "pick up" strips, and links to the list view.
  */
 export function BriefView({ home = false }: { home?: boolean }) {
   const online = useOnline();
@@ -230,6 +159,8 @@ export function BriefView({ home = false }: { home?: boolean }) {
     return () => window.clearTimeout(t);
   }, [insightUndo, setInsightUndo]);
 
+  const pathAsks = usePathDecisions(home);
+  const pathKeys = new Set(pathAsks.items.map((i) => i.key));
   const fb = (key: string) => view?.feedback.find((f) => f.targetKey === key);
   const canBuild = Boolean(view && view.ai.on && view.ai.available && online);
   const blocks = view?.brief.blocks ?? [];
@@ -259,8 +190,10 @@ export function BriefView({ home = false }: { home?: boolean }) {
             {home ? <HomeSources /> : null}
             <TurnOn view={view} actions={actions} />
             <Alerts alerts={view.brief.alerts ?? []} />
-            <Path view={view} actions={actions} fb={fb} />
-            <BriefDeck deck={view.deck ?? []} only={["next"]} actions={actions} />
+            <TodayPath view={view} actions={actions} fb={fb} decisions={home ? pathAsks : undefined} />
+            {home && canWork ? <AtlasCallout /> : null}
+            {home && canWork ? <RunningNow /> : null}
+            <BriefDeck deck={home ? withoutPathDecisions(view.deck ?? [], pathKeys) : (view.deck ?? [])} only={["next"]} actions={actions} />
             <BriefInsights view={view} actions={actions} insightActions={insightActions} fb={fb} />
             <BriefDeck deck={view.deck ?? []} only={["initiatives", "coming"]} actions={actions} />
             {view.improve ? <InTheWorks improve={view.improve} /> : null}

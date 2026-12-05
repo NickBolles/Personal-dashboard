@@ -316,6 +316,64 @@
   .ins-h-row .ins-h {
     margin-bottom: 0;
   }
+  /* Focus and Up next. */
+  .ins-h-meta {
+    color: var(--t3);
+    font: 400 12px/1.3 var(--sans);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .ins-after {
+    margin-top: 8px;
+  }
+  .ins-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .ins-next {
+    display: grid;
+    gap: 12px;
+  }
+  @container (min-width: 600px) {
+    .ins-next {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    }
+  }
+  .ins-sub {
+    margin: 0 2px 6px;
+    color: var(--t2);
+    font: 600 13px/1.3 var(--sans);
+  }
+  .ins-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 4px 14px;
+    list-style: none;
+    border: 1px solid var(--bd);
+    border-radius: var(--ins-r);
+    background: var(--s1);
+  }
+  .ins-list > li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 8px 0;
+    font: 500 13px/1.35 var(--sans);
+    color: var(--t1);
+  }
+  .ins-list > li + li {
+    border-top: 1px solid var(--bd);
+  }
+  .ins-list a {
+    color: var(--t1);
+  }
+  .ins-list a:hover {
+    text-decoration: underline;
+  }
   .ins-balance {
     display: flex;
     flex-direction: column;

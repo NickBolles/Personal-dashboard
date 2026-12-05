@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { localMinutes } from "@/lib/time";
 import type { BriefPickView, BriefScheduleEvent, BriefView } from "@/lib/brief";
+import { weatherLine, type Outside } from "@/lib/outside";
 
 /**
  * The brief's sense of time. Everything here is read from the browser clock in
@@ -72,6 +73,7 @@ export function nextEvent(events: BriefScheduleEvent[], now: number) {
  */
 export function nowLine(view: BriefView, now: number): string[] {
   const out: string[] = [];
+  if (view.outside?.weather) out.push(weatherLine(view.outside.weather));
   const timed = (view.day?.events ?? []).filter((e) => !e.allDay);
   const inIt = timed.find((e) => new Date(e.startsAt).getTime() <= now && e.endsAt && new Date(e.endsAt).getTime() > now);
   const next = nextEvent(timed, now);
@@ -106,4 +108,12 @@ export function clusterArc<K extends string>(points: { key: K; t: number }[], si
     } else groups.push({ keys: [p.key], last: at });
   }
   return groups.map((g) => g.keys);
+}
+
+/** "Sunset at 4:25 PM" until it sets, then "Sunset was 4:25 PM"; nothing when Atlas doesn't know where home is. */
+export function sunsetLine(outside: Outside | undefined, now: number, timezone: string): string | null {
+  if (!outside?.sunset) return null;
+  const at = Date.parse(outside.sunset);
+  if (!Number.isFinite(at)) return null;
+  return `Sunset ${at > now ? "at" : "was"} ${clock(outside.sunset, timezone)}`;
 }
