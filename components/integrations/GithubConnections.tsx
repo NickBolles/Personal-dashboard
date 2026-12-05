@@ -39,8 +39,8 @@ export function GithubConnections() {
     <div className="space-y-5">
       <p className="text-sm text-muted">
         Read-only access for the Work hub: linked PR, CI and issue state, and issues assigned to you (into the Work inbox). Atlas only ever reads; it never
-        writes to GitHub. Use the GitHub App, or one token per GitHub owner (your user, each organization). For each repository Atlas uses the App first, then
-        a token.
+        writes to GitHub. Use the GitHub App, or one token per GitHub owner (your user, each organization). For each repository Atlas uses the App first, then a
+        token.
       </p>
       {s.envToken ? (
         <p className="rounded-lg bg-surface-2 p-2 text-sm">

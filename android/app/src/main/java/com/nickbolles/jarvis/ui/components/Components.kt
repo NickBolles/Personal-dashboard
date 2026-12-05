@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreVert
@@ -71,7 +70,6 @@ fun sourceIcon(source: String): ImageVector = when (source) {
     "skylight" -> Icons.Outlined.CalendarMonth
     "daily_compass" -> Icons.Outlined.Explore
     "home_assistant" -> Icons.Outlined.Home
-    "paperclip" -> Icons.Outlined.Flag
     "finance" -> Icons.Outlined.AccountBalanceWallet
     else -> Icons.Outlined.Notifications
 }

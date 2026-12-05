@@ -242,7 +242,6 @@ for (const [name, path] of [
     await page.locator("h1").first().waitFor();
     if (name === "chat") {
       await expect(page.getByText(chatVisual.timeline[2].text!, { exact: true })).toBeVisible();
-      await expect(page.locator('header a[href^="/initiatives"]')).toHaveCount(0);
       // First-message time divider + the two (tap-to-reveal) message meta times.
       await expect(page.getByText("8:15 AM", { exact: true })).toHaveCount(3);
     }
@@ -276,6 +275,14 @@ test("visual: home suggestions and the backlog", async ({ page, request }) => {
   // so it would flip this baseline twice a year; it has its own unit tests.
   await assists.locator("article", { hasText: "Seasonal idea" }).evaluateAll((els) => els.forEach((e) => ((e as HTMLElement).style.display = "none")));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // Cards above (chores, freshness) change with the real clock and leave the section on a fractional
+  // offset, which rounds the shot to 214 or 215px. Snap its top and height to whole pixels.
+  await assists.evaluate((el) => {
+    const e = el as HTMLElement;
+    const top = e.getBoundingClientRect().top;
+    e.style.marginTop = `${(parseFloat(getComputedStyle(e).marginTop) || 0) + Math.ceil(top) - top}px`;
+    e.style.height = `${Math.ceil(e.getBoundingClientRect().height)}px`;
+  });
   // Seeded counts and relative dates are deterministic here; keep the grounding
   // copy and controls visible rather than masking every muted paragraph.
   await withoutTray(page, () => expect(assists).toHaveScreenshot("home-suggestions.png"));

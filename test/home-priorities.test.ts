@@ -83,7 +83,7 @@ beforeAll(async () => {
     method: "POST",
     body: JSON.stringify({ tasks: Array.from({ length: 9 }, (_, i) => ({ title: `Overdue chore ${i}`, dueDays: -(3 + i) })) }),
   });
-  for (const s of ["skylight", "home_assistant", "todos", "hermes", "daily_compass", "paperclip"] as const) await refreshSource(s);
+  for (const s of ["skylight", "home_assistant", "todos", "hermes", "daily_compass"] as const) await refreshSource(s);
 });
 
 afterAll(() => server?.close());

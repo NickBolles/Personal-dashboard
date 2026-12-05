@@ -25,7 +25,6 @@ const PAGES = [
   "/workflows",
   "/todos",
   "/home-control",
-  "/initiatives",
   "/settings",
   "/settings/connections",
   "/settings/connections#github",

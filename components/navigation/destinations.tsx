@@ -7,7 +7,6 @@ import {
   ChatIcon,
   CompassIcon,
   DumbbellIcon,
-  FlagIcon,
   HomeIcon,
   HouseIcon,
   SessionsIcon,
@@ -70,7 +69,6 @@ export const DESTINATIONS: Dest[] = [
     caps: ["workouts.use"],
   },
   { key: "finance", href: "/finance", label: "Finance", icon: WalletIcon, match: (p) => p.startsWith("/finance"), caps: ["finance.view"] },
-  { key: "initiatives", href: "/initiatives", label: "Initiatives", icon: FlagIcon, match: (p) => p.startsWith("/initiatives"), caps: ["paperclip.view"] },
   { key: "make", href: "/make", label: "Make", icon: ToolIcon, match: (p) => p === "/make" || p.startsWith("/make/"), caps: ["work.use"] },
   {
     key: "sessions",

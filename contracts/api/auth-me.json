@@ -18,8 +18,6 @@
     "home_assistant.control_doors",
     "home_assistant.control_lights",
     "home_assistant.view",
-    "paperclip.track",
-    "paperclip.view",
     "skylight.view",
     "todos.edit",
     "todos.view"
@@ -30,7 +28,6 @@
     "skylight",
     "daily_compass",
     "home_assistant",
-    "paperclip",
     "finance"
   ],
   "authMode": "local",

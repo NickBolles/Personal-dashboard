@@ -39,7 +39,6 @@
         "a11y + reflow: /home-control": 6500,
         "a11y + reflow: /home/all?bucket=backlog": 5600,
         "a11y + reflow: /inbox": 4800,
-        "a11y + reflow: /initiatives": 4900,
         "a11y + reflow: /more": 4900,
         "a11y + reflow: /resume": 5200,
         "a11y + reflow: /settings": 5800,
@@ -103,7 +102,6 @@
       },
       "chat.spec.ts": {
         "Enter inserts a newline, Ctrl+Enter sends": 3400,
-        "Track in Paperclip: create once, reuse from another conversation": 8500,
         "a dropped stream never shows a false completion; it reconciles": 3100,
         "a message with an Atlas chat URL and the word token sends (no false credential block)": 2900,
         "a real secret inside a message is removed before sending, not blocked": 2900,
@@ -361,7 +359,6 @@
         "a11y + reflow: /home-control": 4200,
         "a11y + reflow: /home/all?bucket=backlog": 4300,
         "a11y + reflow: /inbox": 3100,
-        "a11y + reflow: /initiatives": 3300,
         "a11y + reflow: /more": 3400,
         "a11y + reflow: /resume": 3100,
         "a11y + reflow: /settings": 3500,
@@ -500,7 +497,6 @@
       },
       "chat.spec.ts": {
         "Enter inserts a newline, Ctrl+Enter sends": 1100,
-        "Track in Paperclip: create once, reuse from another conversation": 2900,
         "a dropped stream never shows a false completion; it reconciles": 2800,
         "a message with an Atlas chat URL and the word token sends (no false credential block)": 1200,
         "a real secret inside a message is removed before sending, not blocked": 1200,
@@ -634,7 +630,6 @@
       "pages.spec.ts": {
         "API refuses cross-site mutations and unauthenticated calls": 400,
         "daily compass starts a Hermes check-in and can be completed": 2500,
-        "initiative card shows Paperclip-derived progress, blockers and next child": 1300,
         "manifest is installable-grade": 100,
         "pair a phone from Settings → Phones, then sign it out": 7500,
         "settings: connections show verified state; notifications categories toggle": 3800,
@@ -959,7 +954,6 @@
         "a11y + reflow: /home-control": 3400,
         "a11y + reflow: /home/all?bucket=backlog": 2900,
         "a11y + reflow: /inbox": 2900,
-        "a11y + reflow: /initiatives": 3000,
         "a11y + reflow: /more": 2700,
         "a11y + reflow: /resume": 3000,
         "a11y + reflow: /settings": 3000,

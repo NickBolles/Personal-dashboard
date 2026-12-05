@@ -1,8 +1,8 @@
 /**
  * Security hardening (docs: audit S1–S12): client IP from the trusted proxy
  * hop, persisted per-client/per-account/global sign-in throttling, streamed
- * body caps, the Web Push endpoint allowlist, explicit ownership, Paperclip
- * link access checks and fail-closed conversation links.
+ * body caps, the Web Push endpoint allowlist, explicit ownership and
+ * fail-closed conversation links.
  */
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
@@ -14,7 +14,6 @@ import { readBodyCapped } from "@/server/http/body";
 import { isAllowedPushEndpoint, listSubscriptions, saveSubscription } from "@/server/notifications/push";
 import { createPerson, updatePerson } from "@/server/people";
 import { getSetting, setSetting } from "@/server/settings";
-import { deleteLink, track } from "@/integrations/paperclip/service";
 import * as store from "@/server/work/store";
 
 import * as loginRoute from "@/app/api/auth/login/route";
@@ -274,31 +273,7 @@ describe("explicit ownership", () => {
   });
 });
 
-describe("conversation access for Paperclip links and Work links", () => {
-  it("Paperclip track/unlink refuse conversations you can't open", async () => {
-    // A Hermes-direct conversation (no session_meta) belongs to the owner.
-    await expect(track({ mode: "create", sessionId: "owner-private", title: "Leak it" }, userById(sam)!, "c1")).rejects.toMatchObject({ status: 404 });
-    const id = "lnk_test";
-    getDb()
-      .insert(schema.entityLinks)
-      .values({
-        id,
-        sourceType: "hermes_session",
-        sourceId: "owner-private",
-        targetSystem: "paperclip",
-        targetType: "issue",
-        targetId: "iss1",
-        targetIdentifier: "J-1",
-        targetTitle: "x",
-        relationship: "related_to",
-        createdBy: "user",
-      })
-      .run();
-    expect(() => deleteLink(id, userById(sam)!, "c2")).toThrow(/Link not found/);
-    deleteLink(id, userById(owner)!, "c3");
-    expect(getDb().select().from(schema.entityLinks).where(eq(schema.entityLinks.id, id)).get()).toBeUndefined();
-  });
-
+describe("conversation access for Work links", () => {
   it("linking a conversation never skips the access check when Hermes is unreachable", async () => {
     const mine = store.createItem(userById(sam)!, { kind: "note", title: "Sam's note" }, "c4");
     // Hermes isn't configured here, so the upstream read fails: access is still decided locally, and Sam is refused.

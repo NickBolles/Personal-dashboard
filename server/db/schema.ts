@@ -3,8 +3,8 @@ import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from
 import type { ExecSource, ExecState } from "@/lib/chat-execution";
 
 /**
- * Atlas-owned persistence only. Hermes sessions/messages, Paperclip issues and
- * other source records stay in their source systems; we keep links, caches,
+ * Atlas-owned persistence only. Hermes sessions/messages and other source
+ * records stay in their source systems; we keep links, caches,
  * preferences, notification state and audit records.
  */
 
@@ -210,6 +210,10 @@ export const pushSubscriptions = sqliteTable("push_subscriptions", {
   failureCount: integer("failure_count").notNull().default(0),
 });
 
+/**
+ * Legacy: conversation links to Paperclip issues. The Paperclip integration was removed and nothing reads or
+ * writes this table any more; it stays (no destructive migration) so existing databases keep their rows.
+ */
 export const entityLinks = sqliteTable(
   "entity_links",
   {

@@ -30,7 +30,6 @@ val PRIORITY_LABELS = mapOf(
 
 val SOURCE_LABELS = mapOf(
     "hermes" to "Hermes",
-    "paperclip" to "Paperclip",
     "todos" to "Todos",
     "skylight" to "Skylight",
     "daily_compass" to "Daily Compass",
