@@ -6,13 +6,14 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
 import { cx, useOnline } from "@/components/ui";
-import { ChatIcon, ChevronIcon, GearIcon, MoreIcon, PlusIcon, SearchIcon, TodoIcon } from "@/components/icons";
+import { BellIcon, ChatIcon, ChevronIcon, GearIcon, HomeIcon, MenuIcon, MoreIcon, PlusIcon, SearchIcon, TodoIcon, ToolIcon } from "@/components/icons";
 import { useAccess } from "@/components/access";
 import { OPEN_SEARCH_EVENT, SearchDialog } from "@/components/search/SearchDialog";
 import { WorkflowStartHost } from "@/components/workflows/WorkflowStartHost";
 import { QuickActionsHost } from "@/components/quick-actions/ManageQuickActions";
 import { allowed, DESTINATIONS, PRIMARY, type Dest } from "./destinations";
 import { CommandDock } from "./CommandDock";
+import { AreaSwitch, PillFallback, SessionsButton } from "./AtlasBar";
 import { HeaderCrumbs, Sidebar, useSidebarCollapsed } from "./Sidebar";
 import { NEW_CHAT_EVENT, NEW_WORK_EVENT, OPEN_CAPTURE_EVENT, OVERLAY_CLOSED_EVENT } from "./commands";
 import { useAskHermes } from "@/components/chat/useAskHermes";
@@ -116,8 +117,6 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
   const mainRef = useRef<HTMLElement>(null);
   const { capabilities } = useAccess();
   const primary = PRIMARY.filter((d) => allowed(d, capabilities));
-  // The phone bar holds four destinations around the orb; Hermes-only people (no Areas) keep Chat.
-  const barItems = primary.filter((d) => d.key !== "chat" || !primary.some((p) => p.key === "areas")).slice(0, 3);
   const hasAreas = primary.some((p) => p.key === "areas");
   const canChat = capabilities.includes("hermes.chat");
   // Desktop/tablet top row (§5): Today · Inbox · Areas · Chat · Alerts · More.
@@ -127,6 +126,18 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
     ...(canChat ? [CHAT] : []),
     ...primary.filter((d) => d.key === "alerts"),
     MORE,
+  ];
+  // Phone segment (objects plan): Home · Tasks · Make for people who organize work; plain Home · Hermes otherwise.
+  const segItems: Dest[] = [
+    { key: "home", href: "/home", label: "Home", icon: HomeIcon, match: (p) => p === "/home" || p === "/" || p === "/brief" || p === "/insights" },
+    ...(capabilities.includes("work.use")
+      ? [
+          { key: "tasks", href: "/resume", label: "Tasks", icon: TodoIcon, match: (p: string) => p.startsWith("/resume") || p === "/inbox" || isAreasPath(p) },
+          { key: "make", href: "/workflows", label: "Make", icon: ToolIcon, match: (p: string) => p.startsWith("/workflows") },
+        ]
+      : canChat
+        ? [{ key: "chat", href: "/chat", label: "Hermes", icon: ChatIcon, match: (p: string) => p.startsWith("/chat") }]
+        : []),
   ];
   const [searchOpen, setSearchOpen] = useState(false);
   const [paletteMode, setPaletteMode] = useState<"search" | "commands">("search");
@@ -245,6 +256,50 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
       <Suspense fallback={null}>
         <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} unread={unread} canWork={canWork} canChat={canChat} />
       </Suspense>
+      {/* Phone top row (objects plan): Areas, then Home · Tasks · Make, then alerts and you. Chat pages keep their own top. */}
+      {!pathname.startsWith("/chat") ? (
+        <header className="jv-phone-top sm:hidden">
+          <nav aria-label="Main" className="jv-phone-top-row">
+            <Link href={hasAreas ? "/areas" : "/more"} aria-label={hasAreas ? "Areas" : "More"} className="jv-phone-icon">
+              <MenuIcon className="h-6 w-6" />
+            </Link>
+            <ul className="jv-seg" role="list">
+              {segItems.map((d) => {
+                const active = d.match(pathname);
+                return (
+                  <li key={d.key} className="min-w-0 flex-1">
+                    <Link href={d.href} aria-current={active ? "page" : undefined} className="jv-seg-item">
+                      <span>{d.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <Link
+              href="/alerts"
+              aria-label={`Alerts${badgeLabel}`}
+              aria-current={pathname.startsWith("/alerts") ? "page" : undefined}
+              className="jv-phone-icon"
+            >
+              <span className="relative">
+                <BellIcon className="h-6 w-6" />
+                {badge}
+              </span>
+            </Link>
+            <Link
+              href="/more"
+              aria-label="More"
+              title={userName}
+              aria-current={MORE.match(pathname) && !pathname.startsWith("/alerts") ? "page" : undefined}
+              className="jv-phone-icon"
+            >
+              <span aria-hidden="true" className="jv-phone-avatar">
+                {initials}
+              </span>
+            </Link>
+          </nav>
+        </header>
+      ) : null}
       {/* Tablet: one top row (§5). Desktop: the page header bar (breadcrumb + page actions) beside the sidebar. */}
       <header className="hidden border-b border-line bg-surface sm:block">
         <div className="flex h-11 items-center gap-1 px-2 lg:px-3">
@@ -416,40 +471,24 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
       {canWork ? <QuickActionsHost /> : null}
       {capturing && canWork ? <CaptureDialog onClose={() => setCapturing(false)} /> : null}
 
-      {/* Phone bottom bar (§5): Today · Areas · [orb] · Alerts · More. Chat and Inbox are reached from the orb / More. */}
-      <nav aria-label="Primary" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur sm:hidden">
-        <ul className="mx-auto grid max-w-xl grid-cols-5">
-          {[...barItems, MORE].map((d, i, all) => {
-            const active = d.key === "more" ? MORE.match(pathname) && !barItems.some((p) => p.match(pathname)) : d.match(pathname);
-            const Icon = d.icon;
-            // The command dock is the centre item of the bar (never overlapping it).
-            const dock =
-              i === Math.floor(all.length / 2) ? (
-                <li key="dock" className="gc-phone-orb flex min-h-[60px] items-center justify-center">
-                  <CommandDock variant="bar" />
-                </li>
-              ) : null;
-            return [
-              dock,
-              <li key={d.key}>
-                <Link
-                  href={d.key === "more" ? "/more" : hrefFor(d)}
-                  aria-current={active ? "page" : undefined}
-                  aria-label={d.key === "alerts" ? `Alerts${badgeLabel}` : undefined}
-                  className={cx(
-                    "flex min-h-[60px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium",
-                    active ? "text-accent" : "text-muted",
-                  )}
-                >
-                  <span className="relative">
-                    <Icon className="h-[22px] w-[22px]" />
-                    {d.key === "alerts" ? badge : null}
-                  </span>
-                  <span className="block max-w-full truncate px-1">{d.label}</span>
-                </Link>
-              </li>,
-            ];
-          })}
+      {/* Phone bottom bar (objects plan): the orb (jump to anything), the Atlas pill with its live line, the area
+          switch and Sessions. The pill is the coordinator's tray, seated in the middle slot by phone CSS. */}
+      <nav aria-label="Primary" className="atlas-bar safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur sm:hidden">
+        <ul className="mx-auto flex max-w-xl items-center gap-1 px-1.5">
+          <li key="dock" className="gc-phone-orb atlas-bar-orb">
+            <CommandDock variant="bar" />
+          </li>
+          <li className="atlas-pill-slot min-w-0 flex-1">{canWork || canChat ? <PillFallback href={canWork ? "/chief" : "/chat"} /> : null}</li>
+          {canWork ? (
+            <>
+              <li className="shrink-0">
+                <AreaSwitch />
+              </li>
+              <li className="shrink-0">
+                <SessionsButton enabled={canWork} />
+              </li>
+            </>
+          ) : null}
         </ul>
       </nav>
     </div>
