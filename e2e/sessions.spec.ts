@@ -123,7 +123,7 @@ test("Sessions sheet groups an area's sessions; a row opens its view, where Stee
   await expect(head).toContainText(`Mitre the frame ${nonce}`);
   await expect(head).toContainText("Running");
   await expect(head.getByRole("link", { name: `Dovetail jig ${nonce}` })).toBeVisible();
-  await page.getByRole("button", { name: `Steer Mitre the frame ${nonce}`, exact: true }).click();
+  await page.getByRole("button", { name: `Steer ${runs.ref}`, exact: true }).click();
   await expect(page.getByTestId("gc-scope")).toContainText(`Mitre the frame ${nonce}`);
 });
 
