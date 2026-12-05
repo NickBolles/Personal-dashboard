@@ -137,8 +137,14 @@ test("the Atlas call-out sends what you type to Atlas", async ({ page }, info) =
     await field.fill(text);
     await expect(send).toBeEnabled({ timeout: 1000 });
   }).toPass();
-  const sent = page.waitForRequest((r) => r.method() === "POST" && /\/api\/hermes\/sessions\/[^/]+\/runs$/.test(new URL(r.url()).pathname));
-  await send.click();
+  // Name the step that stalls: a failed API call on the way, a covered button, or a send that never left.
+  page.on("response", (r) => {
+    if (r.url().includes("/api/") && r.status() >= 400) console.log(`call-out: ${r.request().method()} ${new URL(r.url()).pathname} -> ${r.status()}`);
+  });
+  const sent = page.waitForRequest((r) => r.method() === "POST" && /\/api\/hermes\/sessions\/[^/]+\/runs$/.test(new URL(r.url()).pathname), {
+    timeout: 20_000,
+  });
+  await send.click({ timeout: 10_000 });
   expect(((await sent).postDataJSON() as { input: string }).input).toBe(text);
   await expect(field).toHaveValue("");
   const panel = info.project.name === "desktop" ? page.getByRole("complementary", { name: "Atlas" }) : page.getByRole("dialog", { name: "Atlas" });
