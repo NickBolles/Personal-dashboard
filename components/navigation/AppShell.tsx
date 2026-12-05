@@ -6,7 +6,20 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
 import { cx, useOnline } from "@/components/ui";
-import { BellIcon, ChatIcon, ChevronIcon, GearIcon, HomeIcon, MenuIcon, MoreIcon, PlusIcon, SearchIcon, TodoIcon, ToolIcon } from "@/components/icons";
+import {
+  BellIcon,
+  ChatIcon,
+  ChevronIcon,
+  GearIcon,
+  HomeIcon,
+  MenuIcon,
+  MoreIcon,
+  PlusIcon,
+  SearchIcon,
+  SessionsIcon,
+  TodoIcon,
+  ToolIcon,
+} from "@/components/icons";
 import { useAccess } from "@/components/access";
 import { OPEN_SEARCH_EVENT, SearchDialog } from "@/components/search/SearchDialog";
 import { WorkflowStartHost } from "@/components/workflows/WorkflowStartHost";
@@ -21,6 +34,10 @@ import { CaptureDialog } from "@/components/work/inbox";
 import { ComposerRouteWatcher, useComposerTarget } from "@/components/agents/useComposerTarget";
 import { shortcutLabel, useModKey } from "@/lib/client/platform";
 import { GlobalCoordinator } from "@/components/coordinator/GlobalCoordinator";
+import { openSessions } from "@/components/sessions/events";
+import { SessionsSheetHost } from "@/components/sessions/SessionsSheet";
+import { useSessions } from "@/components/sessions/useSessions";
+import { needsYou } from "@/lib/sessions";
 
 const MORE: Dest = {
   key: "more",
@@ -32,6 +49,7 @@ const MORE: Dest = {
 
 const INBOX: Dest = { key: "inbox", href: "/inbox", label: "Inbox", icon: TodoIcon, match: (p) => p === "/inbox" || p.startsWith("/inbox/") };
 const CHAT: Dest = { key: "chat", href: "/chat", label: "Chat", icon: ChatIcon, match: (p) => p.startsWith("/chat") };
+const SESSIONS: Dest = { key: "sessions", href: "/sessions", label: "Sessions", icon: SessionsIcon, match: (p) => p.startsWith("/sessions") };
 const isAreasPath = (p: string) => p === "/areas" || p.startsWith("/areas/") || p === "/work" || p.startsWith("/work/");
 
 const SETTINGS: Dest = { key: "settings", href: "/settings", label: "Settings", icon: GearIcon, match: (p) => p.startsWith("/settings") };
@@ -124,6 +142,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
     ...primary.filter((d) => d.key === "home"),
     ...(hasAreas ? [INBOX, { ...primary.find((d) => d.key === "areas")!, match: isAreasPath }] : []),
     ...(canChat ? [CHAT] : []),
+    ...(capabilities.includes("work.use") ? [SESSIONS] : []),
     ...primary.filter((d) => d.key === "alerts"),
     MORE,
   ];
@@ -133,7 +152,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
     ...(capabilities.includes("work.use")
       ? [
           { key: "tasks", href: "/resume", label: "Tasks", icon: TodoIcon, match: (p: string) => p.startsWith("/resume") || p === "/inbox" || isAreasPath(p) },
-          { key: "make", href: "/workflows", label: "Make", icon: ToolIcon, match: (p: string) => p.startsWith("/workflows") },
+          { key: "make", href: "/make", label: "Make", icon: ToolIcon, match: (p: string) => p.startsWith("/make") || p.startsWith("/workflows") },
         ]
       : canChat
         ? [{ key: "chat", href: "/chat", label: "Hermes", icon: ChatIcon, match: (p: string) => p.startsWith("/chat") }]
@@ -206,6 +225,8 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
       </span>
     ) : null;
   const badgeLabel = unread > 0 ? `, ${unread} unread` : "";
+  // Sessions (tablet top row): what needs you across every session, the same count the phone bar shows unscoped.
+  const sessionsNeed = (useSessions(false, capabilities.includes("work.use")).data?.sessions ?? []).filter(needsYou).length;
 
   const initials =
     userName
@@ -221,9 +242,20 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
     return (
       <li key={d.key}>
         <Link
-          href={d.key === "more" || d.key === "inbox" ? d.href : hrefFor(d)}
+          href={d.key === "more" || d.key === "inbox" || d.key === "sessions" ? d.href : hrefFor(d)}
           aria-current={active ? "page" : undefined}
-          aria-label={d.key === "alerts" ? `Alerts${badgeLabel}` : d.label}
+          aria-label={d.key === "alerts" ? `Alerts${badgeLabel}` : d.key === "sessions" && sessionsNeed ? `Sessions, ${sessionsNeed} need you` : d.label}
+          aria-haspopup={d.key === "sessions" ? "dialog" : undefined}
+          data-testid={d.key === "sessions" ? "sessions-top" : undefined}
+          onClick={
+            d.key === "sessions"
+              ? (e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  openSessions();
+                }
+              : undefined
+          }
           title={d.label}
           className={cx(
             "relative flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-[8px] px-2 text-[0.875rem] lg:px-2.5",
@@ -233,6 +265,11 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
           <span className="relative">
             <Icon className={cx("h-[18px] w-[18px]", active ? "text-accent" : "")} />
             {d.key === "alerts" ? badge : null}
+            {d.key === "sessions" && sessionsNeed ? (
+              <span aria-hidden="true" data-dynamic className="atlas-bar-badge">
+                {sessionsNeed > 9 ? "9+" : sessionsNeed}
+              </span>
+            ) : null}
           </span>
           <span aria-hidden="true" className="hidden lg:inline">
             {d.label}
@@ -312,7 +349,8 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
               <span aria-hidden="true" className="brand-mark" />
               <span className="hidden xl:inline">Atlas</span>
             </Link>
-            <ul className="flex min-w-0 items-center gap-0.5 lg:hidden">{topItems.map(topItem)}</ul>
+            {/* At large text the row can outgrow a tablet: it scrolls within itself rather than widening the page (the padding keeps focus rings unclipped). */}
+            <ul className="flex min-w-0 items-center gap-0.5 -my-1 overflow-x-auto py-1 [scrollbar-width:none] lg:hidden">{topItems.map(topItem)}</ul>
             <Suspense fallback={null}>
               <HeaderCrumbs base={crumbs} canWork={canWork} chevron={<ChevronIcon className="h-3.5 w-3.5 shrink-0 text-muted" />} />
             </Suspense>
@@ -469,6 +507,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
       />
       <WorkflowStartHost />
       {canWork ? <QuickActionsHost /> : null}
+      {canWork ? <SessionsSheetHost /> : null}
       {capturing && canWork ? <CaptureDialog onClose={() => setCapturing(false)} /> : null}
 
       {/* Phone bottom bar (objects plan): the orb (jump to anything), the Atlas pill with its live line, the area

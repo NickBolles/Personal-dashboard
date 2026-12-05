@@ -135,7 +135,11 @@ test("turn it on, read it, correct it, and keep what Atlas noticed", async ({ pa
   // Wait for the save before reloading: a reload cancels a request still in flight and the tick would be lost.
   await Promise.all([page.waitForResponse((r) => r.url().includes("/api/brief/steps") && r.ok()), step.check()]);
   await page.reload();
-  await callout.getByRole("button", { name: /^1 of 3 done/ }).click();
+  // A tap before the page hydrates does not unfold the steps: tap again until they show.
+  await expect(async () => {
+    if (!(await step.isVisible())) await callout.getByRole("button", { name: /^1 of 3 done/ }).click();
+    await expect(step).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(step).toBeChecked();
   await step.uncheck();
   await expect(step).not.toBeChecked();

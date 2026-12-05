@@ -56,6 +56,8 @@ export const MODULES: ModuleDef[] = [
       { prefix: "/api/coordinator/decisions", capability: "work.use" },
       { prefix: "/api/coordinator/runs", capability: "work.use" },
       { prefix: "/api/coordinator/looked", capability: "work.use" },
+      { prefix: "/api/sessions", capability: "work.use" },
+      { prefix: "/api/artifacts", capability: "work.use" },
     ],
     routes: [
       { href: "/areas", label: "Areas" },
@@ -63,6 +65,8 @@ export const MODULES: ModuleDef[] = [
       { href: "/decisions", label: "Needs you" },
       { href: "/inbox", label: "Inbox" },
       { href: "/workflows", label: "Workflows" },
+      { href: "/make", label: "Make" },
+      { href: "/sessions", label: "Sessions" },
       { href: "/chat", label: "Conversations" },
       { href: "/areas/timeline", label: "Timeline" },
       { href: "/areas/dashboard", label: "Dashboard" },

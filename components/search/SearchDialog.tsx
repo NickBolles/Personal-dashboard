@@ -12,6 +12,7 @@ import { BoltIcon, ChevronIcon, CloseIcon, SearchIcon } from "@/components/icons
 import { matchCommands, NEW_CHAT_EVENT, useCommands, type Command } from "@/components/navigation/commands";
 import { useAccess } from "@/components/access";
 import { JumpGrid } from "./JumpGrid";
+import { openSessions } from "@/components/sessions/events";
 import { useAskHermes } from "@/components/chat/useAskHermes";
 import { parseSlashCommand } from "@/lib/workflows/palette-args";
 import { WORKFLOW_START_EVENT } from "@/components/workflows/events";
@@ -826,7 +827,9 @@ export function SearchDialog({ open, onClose, initialMode = "search" }: { open: 
           </div>
         ) : (
           <>
-            {!q.trim() && mode === "search" && !typed && !stack.length ? <JumpGrid onPick={(href) => void close().then(() => router.push(href))} /> : null}
+            {!q.trim() && mode === "search" && !typed && !stack.length ? (
+              <JumpGrid onPick={(href) => void close().then(() => (href === "/sessions" ? openSessions() : router.push(href)))} />
+            ) : null}
             <ul id={listId} role="listbox" aria-label="Commands and results" className="min-h-0 flex-1 overflow-y-auto p-1.5 sm:max-h-[60vh] sm:flex-none">
               {rows.map((row, i) => {
                 const label = sectionLabel(i);
