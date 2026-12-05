@@ -16,9 +16,10 @@ test("home-critical condition creates one deduplicated alert that deep-links to 
   await expect(item).toContainText("Critical");
   await expect(item).toContainText("seen 2 times");
   // Badge counts unread actionable items
+  // Desktop: the sidebar ("Primary"); phones: the top bar ("Main").
   await expect(
     page
-      .getByRole("navigation", { name: "Primary" })
+      .getByRole("navigation", { name: /^(Primary|Main)$/ })
       .getByRole("link", { name: /Alerts, \d+ unread/ })
       .first(),
   ).toBeAttached();

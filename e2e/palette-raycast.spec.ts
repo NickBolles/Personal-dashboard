@@ -26,7 +26,7 @@ async function openWithKeys(page: Page) {
 test("typed action: New task in an area → confirm → created", async ({ page }) => {
   const nonce = Date.now().toString(36);
   const area = `Raycast hearth ${nonce}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await makeArea(page, area);
   await page.getByRole("heading", { name: "Now" }).waitFor();
   await openWithKeys(page);
@@ -48,7 +48,7 @@ test("typed action: New task in an area → confirm → created", async ({ page 
 
 test("action panel and breadcrumb Backspace", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await makeArea(page, `Raycast lantern ${nonce}`);
   await page.getByRole("heading", { name: "Now" }).waitFor();
   await openWithKeys(page);
@@ -75,7 +75,7 @@ test("action panel and breadcrumb Backspace", async ({ page }) => {
 
 test("phone: orb tap opens the palette, hold shows the radial map", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone orb");
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("heading", { name: "Now" }).waitFor();
   const orb = page.locator('[data-testid="dock-orb"]:visible');
   await expect(async () => {

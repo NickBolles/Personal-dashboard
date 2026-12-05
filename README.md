@@ -4,9 +4,9 @@ A mobile-first, self-hosted PWA whose primary interface is **Hermes** and whose 
 
 - **Home** — up to three ranked next actions (deterministic, with source + freshness), quick capture, Later groups, household glance.
 - **Brief** — one page that says what matters most today and what to start with: built by rules, or written by AI once you turn that on, from your items, calendar, check-ins and what you taught it. Learns only from visible notes and feedback. See [docs/brief.md](docs/brief.md).
-- **Hermes** — conversations with live streaming, tool activity, inline approvals, steering, stop, reconnect-safe runs, drafts, fork (latest or from a message) with lineage, rename/archive/pin, model override, context attachments, "Track in Paperclip".
+- **Hermes** — conversations with live streaming, tool activity, inline approvals, steering, stop, reconnect-safe runs, drafts, fork (latest or from a message) with lineage, rename/archive/pin, model override, context attachments.
 - **Alerts** — canonical inbox (dedupe, read/dismissed/acted), Web Push with quiet hours and per-category settings, deep links.
-- **More** — Initiatives (Paperclip), Todos (Google Tasks / HA / built-in), Skylight, Daily Compass, Home controls (lights, switches, fans, climate, media, scenes, vacuums, covers/garage, locks and alarm; every write confirmed, read back and undoable; locks, alarm and opening a garage are high-risk; see [docs/home-control.md](docs/home-control.md)), Brain (Hermes status, skills, toolsets, cron jobs), Settings.
+- **More** — Todos (Google Tasks / HA / built-in), Skylight, Daily Compass, Home controls (lights, switches, fans, climate, media, scenes, vacuums, covers/garage, locks and alarm; every write confirmed, read back and undoable; locks, alarm and opening a garage are high-risk; see [docs/home-control.md](docs/home-control.md)), Brain (Hermes status, skills, toolsets, cron jobs), Settings.
 - **Finance** — monthly household check-in (card payments, checking reserve, funds, daily liquidity check), funds and a long-term plan. Manual, CSV or Monarch balances. Never moves money; no amounts in notifications. See [docs/finance.md](docs/finance.md).
 - **People** — you, your partner, kids and a shared home tablet, each with their own sign-in, private conversations, alerts and per-module capabilities.
 - **Search** — Ctrl K / `/` across conversations, todos, devices, calendar, finance and pages, scoped to what each person can see.
@@ -52,14 +52,14 @@ CI (`.github/workflows/ci.yml`) runs everything plus a Docker build, restart-per
 
 - [Architecture](docs/architecture.md) · [Security](docs/security.md) · [Integration contracts](docs/integration-contracts.md) · [Operations](docs/operations.md) · [Android](docs/android.md) · [Finance](docs/finance.md)
 - [Your setup checklist](docs/TODO-for-nick.md) — the steps that need your browser/accounts
-- Upstream API research: [Hermes](docs/research/hermes-api.md), [Paperclip / Skylight / HA / Web Push](docs/research/integrations-api.md)
+- Upstream API research: [Hermes](docs/research/hermes-api.md), [Skylight / HA / Web Push](docs/research/integrations-api.md)
 
 ## Layout
 
 ```
 app/            routes: (shell)/home, chat, alerts, more, todos, skylight, daily-compass, home-control, finance, brain, initiatives, settings (+ people); onboarding, login, join, share; api/*
 components/     UI (navigation, chat, actions, integrations, onboarding)
-integrations/   hermes, paperclip, todos (google/ha/jarvis), daily-compass, home-assistant, skylight, finance, monarch — upstream DTOs stay here
+integrations/   hermes, todos (google/ha/jarvis), daily-compass, home-assistant, skylight, finance, monarch — upstream DTOs stay here
 server/         auth, access, people, search, assistant (Hermes | Claude), finance, db (Drizzle/SQLite), ranking, notifications (+push), audit, sources, worker, http
 lib/            shared contracts, SSE parser, time, client helpers (api, IndexedDB, push)
 mock-upstreams/ faithful mock servers for demo + tests

@@ -1,8 +1,8 @@
-import type { EntityLink, AtlasNotification } from "@/lib/contracts";
+import type { AtlasNotification } from "@/lib/contracts";
 import type { SessionSummary, TimelineItem } from "@/lib/hermes";
 
 // Visual-only BFF fixtures: resetting mock providers cannot clear Atlas-owned
-// initiative links or notifications created by earlier interaction specs.
+// notifications created by earlier interaction specs.
 export const visualNow = "2026-10-11T13:15:00.000Z";
 export const chatVisual = {
   session: {
@@ -24,8 +24,7 @@ export const chatVisual = {
     { kind: "assistant", id: "visual-assistant", text: "You have 3 todos due today and it's sunny — good day for the garage cleanup.", at: visualNow },
   ],
   children: [],
-  links: [],
-} satisfies { session: SessionSummary; timeline: TimelineItem[]; children: SessionSummary[]; links: EntityLink[] };
+} satisfies { session: SessionSummary; timeline: TimelineItem[]; children: SessionSummary[] };
 
 /** A turn with several tool steps (CH-R1 work summary): fixed step timings. */
 const step = (sec: number) => new Date(Date.parse(visualNow) + sec * 1000).toISOString();
@@ -75,7 +74,7 @@ export const chatWorkVisual = {
     },
     { kind: "assistant", id: "work-answer", text: "Yes — it flapped 34 times this week, mostly overnight. The battery is likely low.", at: step(14) },
   ],
-} satisfies { session: SessionSummary; timeline: TimelineItem[]; children: SessionSummary[]; links: EntityLink[] };
+} satisfies { session: SessionSummary; timeline: TimelineItem[]; children: SessionSummary[] };
 
 export const alertsVisual = {
   notifications: [

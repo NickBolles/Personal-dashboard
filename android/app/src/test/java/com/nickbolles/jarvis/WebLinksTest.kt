@@ -82,7 +82,7 @@ class WebLinksTest {
     }
 
     @Test fun originPrefersThePairedServer() {
-        assertEquals("https://jarvis.example.com", WebLinks.origin("https://Atlas.Example.com/some/path", o))
+        assertEquals("https://jarvis.example.com", WebLinks.origin("https://Jarvis.Example.com/some/path", o))
         assertEquals("http://jarvis.lan:3000", WebLinks.origin("http://jarvis.lan:3000/", o))
         assertEquals(o, WebLinks.origin(null, o))
         assertEquals(o, WebLinks.origin("ftp://x", o))

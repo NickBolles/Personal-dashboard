@@ -44,7 +44,7 @@ test.afterEach(async ({ page }) => {
 const views = (page: Page) => page.getByRole("tablist", { name: "Views" });
 
 test("portfolio tab: project lanes, then import a map with preview, undo and no duplicates", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const nonce = Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
   const portfolio = await ensurePortfolioArea(page);
   if (portfolio) cleanup.push(portfolio);

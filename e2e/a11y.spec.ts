@@ -16,6 +16,7 @@ import { feedbackVisual } from "./fixtures/feedback";
 
 const PAGES = [
   "/home",
+  "/home?view=list",
   "/home/all?bucket=backlog",
   "/settings/home",
   "/chat",
@@ -25,7 +26,6 @@ const PAGES = [
   "/workflows",
   "/todos",
   "/home-control",
-  "/initiatives",
   "/settings",
   "/settings/connections",
   "/settings/connections#github",
@@ -93,6 +93,7 @@ test("200% text zoom does not cause horizontal scrolling", async ({ page }) => {
   await page.route("**/api/agents/away", (route) => route.fulfill({ json: awayFixture() }));
   for (const path of [
     "/home",
+    "/home?view=list",
     "/more",
     "/chat/sess_morning",
     "/alerts",
@@ -272,7 +273,7 @@ test("coordinator notices + clarify card: axe clean and no overflow at 200% text
 });
 
 test("touch targets in primary navigation are at least 44px", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   // Primary nav (phone bar / tablet top row) plus the header bar's own actions (New, Settings…).
   // The Ask dock is a search field in its own landmark (compact by design), not a nav target.
   const sizes = await page.evaluate(() =>
@@ -324,7 +325,7 @@ test("chat composer with attachments: axe clean and no overflow at 200% text zoo
 
 test("raycast palette: axe clean and no overflow at 200% text zoom (root, typed, actions, confirm)", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const made = await page.request.post("/api/work/items", { data: { kind: "area", title: `Zoom aviary ${nonce}` }, headers: { "x-jarvis-csrf": "1" } });
   expect(made.ok()).toBeTruthy();
   await page.getByRole("heading", { name: "Now" }).waitFor();
@@ -365,7 +366,7 @@ test("raycast palette: axe clean and no overflow at 200% text zoom (root, typed,
 test("200% text zoom: item, area and activity pages (Areas nav, New menu, Undo rows) do not scroll the page sideways (#112)", async ({ page }) => {
   test.setTimeout(120_000);
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const post = async (data: unknown) => {
     const r = await page.request.post("/api/work/items", { data, headers: { "x-jarvis-csrf": "1" } });
     expect(r.ok(), await r.text()).toBeTruthy();
@@ -390,7 +391,7 @@ test("200% text zoom: item, area and activity pages (Areas nav, New menu, Undo r
 test("tags + assignee (#111): axe clean and no overflow at 200% text zoom (item editor, area list chips + filter, activity filter)", async ({ page }) => {
   test.setTimeout(120_000);
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const post = async (data: unknown) => {
     const r = await page.request.post("/api/work/items", { data, headers: { "x-jarvis-csrf": "1" } });
     expect(r.ok(), await r.text()).toBeTruthy();
@@ -423,7 +424,7 @@ test("tags + assignee (#111): axe clean and no overflow at 200% text zoom (item 
 
 test("inline edits: axe clean and no overflow at 200% text zoom (read, title editor, summary editor)", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const post = async (data: unknown) => {
     const r = await page.request.post("/api/work/items", { data, headers: { "x-jarvis-csrf": "1" } });
     expect(r.ok(), await r.text()).toBeTruthy();
@@ -609,7 +610,7 @@ test("agents + coordinator (Work from Atlas 2): axe clean and no overflow at 200
 }) => {
   test.setTimeout(120_000);
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const post = async (data: unknown) => {
     const r = await page.request.post("/api/work/items", { data, headers: { "x-jarvis-csrf": "1" } });
     expect(r.ok(), await r.text()).toBeTruthy();
@@ -1136,7 +1137,7 @@ test("scheduled jobs and edit dialog: axe + 200% text", async ({ page }) => {
 
 test("while away ledger: axe + 200% text", async ({ page }) => {
   await page.route("**/api/agents/away", (route) => route.fulfill({ json: awayFixture() }));
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const card = page.locator("main").getByTestId("while-away").first();
   await expect(card).toBeVisible();
   await card.getByRole("button", { name: "1 change", exact: true }).click();
@@ -1234,7 +1235,7 @@ test("phone width guard: long real-shaped data never widens key pages past the v
   ];
   await page.route(/\/api\/work\/decisions(?:\?.*)?$/, (route) => route.fulfill({ json: { count: 987654, entries } }));
   const offenders: string[] = [];
-  for (const path of ["/home", "/areas", "/decisions", "/chat", "/resume"]) {
+  for (const path of ["/home", "/home?view=list", "/areas", "/decisions", "/chat", "/resume"]) {
     await page.goto(path);
     if (path !== "/chat" && path !== "/resume") await expect(page.getByText(long, { exact: true }).first()).toBeVisible();
     else await expect(page.locator("main").first()).toBeVisible();
@@ -1251,7 +1252,7 @@ test("task page: Overview and Chat stay inside the viewport with long text, at n
   // No "title" in it: other specs find fields by that label, and these rows show in the tree they share.
   const unbroken = "Supercalifragilisticexpialidocious_task_heading_without_any_spaces_at_all_0123456789";
   const url = "https://github.com/NickBolles/Personal-dashboard/pull/123456789?diff=split&w=1#discussion_r1234567890abcdef";
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const post = async (path: string, data: unknown) => {
     const r = await page.request.post(path, { data, headers: { "x-jarvis-csrf": "1" } });
     expect(r.ok(), await r.text()).toBeTruthy();

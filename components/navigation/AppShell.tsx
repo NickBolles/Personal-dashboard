@@ -349,7 +349,8 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
               <span aria-hidden="true" className="brand-mark" />
               <span className="hidden xl:inline">Atlas</span>
             </Link>
-            <ul className="flex min-w-0 items-center gap-0.5 lg:hidden">{topItems.map(topItem)}</ul>
+            {/* At large text the row can outgrow a tablet: it scrolls within itself rather than widening the page (the padding keeps focus rings unclipped). */}
+            <ul className="flex min-w-0 items-center gap-0.5 -my-1 overflow-x-auto py-1 [scrollbar-width:none] lg:hidden">{topItems.map(topItem)}</ul>
             <Suspense fallback={null}>
               <HeaderCrumbs base={crumbs} canWork={canWork} chevron={<ChevronIcon className="h-3.5 w-3.5 shrink-0 text-muted" />} />
             </Suspense>

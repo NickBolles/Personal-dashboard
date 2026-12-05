@@ -71,7 +71,7 @@ function req<T>(c: HaConn, path: string, init: { method?: string; body?: unknown
 
 export const HomeAssistantClient = {
   ping: (c: HaConn) => req<{ message: string }>(c, "/api/"),
-  config: (c: HaConn) => req<{ version?: string; location_name?: string; time_zone?: string }>(c, "/api/config"),
+  config: (c: HaConn) => req<{ version?: string; location_name?: string; time_zone?: string; latitude?: number; longitude?: number }>(c, "/api/config"),
   states: async (c: HaConn) => z.array(haStateSchema).parse(await req(c, "/api/states")),
   state: async (c: HaConn, entityId: string) => haStateSchema.parse(await req(c, `/api/states/${encodeURIComponent(entityId)}`)),
   callService: (c: HaConn, domain: string, service: string, body: Record<string, unknown>) =>

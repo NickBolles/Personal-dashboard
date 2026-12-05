@@ -127,6 +127,9 @@ describe("area settings and settle rules (pure)", () => {
     });
     expect(areaSettingsSchema.safeParse({ defaultRepo: "not a repo" }).success).toBe(false);
     expect(areaSettingsSchema.safeParse({ contextSources: ["finance"] }).success).toBe(false);
+    // Paperclip was removed: a saved or sent "paperclip" is dropped, the rest kept.
+    expect(areaSettingsSchema.parse({ contextSources: ["todos", "paperclip"] })).toEqual({ contextSources: ["todos"] });
+    expect(parseAreaSettings(JSON.stringify({ contextSources: ["paperclip", "skylight"] })).contextSources).toEqual(["skylight"]);
     expect(areaSettingsSchema.parse({ agentMode: "  " })).toEqual({ agentMode: null });
     // Conversation nodes are never created through the item form.
     expect(createItemSchema.safeParse({ kind: "conversation", title: "x" }).success).toBe(false);

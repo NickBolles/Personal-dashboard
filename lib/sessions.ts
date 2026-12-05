@@ -155,11 +155,16 @@ const safePr = (url: string | null) => (url && /^https:\/\/\S+$/i.test(url) ? ur
 export function sessionOfRun(r: RunInput): Session {
   const { state, outcome } = sessionStateOfRun(r.state, { decision: !!r.decision, approval: r.approval });
   const { runtime, where } = runtimeOf({ sessionId: r.hermesSessionId, tokenId: r.tokenId, tokenName: r.tokenName, profile: r.profile });
-  const said = oneLine(r.lastEvent);
-  const summary = oneLine(r.summary);
+  // A line that only repeats the session's title (a start event says its title) tells nothing; skip it for the next one.
+  const fresh = (text: string | null | undefined) => {
+    const line = oneLine(text);
+    return line && line.toLowerCase() !== r.title.trim().toLowerCase() ? line : null;
+  };
+  const said = fresh(r.lastEvent);
+  const summary = fresh(r.summary);
   const step =
     state === "needs_input"
-      ? (oneLine(r.decision?.question) ?? (r.approval ? "Waits for your approval" : summary))
+      ? (fresh(r.decision?.question) ?? (r.approval ? "Waits for your approval" : summary))
       : state === "ended" || outcome === "failed" || state === "your_turn"
         ? (summary ?? said)
         : (said ?? summary);
@@ -177,7 +182,7 @@ export function sessionOfRun(r: RunInput): Session {
     state,
     outcome,
     stalled: r.state === "running" && r.stalled,
-    step: step && step.toLowerCase() !== r.title.trim().toLowerCase() ? step : null,
+    step,
     decisionRef: r.decision?.ref ?? null,
     startedAt: r.startedAt,
     updatedAt: r.updatedAt,

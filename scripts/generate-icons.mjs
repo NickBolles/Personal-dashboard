@@ -5,10 +5,7 @@ import sharp from "sharp";
 const svg = fs.readFileSync("public/icons/icon.svg");
 // Maskable icons need the glyph inside the 80% safe zone: pad on a full-bleed background.
 const maskable = Buffer.from(
-  svg
-    .toString()
-    .replace('rx="112"', 'rx="0"')
-    .replace('<g id="glyph">', '<g id="glyph" transform="translate(51.2 51.2) scale(0.8)">'),
+  svg.toString().replace('rx="112"', 'rx="0"').replace('<g id="glyph">', '<g id="glyph" transform="translate(51.2 51.2) scale(0.8)">'),
 );
 const out = [
   ["icon-192.png", svg, 192],

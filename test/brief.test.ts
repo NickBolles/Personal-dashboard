@@ -101,8 +101,7 @@ beforeAll(async () => {
   updatePreferences({ timezone: "America/Chicago", onboarding: { completedAt: new Date().toISOString() } });
   for (const [k, p] of Object.entries(demoPresets()!)) saveIntegration(k as IntegrationKind, { enabled: true, config: p!.config, secrets: p!.secrets });
   partner = createPerson({ name: "Sam", username: "sam", role: "adult", passcode: "synthetic-pass" }, owner).id;
-  for (const s of ["skylight", "home_assistant", "todos", "hermes", "daily_compass", "paperclip", "finance"] as const)
-    await refreshSource(s).catch(() => undefined);
+  for (const s of ["skylight", "home_assistant", "todos", "hermes", "daily_compass", "finance"] as const) await refreshSource(s).catch(() => undefined);
   saveAiSettings({ enabled: true });
 });
 
@@ -349,7 +348,7 @@ describe("what the model is given", () => {
   });
 
   it("quotes an earlier pick, and feedback on it, only while its source is still shared", async () => {
-    const SHARE = { todos: "todos", skylight: "household", home_assistant: "household", work: "work", paperclip: "work" } as const;
+    const SHARE = { todos: "todos", skylight: "household", home_assistant: "household", work: "work" } as const;
     const v = await build();
     const c = await briefContext(me());
     const picked = [v.brief.first!, ...v.brief.then].find((p) => (c.actions.get(p.actionId)?.source ?? "") in SHARE)!;
@@ -410,7 +409,6 @@ describe("what the model is given", () => {
       skylight: "skylight.view",
       home_assistant: "home_assistant.view",
       work: "work.use",
-      paperclip: "paperclip.view",
     } as const;
     const cap = sourceCapability(action.source);
     expect(cap).toBe(CAP[action.source as keyof typeof CAP]);
@@ -427,7 +425,7 @@ describe("what the model is given", () => {
   it("a stored brief that names a task from a source the person has lost is not shown to them", async () => {
     const v = await build();
     const c = await briefContext(me());
-    const picked = [v.brief.first!, ...v.brief.then].find((p) => ["todos", "skylight", "work", "paperclip"].includes(c.actions.get(p.actionId)?.source ?? ""))!;
+    const picked = [v.brief.first!, ...v.brief.then].find((p) => ["todos", "skylight", "work"].includes(c.actions.get(p.actionId)?.source ?? ""))!;
     expect(picked, "a pick from a source with its own capability").toBeTruthy();
     const action = c.actions.get(picked.actionId)!;
     const cap = sourceCapability(action.source);

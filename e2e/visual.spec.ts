@@ -49,7 +49,7 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(page.getByRole("region", { name: "Skipped this week" })).toContainText("Skipped routine, not completed");
     await expect(page.getByText("Daily tomorrow hidden", { exact: true })).toHaveCount(0);
     await withoutTray(page, () => expect(page.locator("main#main")).toHaveScreenshot(`task-ux-filtered-${scheme}.png`, { animations: "disabled" }));
-    await page.goto("/home");
+    await page.goto("/home?view=list");
     await page.evaluate((theme) => document.documentElement.setAttribute("data-theme", theme), scheme);
     const recap = page.locator("main#main").getByTestId("while-away");
     await expect(recap).toContainText("1 chore completed");
@@ -210,7 +210,8 @@ async function freezeSkylightClock(page: Page) {
 }
 
 for (const [name, path] of [
-  ["home", "/home"],
+  // The list view: Home's dashboard (the brief) has shots of its own in brief.spec.
+  ["home", "/home?view=list"],
   ["chat", "/chat/sess_morning"],
   ["alerts", "/alerts"],
   ["more", "/more"],
@@ -242,7 +243,6 @@ for (const [name, path] of [
     await page.locator("h1").first().waitFor();
     if (name === "chat") {
       await expect(page.getByText(chatVisual.timeline[2].text!, { exact: true })).toBeVisible();
-      await expect(page.locator('header a[href^="/initiatives"]')).toHaveCount(0);
       // First-message time divider + the two (tap-to-reveal) message meta times.
       await expect(page.getByText("8:15 AM", { exact: true })).toHaveCount(3);
     }
@@ -266,7 +266,7 @@ for (const [name, path] of [
 test("visual: home suggestions and the backlog", async ({ page, request }) => {
   await mock(request, "/google/tasks", { tasks: Array.from({ length: 8 }, (_, i) => ({ title: `Overdue errand ${i + 1}`, dueDays: -(3 + i) })) });
   await freezeMiddayCT(page);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   expect((await page.request.delete("/api/home/tuning", { data: { scope: "all" }, headers: { "x-jarvis-csrf": "1" } })).ok()).toBe(true);
   await page.reload();
   const assists = page.locator("section[aria-labelledby=assist-h]");
@@ -276,6 +276,14 @@ test("visual: home suggestions and the backlog", async ({ page, request }) => {
   // so it would flip this baseline twice a year; it has its own unit tests.
   await assists.locator("article", { hasText: "Seasonal idea" }).evaluateAll((els) => els.forEach((e) => ((e as HTMLElement).style.display = "none")));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // Cards above (chores, freshness) change with the real clock and leave the section on a fractional
+  // offset, which rounds the shot to 214 or 215px. Snap its top and height to whole pixels.
+  await assists.evaluate((el) => {
+    const e = el as HTMLElement;
+    const top = e.getBoundingClientRect().top;
+    e.style.marginTop = `${(parseFloat(getComputedStyle(e).marginTop) || 0) + Math.ceil(top) - top}px`;
+    e.style.height = `${Math.ceil(e.getBoundingClientRect().height)}px`;
+  });
   // Seeded counts and relative dates are deterministic here; keep the grounding
   // copy and controls visible rather than masking every muted paragraph.
   await withoutTray(page, () => expect(assists).toHaveScreenshot("home-suggestions.png"));
@@ -1911,7 +1919,7 @@ test("Atlas phone tray: a long failing line truncates inside the viewport and th
   // v3 count = open D-n rows (42) + the run approvals / workflow proposals among mapDemoDecisions (2) = 44.
   await page.route(/\/api\/coordinator\/decisions(?:\?.*)?$/, (route) => route.fulfill({ json: { decisions: [], counts: { open: 42, deferred: 0 } } }));
   for (const zoom of [false, true]) {
-    await page.goto("/home");
+    await page.goto("/home?view=list");
     if (zoom) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
     const tray = page.getByRole("button", { name: "Atlas", exact: true });
     await expect(tray).toContainText("21 runs stalled");
@@ -2217,7 +2225,7 @@ for (const scheme of ["light", "dark"] as const) {
     // today", next event) moved it 826↔827 px in the 00:00–06:00Z window even with the browser clock pinned.
     await page.route(/\/api\/home(?:\?.*)?$/, (route) => route.fulfill({ json: homeVisual }));
     await page.route(/\/api\/home\/pulse(?:\?.*)?$/, (route) => route.fulfill({ json: homePulseVisual }));
-    await page.goto("/home");
+    await page.goto("/home?view=list");
     await page.evaluate(() => document.getElementById("vis-hide-chores")?.remove());
     await page.evaluate((s) => document.documentElement.setAttribute("data-theme", s), scheme);
     const section = page.getByTestId("today-chores");
@@ -2550,7 +2558,9 @@ for (const scheme of ["light", "dark"] as const) {
         await page.route(/\/api\/home(?:\?.*)?$/, (route) => route.fulfill({ json: homeVisual }));
         await page.route("**/api/home/pulse", (route) => route.fulfill({ json: homePulseVisual }));
       }
-      await page.goto(surface === "schedules" ? "/settings/agents#schedules" : "/home");
+      // The ranked list view: its data is all stubbed above, so the card is the same on every run (the brief view
+      // around it reads live data the other specs change).
+      await page.goto(surface === "schedules" ? "/settings/agents#schedules" : "/home?view=list");
       const pane = surface === "schedules" ? page.locator("#schedules") : page.locator("main").getByTestId("while-away").first();
       await expect(pane.getByText("Lantern morning check", { exact: true })).toBeVisible();
       const overlays = await page.addStyleTag({

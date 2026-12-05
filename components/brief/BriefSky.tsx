@@ -5,7 +5,8 @@ import { Button, ButtonLink, Hotspot, KSpinner } from "@/components/ui";
 import { GearIcon, RetryIcon, WandIcon } from "@/components/icons";
 import { localMinutes } from "@/lib/time";
 import type { BriefScheduleEvent, BriefView as View } from "@/lib/brief";
-import { allPicks, arcT, arcY, clusterArc, DAY_END, DAY_START, greetingOf, nextEvent, nowLine, useSky } from "./sky";
+import { weatherLine, type Outside } from "@/lib/outside";
+import { allPicks, arcT, arcY, clusterArc, DAY_END, DAY_START, greetingOf, nextEvent, nowLine, sunsetLine, useSky } from "./sky";
 import { SkyKey, SkyMarks, useSkyMarks } from "./SkyMarks";
 import type { BriefActions } from "./useBrief";
 
@@ -38,7 +39,21 @@ function useSize(ref: RefObject<HTMLElement | null>) {
 
 const SUN = "sun";
 
-function Arc({ minutes, now, events, timezone, live }: { minutes: number; now: number; events: BriefScheduleEvent[]; timezone: string; live: string[] }) {
+function Arc({
+  minutes,
+  now,
+  events,
+  timezone,
+  live,
+  outside,
+}: {
+  minutes: number;
+  now: number;
+  events: BriefScheduleEvent[];
+  timezone: string;
+  live: string[];
+  outside?: Outside;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const size = useSize(ref);
   const t = arcT(minutes);
@@ -68,14 +83,20 @@ function Arc({ minutes, now, events, timezone, live }: { minutes: number; now: n
       {x.e.calendar ? <p className="sky-pop-d">{x.e.calendar}</p> : null}
     </div>
   );
+  const weather = outside?.weather ? weatherLine(outside.weather) : null;
+  const sunset = sunsetLine(outside, now, timezone);
+  // The weather leads the "right now" line too: in the sun's card it is the title, not repeated under it.
+  const rest = weather ? live.filter((l) => l !== weather) : live;
   const nowPop = (
     <div className="sky-pop" key={SUN}>
       <p className="sky-pop-kind">
         <span>Now</span>
         <span>{clock(now, timezone)}</span>
       </p>
-      {live.length ? (
-        live.map((l) => (
+      {weather ? <p className="sky-pop-t">{weather}</p> : null}
+      {sunset ? <p className="sky-pop-d">{sunset}</p> : null}
+      {rest.length ? (
+        rest.map((l) => (
           <p key={l} className="sky-pop-d">
             {l}
           </p>
@@ -110,7 +131,7 @@ function Arc({ minutes, now, events, timezone, live }: { minutes: number; now: n
         ));
         const more = sun ? evs.length : evs.length - 1;
         const label = sun
-          ? `Now, ${clock(now, timezone)}${evs.length ? `, and ${evs.length === 1 ? "1 event" : `${evs.length} events`} around now` : ""}`
+          ? `Now, ${clock(now, timezone)}${weather ? `, ${weather}` : ""}${sunset ? `, ${sunset.toLowerCase()}` : ""}${evs.length ? `, and ${evs.length === 1 ? "1 event" : `${evs.length} events`} around now` : ""}`
           : `${anchor!.when}: ${anchor!.e.title}${more ? `, and ${more} more` : ""}`;
         return [
           ...rest,
@@ -209,7 +230,7 @@ export function BriefSky({ view, actions, canBuild, onImprove }: { view: View; a
         </header>
 
         {minutes !== null && now !== null ? (
-          <Arc minutes={minutes} now={now} events={view.day?.events ?? []} timezone={view.timezone} live={live} />
+          <Arc minutes={minutes} now={now} events={view.day?.events ?? []} timezone={view.timezone} live={live} outside={view.outside} />
         ) : (
           <div className="brief-arc" aria-hidden="true" />
         )}

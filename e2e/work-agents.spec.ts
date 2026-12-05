@@ -21,7 +21,7 @@ async function make(page: Page, body: Record<string, unknown>, patch?: Record<st
 
 test("item Work list: a linked conversation's run is one row in the shared state words, and follows the runs", async ({ page }) => {
   const nonce = Date.now().toString(36);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const area = await make(page, { kind: "area", title: `Plover quay ${nonce}` });
   const id = await make(page, { kind: "thread", title: `Curlew relay ${nonce}`, parentId: area });
   const at = new Date(Date.now() - 5 * 60_000).toISOString();
@@ -78,7 +78,7 @@ test("item Work list: a linked conversation's run is one row in the shared state
 test("coordinator pane: Catch me up composes the prompt but sends nothing until Send; Undo withdraws the post offer (#167)", async ({ page }) => {
   test.setTimeout(90_000);
   const nonce = `c${Date.now().toString(36)}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const area = await make(page, { kind: "area", title: `Dunlin shoal ${nonce}` });
   const item = await make(
     page,

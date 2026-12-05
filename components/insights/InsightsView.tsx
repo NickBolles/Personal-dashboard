@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { Button, Checkbox, EmptyState, ErrorNote, Kpi, Page, Skeleton, Toast } from "@/components/ui";
+import { Button, Checkbox, EmptyState, ErrorNote, Kpi, Page, Pill, Skeleton, Toast } from "@/components/ui";
+import { formatDueWhen } from "@/components/actions/format";
 import { SparkleIcon } from "@/components/icons";
 import { INSIGHT_KIND_LABEL, type InsightView, type InsightWeek } from "@/lib/insights";
-import { useInsightActions, useInsightWeek, useInsights, type InsightActions } from "./useInsights";
+import type { InsightAhead } from "@/lib/insights-ahead";
+import { useInsightActions, useInsightAhead, useInsightWeek, useInsights, type InsightActions } from "./useInsights";
 import { Commitments, LifeBalance } from "./LifeBalance";
 import "./insights.css";
 
@@ -16,8 +18,8 @@ const day = (d: string, opts: Intl.DateTimeFormatOptions) => new Date(`${d}T12:0
 
 /**
  * The Insights page (docs/insights.md): this week in four numbers, the insights waiting as a stack to
- * archive, put off or act on, life balance and commitments (docs/values.md), and the week's tasks, workouts
- * and check-ins underneath.
+ * archive, put off or act on, life balance and commitments (docs/values.md), focus and what is up next, and the
+ * week's tasks, workouts and check-ins underneath.
  */
 export function InsightsView() {
   const list = useInsights();
@@ -53,6 +55,7 @@ export function InsightsView() {
 
         <LifeBalance />
         <Commitments />
+        <Ahead />
 
         {w ? <WeekCharts week={w} /> : null}
 
@@ -244,6 +247,131 @@ function Bars({ label, rows, unit }: { label: string; rows: { key: string; name:
         </li>
       ))}
     </ul>
+  );
+}
+
+const hours = (h: number) => `${h}h`;
+
+/** Focus (unbroken time on the calendar this week) and Up next (Ready tasks and what is coming with a time). */
+function Ahead() {
+  const q = useInsightAhead();
+  if (q.error && !q.data)
+    return (
+      <section aria-labelledby="ins-focus-h" className="ins-sec">
+        <h2 className="ins-h" id="ins-focus-h">
+          Focus
+        </h2>
+        <ErrorNote error={q.error} retry={() => q.refetch()} />
+      </section>
+    );
+  if (!q.data) return <Skeleton h={140} />;
+  return (
+    <>
+      <Focus focus={q.data.focus} />
+      <UpNext next={q.data.upNext} />
+    </>
+  );
+}
+
+function focusSummary(f: NonNullable<InsightAhead["focus"]>): string {
+  if (!f.mornings.of) return "Nothing to measure yet this week: Atlas has no calendar for the days so far.";
+  return [
+    f.hours ? `${hours(f.hours)} in stretches of 90 minutes or more between 8 and 6.` : "No stretch of 90 minutes or more between 8 and 6 yet.",
+    `Mornings clear before 10: ${f.mornings.clear} of ${f.mornings.of}.`,
+    f.uncounted ? `${f.uncounted === 1 ? "One day" : `${f.uncounted} days`} before Atlas had your calendar ${f.uncounted === 1 ? "is" : "are"} left out.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function Focus({ focus }: { focus: InsightAhead["focus"] }) {
+  return (
+    <section aria-labelledby="ins-focus-h" className="ins-sec" data-testid="ins-focus">
+      <div className="ins-h-row">
+        <h2 className="ins-h" id="ins-focus-h">
+          Focus
+        </h2>
+        <span className="ins-h-meta">Unbroken time, hours</span>
+      </div>
+      {focus ? (
+        <>
+          <Bars
+            label="Unbroken hours each working day this week"
+            unit="hours"
+            rows={focus.byDay.map((d) => ({ key: d.date, name: d.label, value: d.hours }))}
+          />
+          <p className="ins-muted ins-after">{focusSummary(focus)}</p>
+          {focus.blocks.length ? (
+            <div className="ins-chips" role="group" aria-label="Time booked as focus, by life area">
+              {focus.blocks.map((b) => (
+                <Pill key={b.area}>
+                  {b.area} {hours(b.hours)}
+                </Pill>
+              ))}
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <p className="ins-muted">Focus comes from your calendar, and Atlas doesn’t see one yet.</p>
+      )}
+    </section>
+  );
+}
+
+function UpNext({ next }: { next: InsightAhead["upNext"] }) {
+  const { ready, coming } = next;
+  return (
+    <section aria-labelledby="ins-next-h" className="ins-sec" data-testid="ins-next">
+      <h2 className="ins-h" id="ins-next-h">
+        Up next
+      </h2>
+      <div className="ins-next">
+        {ready ? (
+          <div>
+            <h3 className="ins-sub">Ready to start{ready.total > ready.items.length ? <span className="ins-h-meta"> {ready.total} in all</span> : null}</h3>
+            {ready.items.length ? (
+              <ul className="ins-list">
+                {ready.items.map((t) => (
+                  <li key={t.id}>
+                    <Link href={t.href}>{t.title}</Link>
+                    <span className="ins-bar-sub">
+                      {[t.area, t.targetDate ? formatDueWhen({ dueAt: `${t.targetDate}T12:00:00Z`, dueIsDate: true, dueTimezone: "UTC" }) : null]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="ins-muted">Nothing is in Ready. Steps you add from a card above land here.</p>
+            )}
+          </div>
+        ) : null}
+        <div>
+          <h3 className="ins-sub">Coming up</h3>
+          {coming.length ? (
+            <ul className="ins-list">
+              {coming.map((c) => (
+                <li key={c.id} data-kind={c.kind}>
+                  {c.href ? (
+                    <Link href={c.href} target={c.external ? "_blank" : undefined} rel={c.external ? "noreferrer" : undefined}>
+                      {c.title}
+                    </Link>
+                  ) : (
+                    <span>{c.title}</span>
+                  )}
+                  <span className="ins-bar-sub" data-dynamic>
+                    {[formatDueWhen({ dueAt: c.at, dueIsDate: c.allDay }), c.source].filter(Boolean).join(" · ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="ins-muted">Nothing with a date or time in the next week.</p>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 

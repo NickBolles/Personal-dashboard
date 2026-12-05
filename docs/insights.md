@@ -41,6 +41,8 @@ Needs `brief.use`; in the navigation as Insights.
 - **This week** (Monday to today, local): four numbers. Done (with how many were added), workouts, nightly check-ins out of the days so far, and insights acted on out of those raised this week.
 - **Life balance** and **Commitments** (docs/values.md): where your time went against what you value, and this week's commitments with their ticks.
 - **For you:** the waiting insights as a stack, one card at a time. Drag the card left past 90px (or press Archive, or the left arrow with the card focused) to archive, right (Later, or the right arrow) to see it tomorrow. An idea's steps are checkboxes; "Add 2 to Ready" turns the picked ones into tasks.
+- **Focus** (`lib/insights-ahead.ts`): unbroken time on the calendar this week, Monday to Friday, in hours. A working day's time between 8 and 6 that no event covers, in stretches of 90 minutes or more, counts; events titled as focus time ("Focus", "Deep work", "Heads down", "No meetings") protect time instead of breaking it, and are listed by life area (the values' calendars and keywords). Also: mornings with nothing before 10, out of the working days so far. Read from the time recorded for Life balance plus the cached calendars (the rest of today); days still to come are empty. With no calendar it says so. It measures room for deep work, not what was done in it.
+- **Up next:** the Ready queue (nearest target date first, then the queue's order; the first five and how many in all, with `work.use`) and what is coming with a time over the next week (open dated to-dos and chores from Home's sources, and timed calendar events), soonest first.
 - **Finished by day**, **Done and added, last 4 weeks**, **Open by area** (open tasks per area), **Workouts** per week (only with `workouts.use`) and **From your check-ins** (the nightly journal, only with `daily_compass.use`).
 - Tasks count only settled work that is not under an archived area.
 
@@ -57,8 +59,9 @@ All routes need `brief.use`, go through `api()` and only touch the caller's own 
 | `GET /api/insights?status=` | `open` (default: waiting, including Later ones due today) or `all` (30 days) |
 | `POST /api/insights/:id`    | `{action: archive, later, act or reopen, steps?}`                            |
 | `GET /api/insights/week`    | this week's numbers and the charts on the Insights page                      |
+| `GET /api/insights/ahead`   | Focus (unbroken calendar time this week) and Up next                         |
 
 ## Not yet
 
-- Deep focus time: nothing records it yet, so the page shows tasks finished by day instead.
+- Focus reads the calendar only; time actually spent on deep work (a timer, check-ins) isn't recorded yet.
 - Android does not show Insights yet.

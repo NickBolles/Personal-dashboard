@@ -47,7 +47,7 @@ test.afterEach(async ({ page }) => {
   await api(page, "put", "/api/settings/ai", { enabled: false });
 });
 
-test("with AI off the brief is built from Home priorities, and Home shows no brief card", async ({ page }) => {
+test("with AI off the brief is built from Home priorities, and it is Home", async ({ page }) => {
   await page.goto("/brief");
   const brief = page.getByTestId("brief");
   await expect(brief.getByText("Built from your Home priorities")).toBeVisible();
@@ -82,9 +82,14 @@ test("with AI off the brief is built from Home priorities, and Home shows no bri
     for (const id of dates) await api(page, "delete", `/api/home/milestones/${encodeURIComponent(id)}`);
   }
 
+  // Home is the dashboard for everyone who has the brief, AI or not; the list is one tap away and leads back.
   await page.goto("/home");
+  await expect(page.getByTestId("brief").getByText("Built from your Home priorities")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await page.getByRole("link", { name: "List view" }).click();
+  await expect(page).toHaveURL(/\/home\?view=list$/);
   await expect(page.getByRole("heading", { name: "Now" })).toBeVisible();
-  await expect(page.getByTestId("home-brief")).toHaveCount(0);
+  await expect(page.getByTestId("home-brief")).toBeVisible();
 });
 
 test("turn it on, read it, correct it, and keep what Atlas noticed", async ({ page }) => {
@@ -130,7 +135,11 @@ test("turn it on, read it, correct it, and keep what Atlas noticed", async ({ pa
   // Wait for the save before reloading: a reload cancels a request still in flight and the tick would be lost.
   await Promise.all([page.waitForResponse((r) => r.url().includes("/api/brief/steps") && r.ok()), step.check()]);
   await page.reload();
-  await callout.getByRole("button", { name: /^1 of 3 done/ }).click();
+  // A tap before the page hydrates does not unfold the steps: tap again until they show.
+  await expect(async () => {
+    if (!(await step.isVisible())) await callout.getByRole("button", { name: /^1 of 3 done/ }).click();
+    await expect(step).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(step).toBeChecked();
   await step.uncheck();
   await expect(step).not.toBeChecked();

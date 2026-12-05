@@ -3,7 +3,8 @@ import { z } from "zod";
 import { api } from "@/server/http/api";
 import { startRun } from "@/server/assistant";
 import { getPreferences } from "@/server/settings";
-import { buildContext, CONTEXT_SOURCES, contextAllowed } from "@/server/context";
+import { buildContext, contextAllowed } from "@/server/context";
+import { contextSourcesSchema } from "@/lib/work";
 import { areaDefaultsFor, resolveReferences } from "@/server/references";
 import { parseReferences } from "@/lib/references";
 import { resolveContextRefs } from "@/server/smart/context";
@@ -27,7 +28,7 @@ const schema = z.object({
   provider: z.string().max(100).optional(),
   context: z.string().max(4000).optional(),
   /** attach a server-built snapshot of these sources ("Ask about Skylight") */
-  contextSources: z.array(z.enum(CONTEXT_SOURCES)).max(CONTEXT_SOURCES.length).optional(),
+  contextSources: contextSourcesSchema.optional(),
   /** renderers this client has (web: ["jarvis-ui@1"]); smart-reply instructions are added only when declared */
   capabilities: z.array(z.string().max(40)).max(8).optional(),
   /** draft attachments uploaded to /files for this conversation */

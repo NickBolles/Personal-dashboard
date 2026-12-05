@@ -55,7 +55,7 @@ test.afterEach(async ({ page }) => {
 test("MCP-raised decisions: tray → answer in 2 taps with Undo; risk-flagged needs Confirm", async ({ page }, info) => {
   const desktop = info.project.name === "desktop";
   const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   const a = await appPost(page, "/api/work/items", { kind: "area", title: `Quillwort bench ${nonce}` });
   expect(a.ok(), await a.text()).toBeTruthy();
   areaId = ((await a.json()) as { item: { id: string } }).item.id;
@@ -85,7 +85,7 @@ test("MCP-raised decisions: tray → answer in 2 taps with Undo; risk-flagged ne
   })) as { ref: string };
   expect(low.ref).toMatch(/^D-\d+$/);
 
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   // Open Tasks (tray → tab on phones, the rail tab on desktop). The task that asked is one row; its first question,
   // with two short choices, is answered from the row in one tap.
   const scope = await openTasks(page, desktop);

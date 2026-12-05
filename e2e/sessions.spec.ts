@@ -22,6 +22,31 @@ async function mcpCall(page: Page, token: string, name: string, args: Record<str
   return body.result.structuredContent;
 }
 
+/**
+ * Atlas's thread for this spec: a real conversation on the mock Hermes, named Atlas's by stubbing only which one it is.
+ * Each worker's data has no Atlas area of its own, and without one the panel has no composer for Steer or Revise to fill.
+ */
+async function withAtlas(page: Page, nonce: string) {
+  const created = await appPost(page, "/api/hermes/sessions", { title: `Joinery Atlas ${nonce}` });
+  expect(created.ok(), await created.text()).toBeTruthy();
+  const sid = ((await created.json()) as { id: string }).id;
+  await page.route("**/api/work/coordinator/global", (route) =>
+    route.fulfill({
+      json: {
+        area: { id: "portfolio", title: "Portfolio" },
+        scope: "global",
+        agent: { requested: "chiefofstaff", profile: "chiefofstaff", routed: true, reason: "routed" },
+        sessionId: sid,
+        sessionTitle: "Atlas",
+        pinned: true,
+        excluded: false,
+        prompt: null,
+        lastRunAt: null,
+      },
+    }),
+  );
+}
+
 let areaId: string | null = null;
 let minted: Minted | null = null;
 test.afterEach(async ({ page }) => {
@@ -70,6 +95,7 @@ async function seed(page: Page, nonce: string, pr: number) {
 
 test("Sessions sheet groups an area's sessions; a row opens its view, where Steer fills Atlas's composer", async ({ page }, info) => {
   const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
+  await withAtlas(page, nonce);
   const { itemId, waits, runs, done } = await seed(page, nonce, (Date.now() % 900_000) + 1000 + info.retry);
 
   await page.goto(`/areas?item=${itemId}`);
@@ -97,13 +123,14 @@ test("Sessions sheet groups an area's sessions; a row opens its view, where Stee
   await expect(head).toContainText(`Mitre the frame ${nonce}`);
   await expect(head).toContainText("Running");
   await expect(head.getByRole("link", { name: `Dovetail jig ${nonce}` })).toBeVisible();
-  await page.getByRole("button", { name: `Steer Mitre the frame ${nonce}`, exact: true }).click();
+  await page.getByRole("button", { name: `Steer ${runs.ref}`, exact: true }).click();
   await expect(page.getByTestId("gc-scope")).toContainText(`Mitre the frame ${nonce}`);
 });
 
 test("Make shelves a run's PR by itself; the artifact view marks it Draft with Undo, and Revise fills Atlas's composer", async ({ page }, info) => {
   const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
   const pr = (Date.now() % 900_000) + 1000 + info.retry;
+  await withAtlas(page, nonce);
   const { done } = await seed(page, nonce, pr);
 
   await page.goto("/make");

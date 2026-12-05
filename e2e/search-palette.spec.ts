@@ -16,7 +16,7 @@ async function newChat(page: Page, title: string) {
 test("palette: typing part of a chat title finds it under Chats & notes and opens it", async ({ page }) => {
   const nonce = Date.now().toString(36);
   const id = await newChat(page, `Lecture jotting ${nonce}`);
-  await page.goto("/home");
+  await page.goto("/home?view=list");
   await page.getByRole("heading", { name: "Now" }).waitFor();
   const box = page.getByRole("combobox", { name: "Search Atlas" });
   await expect(async () => {
