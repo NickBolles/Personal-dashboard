@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { taskDetail, taskState, shortAge, type TaskFacts, type TaskRunFact } from "./task-state";
+import { PLAN_MARK, PLAN_STATES, PLAN_WORD, planState, taskDetail, taskState, shortAge, type TaskFacts, type TaskRunFact } from "./task-state";
 
 const NOW = Date.parse("2026-11-21T14:30:00Z");
 const ago = (min: number) => new Date(NOW - min * 60_000).toISOString();
@@ -96,5 +96,38 @@ describe("one state per task", () => {
   it("ages are short", () => {
     expect([ago(0.5), ago(6), ago(125), ago(11 * 24 * 60)].map((at) => shortAge(at, NOW))).toEqual(["now", "6m", "2h", "11d"]);
     expect(shortAge(null, NOW)).toBe("");
+  });
+});
+
+describe("planState: the plan's eight words over the one rule", () => {
+  const at = "2026-12-01T10:00:00.000Z";
+  const facts = { status: "ready" as const, createdAt: at, updatedAt: at };
+  const run = (over: Partial<TaskRunFact>): TaskRunFact => ({ state: "running", stalled: false, startedAt: at, updatedAt: at, ...over });
+  const plan = (f: TaskFacts) => planState(taskState(f), f.status);
+
+  it("covers all eight states", () => {
+    const seen = new Set([
+      plan({ ...facts, status: "captured" }),
+      plan(facts),
+      plan({ ...facts, runs: [run({})] }),
+      plan({ ...facts, questions: [{ question: "Which one?", askedAt: at }] }),
+      plan({ ...facts, runs: [run({ state: "done" })] }),
+      plan({ ...facts, status: "on_hold" }),
+      plan({ ...facts, runs: [run({ state: "failed" })] }),
+      plan({ ...facts, status: "settled" }),
+    ]);
+    expect([...seen].sort()).toEqual([...PLAN_STATES].sort());
+  });
+
+  it("reads a run that says what it waits for as Waiting, and a silent one as Stopped", () => {
+    expect(plan({ ...facts, runs: [run({ stalled: true, waitsFor: "Gmail connected" })] })).toBe("waiting");
+    expect(plan({ ...facts, runs: [run({ stalled: true })] })).toBe("stopped");
+  });
+
+  it("has a word and a mark for every state", () => {
+    for (const s of PLAN_STATES) {
+      expect(PLAN_WORD[s]).toBeTruthy();
+      expect(PLAN_MARK[s]).toBeTruthy();
+    }
   });
 });
