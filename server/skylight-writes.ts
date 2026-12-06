@@ -5,8 +5,9 @@ import { newId } from "@/server/crypto";
 import { HttpError } from "@/server/http/errors";
 import { processSingleton } from "@/server/singleton";
 import { currentVia } from "@/server/work/actor";
-import { describeSkylightWrite, inverseOf, skylightWriteOp, type SkylightWriteOp } from "@/lib/skylight-write";
-import { runSkylightWrite } from "@/integrations/skylight/write";
+import { audit } from "@/server/audit";
+import { describeSkylightWrite, doneLabel, inverseOf, skylightWriteOp, type SkylightWriteOp, type SkylightWriteResult } from "@/lib/skylight-write";
+import { assertSkylightWritable, runSkylightWrite } from "@/integrations/skylight/write";
 
 export function skylightWriteTarget(op: SkylightWriteOp, created: { itemId?: string; eventId?: string } = {}) {
   if ("choreId" in op) return op.choreId;
@@ -61,5 +62,31 @@ export async function undoWrite(id: string, user: { id: string }, opts = { corre
     });
   } finally {
     locks.delete(id);
+  }
+}
+
+/**
+ * One confirmed Skylight write, end to end: writable check, the upstream call (rate limited, serialized), the
+ * skylight_writes row with its inverse (Undo), the `skylight.write` audit row (with Skylight's own reason on
+ * failure) and a snapshot refresh. Shared by POST /api/skylight/write and the unified tasks layer (server/tasks).
+ */
+export async function performSkylightWrite(op: SkylightWriteOp, user: { id: string }, correlationId: string): Promise<SkylightWriteResult> {
+  let target = skylightWriteTarget(op);
+  try {
+    assertSkylightWritable();
+    const result = await runSkylightWrite(op, user, { correlationId });
+    target = skylightWriteTarget(op, result.created);
+    const row = recordWrite(op, user, result.created);
+    audit({ actor: user.id, action: "skylight.write", source: "skylight", sourceRecord: target, result: "ok", correlationId });
+    const { refreshSource } = await import("@/server/sources");
+    await refreshSource("skylight").catch(() => undefined);
+    return { ok: true, message: doneLabel(op), writeId: row.id, undoable: row.inverse != null };
+  } catch (err) {
+    // Keep why it failed (op + error code + Skylight's own short reason) so a failed write can be diagnosed later.
+    const e = err as { code?: unknown; detail?: unknown };
+    const detail: Record<string, unknown> = { op: op.op, ...(typeof e.code === "string" ? { code: e.code } : {}) };
+    if (e.detail && typeof e.detail === "object") Object.assign(detail, e.detail);
+    audit({ actor: user.id, action: "skylight.write", source: "skylight", sourceRecord: target, result: "error", correlationId, detail });
+    throw err;
   }
 }

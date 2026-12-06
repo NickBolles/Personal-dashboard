@@ -10,7 +10,17 @@ import { TOOLS, TOOL_BY_NAME } from "./tools";
 import { activeScheduledRunFor } from "@/server/agents/schedules";
 
 /** Tools that write directly (not proposals/decisions/run bookkeeping): off while the profile's scheduled run is active. */
-export const SCHEDULED_GUARDED = new Set(["jarvis_create_item", "jarvis_update_item", "jarvis_add_note", "jarvis_link", "jarvis_file_conversation"]);
+export const SCHEDULED_GUARDED = new Set([
+  "jarvis_create_item",
+  "jarvis_update_item",
+  "jarvis_add_note",
+  "jarvis_link",
+  "jarvis_file_conversation",
+  "jarvis_tasks_create",
+  "jarvis_tasks_update",
+  "jarvis_tasks_complete",
+  "jarvis_tasks_undo",
+]);
 
 /**
  * Atlas MCP server (streamable HTTP, JSON responses; docs/agent-tools.md). Stateless: every POST
@@ -70,7 +80,7 @@ export async function handleMcp(agent: AgentPrincipal, raw: unknown, correlation
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "jarvis", version: "1.0.0" },
         instructions:
-          "Atlas work items for the owner. Writes are attributed to you, logged and undoable. You can't settle, archive, move, split, merge or delete — propose those with jarvis_request_change. AI-excluded subtrees are hidden. Never include credentials, tokens or full account numbers.",
+          "Atlas work items for the owner. Writes are attributed to you, logged and undoable. You can't settle, archive, move, split, merge or delete — propose those with jarvis_request_change. AI-excluded subtrees are hidden. Household to-dos and chores (Skylight, Home Assistant to-do lists incl. Google Tasks, Atlas to-dos) are the jarvis_tasks_* tools when the token has todos.read / todos.write: use them instead of calling Skylight or Home Assistant directly. Never include credentials, tokens or full account numbers.",
       });
     }
     case "ping":
