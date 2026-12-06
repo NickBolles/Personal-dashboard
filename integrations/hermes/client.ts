@@ -224,6 +224,26 @@ export const HermesExecutionClient = {
       { path: `/v1/runs/${encodeURIComponent(runId)}/stop`, method: "POST", signal },
       z.object({ run_id: z.string().optional(), status: z.string() }).passthrough(),
     ),
+  /** Delegated responses are single-attempt, authority-only. Never use the busy retry wrapper. */
+  approveBound: async (
+    c: HermesConn,
+    runId: string,
+    body: { choice: "once" | "deny"; request_id: string; execution_generation: number },
+    // Required synchronous guard: no await or further queue between authorization/claim and fetch.
+    beforeDispatch: () => undefined,
+  ) => {
+    const slot = await acquireHermesSlot("interactive");
+    try {
+      beforeDispatch();
+      return await callOnce(
+        c,
+        { path: `/v1/runs/${encodeURIComponent(runId)}/approval`, method: "POST", body },
+        z.object({ status: z.enum(["resolved", "already_resolved"]), prompt_id: z.string() }),
+      );
+    } finally {
+      slot.release();
+    }
+  },
   approve: (c: HermesConn, runId: string, body: HermesApprovalBody) =>
     call(
       c,

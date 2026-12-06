@@ -27,6 +27,7 @@ import { DECISION_STATES, raiseSchema } from "@/lib/cw-decisions";
 import { findDecision, listDecisionRows, raiseDecision, withdrawDecision } from "@/server/work/decision-store";
 import { RUN_TOOLS } from "./run-tools";
 import { TASK_TOOLS } from "./task-tools";
+import { APPROVAL_TOOLS } from "./approval-tools";
 import { lockSchema, pipelineSchema, runRef } from "@/lib/cw-runs";
 import { ensureRunSeqs, recordRunTransition, resolveRun, runIdentifier } from "@/server/work/run-events";
 
@@ -153,6 +154,7 @@ function resolveRunId(userId: string, ref: string): string {
 // --- tools ----------------------------------------------------------------------------------
 
 export const TOOLS: ToolDef[] = [
+  ...APPROVAL_TOOLS,
   tool({
     name: "jarvis_add_quick_action",
     description: "Propose a saved coordinator prompt. Never activates or sends it; the owner must tap Add. AI-excluded areas are refused.",
