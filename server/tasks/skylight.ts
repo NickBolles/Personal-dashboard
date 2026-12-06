@@ -23,7 +23,14 @@ const FRESH_MS = 5 * 60_000;
 const inflight = processSingleton("tasks_skylight_refresh", () => ({ p: null as Promise<unknown> | null }));
 
 type SkyList = { id: string; label: string; kind?: string };
-type SkyExtra = { lists?: SkyList[]; listItems?: NextAction[]; members?: { id: string; name: string }[]; mine?: string[]; writable?: boolean };
+type SkyExtra = {
+  lists?: SkyList[];
+  listItems?: NextAction[];
+  members?: { id: string; name: string }[];
+  mine?: string[];
+  writable?: boolean;
+  health?: { ok?: boolean; failed?: string[] };
+};
 
 async function snapshot(opts: { fresh?: boolean } = {}) {
   const { cachedSource, refreshSource } = await import("@/server/sources");
@@ -35,7 +42,14 @@ async function snapshot(opts: { fresh?: boolean } = {}) {
     r = cachedSource("skylight");
   }
   if (!r.data) throw new HttpError(503, "unavailable", r.status.error ? `Skylight isn't readable right now: ${r.status.error}` : "Skylight has no data yet");
-  return { data: r.data, asOf: r.status.fetchedAt, extra: (r.data.extra ?? {}) as SkyExtra };
+  const extra = (r.data.extra ?? {}) as SkyExtra;
+  // A failed refresh keeps the last snapshot (state error/unauthorized), and a partial read names what failed:
+  // both are reported in `sources` so an agent doesn't take a missing task for a missing one upstream.
+  const problems = [
+    ...(r.status.state === "error" || r.status.state === "unauthorized" ? [`last sync failed (${(r.status.error ?? r.status.state).slice(0, 120)})`] : []),
+    ...(extra.health?.failed ?? []).map((f) => `Skylight ${f}`),
+  ];
+  return { data: r.data, asOf: r.status.fetchedAt, extra, problems };
 }
 
 function writeState(user: TaskUser): { ok: boolean; reason?: string } {
@@ -141,7 +155,7 @@ export const skylightTasks: TaskProviderAdapter = {
   },
 
   async read(_ctx, { listId, includeDone }) {
-    const { data, extra, asOf } = await snapshot();
+    const { data, extra, asOf, problems } = await snapshot();
     const out: UnifiedTask[] = [];
     if (!listId || listId === CHORES)
       for (const a of data.actions) {
@@ -155,7 +169,7 @@ export const skylightTasks: TaskProviderAdapter = {
       const t = toTask(a, a.skylight.listId, names.get(a.skylight.listId) ?? a.skylight.listLabel);
       if (t && (includeDone || t.status === "open")) out.push(t);
     }
-    return { tasks: out, asOf };
+    return { tasks: out, asOf, ...(problems.length ? { failed: problems } : {}) };
   },
 
   async create(ctx, list, input) {

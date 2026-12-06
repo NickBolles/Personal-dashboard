@@ -24,11 +24,27 @@ type CachedList = { entity: string; name: string; open?: number; features: numbe
 const cache = processSingleton("tasks_ha_cache", () => ({
   lists: null as { at: number; lists: CachedList[] } | null,
   items: new Map<string, { at: number; items: HaItem[] }>(),
+  /** Per-list write queue: a create identifies its new item by before/after uids, so writes to one list run one at a time. */
+  tails: new Map<string, Promise<unknown>>(),
 }));
+
+function serial<T>(entity: string, fn: () => Promise<T>): Promise<T> {
+  const run = (cache.tails.get(entity) ?? Promise.resolve()).then(fn, fn);
+  const tail = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  cache.tails.set(entity, tail);
+  void tail.then(() => {
+    if (cache.tails.get(entity) === tail) cache.tails.delete(entity);
+  });
+  return run;
+}
 
 export function __resetHaTaskCache() {
   cache.lists = null;
   cache.items.clear();
+  cache.tails.clear();
 }
 
 function capsFor(features: number): TaskCapabilities {
@@ -162,18 +178,20 @@ async function update(ctx: TaskCtx, entity: string, listName: string, uid: strin
   reserveTaskWrite(ctx.user.id);
   const target = taskId("home_assistant", entity, uid);
   const op = set.status && Object.keys(set).length === 1 ? (set.status === "completed" ? "ha.complete" : "ha.reopen") : "ha.update";
-  return guarded(ctx, target, op, async () => {
-    const conn = haConn();
-    const before = (await items(conn, entity, true)).find((i) => i.uid === uid);
-    if (!before) throw new HttpError(404, "not_found", "No Home Assistant to-do with that id (refresh with jarvis_tasks_search)");
-    await callUpdate(conn, entity, uid, set);
-    const after = await readback(conn, entity, uid, set);
-    const logged: LoggedOp = { op: "ha.update", entity, uid, set };
-    const inverse: LoggedOp = { op: "ha.update", entity, uid, set: fieldsOf(before, set) };
-    const row = recordTaskWrite(ctx.user, "home_assistant", target, label, logged, inverse);
-    await afterWrite(entity);
-    return { ok: true, message: label, task: toTask(entity, listName, after), undoId: `task:${row.id}` };
-  });
+  return guarded(ctx, target, op, () =>
+    serial(entity, async () => {
+      const conn = haConn();
+      const before = (await items(conn, entity, true)).find((i) => i.uid === uid);
+      if (!before) throw new HttpError(404, "not_found", "No Home Assistant to-do with that id (refresh with jarvis_tasks_search)");
+      await callUpdate(conn, entity, uid, set);
+      const after = await readback(conn, entity, uid, set);
+      const logged: LoggedOp = { op: "ha.update", entity, uid, set };
+      const inverse: LoggedOp = { op: "ha.update", entity, uid, set: fieldsOf(before, set) };
+      const row = recordTaskWrite(ctx.user, "home_assistant", target, label, logged, inverse);
+      await afterWrite(entity);
+      return { ok: true, message: label, task: toTask(entity, listName, after), undoId: `task:${row.id}` };
+    }),
+  );
 }
 
 async function listOf(entity: string): Promise<CachedList> {
@@ -235,25 +253,27 @@ export const homeAssistantTasks: TaskProviderAdapter = {
     reserveTaskWrite(ctx.user.id);
     const entity = list.listId;
     const label = `Add “${input.title}” to ${list.name}`;
-    return guarded(ctx, taskListId("home_assistant", entity), "ha.add", async () => {
-      const conn = haConn();
-      const before = new Set((await items(conn, entity, true)).map((i) => i.uid));
-      await HomeAssistantClient.callService(conn, "todo", "add_item", {
-        entity_id: entity,
-        item: input.title,
-        ...(input.notes ? { description: input.notes } : {}),
-        ...dueField(input.due),
-      });
-      const created = (await items(conn, entity, true)).filter((i) => !before.has(i.uid) && i.summary === input.title);
-      if (created.length !== 1) throw new UpstreamError("Home Assistant", "bad_response", "Home Assistant did not confirm the new item");
-      const it = created[0]!;
-      const target = taskId("home_assistant", entity, it.uid);
-      const caps = (await listOf(entity)).features;
-      const inverse: LoggedOp | null = caps & FEAT.delete || !caps ? { op: "ha.remove", entity, uid: it.uid, summary: it.summary } : null;
-      const row = recordTaskWrite(ctx.user, "home_assistant", target, label, { op: "ha.add", entity, summary: input.title }, inverse);
-      await afterWrite(entity);
-      return { ok: true, message: `Added to ${list.name}`, task: toTask(entity, list.name, it), ...(inverse ? { undoId: `task:${row.id}` } : {}) };
-    });
+    return guarded(ctx, taskListId("home_assistant", entity), "ha.add", () =>
+      serial(entity, async () => {
+        const conn = haConn();
+        const before = new Set((await items(conn, entity, true)).map((i) => i.uid));
+        await HomeAssistantClient.callService(conn, "todo", "add_item", {
+          entity_id: entity,
+          item: input.title,
+          ...(input.notes ? { description: input.notes } : {}),
+          ...dueField(input.due),
+        });
+        const created = (await items(conn, entity, true)).filter((i) => !before.has(i.uid) && i.summary === input.title);
+        if (created.length !== 1) throw new UpstreamError("Home Assistant", "bad_response", "Home Assistant did not confirm the new item");
+        const it = created[0]!;
+        const target = taskId("home_assistant", entity, it.uid);
+        const caps = (await listOf(entity)).features;
+        const inverse: LoggedOp | null = caps & FEAT.delete || !caps ? { op: "ha.remove", entity, uid: it.uid, summary: it.summary } : null;
+        const row = recordTaskWrite(ctx.user, "home_assistant", target, label, { op: "ha.add", entity, summary: input.title }, inverse);
+        await afterWrite(entity);
+        return { ok: true, message: `Added to ${list.name}`, task: toTask(entity, list.name, it), ...(inverse ? { undoId: `task:${row.id}` } : {}) };
+      }),
+    );
   },
 
   async update(ctx, task, list, input) {

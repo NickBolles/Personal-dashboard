@@ -189,6 +189,26 @@ describe("providers", () => {
     }
   });
 
+  it("two concurrent adds of the same title to one Home Assistant list both succeed with their own undo", async () => {
+    const ctx = await taskCtx(owner, cid);
+    const [a, b] = await Promise.all([
+      createTask(ctx, { list: "home_assistant:todo.shopping_list", title: "Twine" }),
+      createTask(ctx, { list: "home_assistant:todo.shopping_list", title: "Twine" }),
+    ]);
+    expect(a.task!.id).not.toBe(b.task!.id);
+    await undoTask(ctx, a.undoId!);
+    await undoTask(ctx, b.undoId!);
+    expect((await searchTasks(ctx, { q: "twine" })).tasks).toHaveLength(0);
+  });
+
+  it("a failed Skylight sync is reported even though the last snapshot still answers", async () => {
+    const ctx = await taskCtx(owner, cid);
+    getDb().update(schema.sourceSnapshots).set({ state: "error", error: "Skylight timed out" }).where(eq(schema.sourceSnapshots.source, "skylight")).run();
+    const r = await searchTasks(ctx, { q: "milk", provider: "skylight" });
+    expect(r.tasks.length).toBeGreaterThan(0);
+    expect(r.sources[0]).toMatchObject({ provider: "skylight", ok: false });
+  });
+
   it("undo needs the provider's write permission at the time of the undo", async () => {
     const ctx = await taskCtx(owner, cid);
     const made = await createTask(ctx, { list: "home_assistant:todo.shopping_list", title: "Lamp oil" });
