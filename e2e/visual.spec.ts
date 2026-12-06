@@ -2389,12 +2389,12 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(card.getByTestId("agent-token-row")).toHaveCount(2);
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     const t = await page.addStyleTag({ content: HIDE_OVERLAYS });
-    // At 320 the card is far taller than the viewport: an element shot that has to scroll draws the
-    // mask boxes ~15 px off their rows (deterministic after #212 + #213 merged). Grow the viewport so
-    // the whole card fits (320 only; 412/desktop baselines unchanged), then restore it for the Activity half.
+    // When the card is taller than the viewport (320 always; desktop since the household to-do scopes made it
+    // 875 px), an element shot that has to scroll draws the mask boxes ~15-30 px off their rows. Grow the
+    // viewport so the whole card fits, then restore it for the Activity half.
     const vp = page.viewportSize();
     const box = await card.boundingBox();
-    if (vp && vp.width <= 360 && box && box.height + 120 > vp.height) await page.setViewportSize({ width: vp.width, height: Math.ceil(box.height) + 240 });
+    if (vp && box && box.y + box.height + 40 > vp.height) await page.setViewportSize({ width: vp.width, height: Math.ceil(box.y + box.height) + 240 });
     await page.waitForTimeout(300);
     await withoutTray(page, () => expect(card).toHaveScreenshot(`agent-access-${scheme}.png`, { mask: MASK.map((m) => card.locator(m)) }));
     if (vp) await page.setViewportSize(vp);

@@ -39,14 +39,16 @@ token** the owner mints in **Settings → Agents → Agent access**. The proposa
 
 ## Scopes
 
-| Scope                | Lets the agent                                                                                                                  |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `work.read`          | `jarvis_tree`, `jarvis_search`, `jarvis_get_item`, `jarvis_list_decisions`                                                      |
-| `work.write`         | `jarvis_create_item`, `jarvis_update_item`, `jarvis_add_note`, `jarvis_link`, `jarvis_add_quick_action`                         |
-| `decisions.write`    | `jarvis_raise_decision`, `jarvis_supersede_decision`, `jarvis_request_change`, `jarvis_propose_device_change`, `jarvis_suggest` |
-| `runs.write`         | `jarvis_run_start`, `jarvis_run_update`, `jarvis_run_event`, `jarvis_read_subagent_log`                                         |
-| `conversations.file` | `jarvis_file_conversation` (also needs a route for the profile in Settings → Agents)                                            |
-| `tasks.run`          | `jarvis_start_task`, `jarvis_steer_task`, `jarvis_hand_off` (not a default scope: the owner opts a token in)                    |
+| Scope                | Lets the agent                                                                                                                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `work.read`          | `jarvis_tree`, `jarvis_search`, `jarvis_get_item`, `jarvis_list_decisions`                                                                                                                     |
+| `work.write`         | `jarvis_create_item`, `jarvis_update_item`, `jarvis_add_note`, `jarvis_link`, `jarvis_add_quick_action`                                                                                        |
+| `decisions.write`    | `jarvis_raise_decision`, `jarvis_supersede_decision`, `jarvis_request_change`, `jarvis_propose_device_change`, `jarvis_suggest`                                                                |
+| `runs.write`         | `jarvis_run_start`, `jarvis_run_update`, `jarvis_run_event`, `jarvis_read_subagent_log`                                                                                                        |
+| `conversations.file` | `jarvis_file_conversation` (also needs a route for the profile in Settings → Agents)                                                                                                           |
+| `tasks.run`          | `jarvis_start_task`, `jarvis_steer_task`, `jarvis_hand_off` (not a default scope: the owner opts a token in)                                                                                   |
+| `todos.read`         | `jarvis_tasks_list_lists`, `jarvis_tasks_search`: household to-dos and chores across Skylight, Home Assistant to-do lists (incl. Google Tasks via HA) and Atlas to-dos (opt-in, docs/tasks.md) |
+| `todos.write`        | `jarvis_tasks_create`, `jarvis_tasks_update`, `jarvis_tasks_complete`, `jarvis_tasks_undo` (opt-in; audited, undoable, never deletes)                                                          |
 
 `tools/list` returns only the tools the token's scopes allow.
 
@@ -198,6 +200,7 @@ curl -s -X POST https://jarvis.nickbolles.com/api/mcp -d '{}'
 - `lib/agent-access.ts`: scopes, labels, mint schema
 - `server/agent-access/tokens.ts`: mint / list / revoke, hash lookup, scope → caps, rate limit
 - `server/agent-access/tools.ts`: tool definitions and the visibility filter (`agentItems`)
+- `server/agent-access/todo-tools.ts`: household to-do tools over `server/tasks/**` (docs/tasks.md)
 - `server/agent-access/mcp.ts`: JSON-RPC handling (initialize, ping, tools/list, tools/call) and auditing
 - `app/api/mcp/route.ts`: transport and auth
 - `app/api/settings/agents/tokens/**`: owner UI API (admin)

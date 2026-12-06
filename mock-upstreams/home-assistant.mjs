@@ -234,12 +234,36 @@ export function createHomeAssistant({ token }) {
         if (body.status) item.status = body.status;
         if (body.due_date) item.due = body.due_date;
         if (body.due_datetime) item.due = body.due_datetime;
+        if ("due_date" in body && body.due_date === null) delete item.due;
+        if (typeof body.rename === "string") item.summary = body.rename;
+        if (typeof body.description === "string") {
+          if (body.description) item.description = body.description;
+          else delete item.description;
+        }
+        if (body.status === "completed") item.completed = new Date().toISOString();
+        if (body.status === "needs_action") delete item.completed;
         return json(res, 200, [state.entities.get(body.entity_id)]);
       }
       if (domain === "todo" && service === "add_item") {
         const list = state.todos.get(body.entity_id) ?? [];
-        list.push({ uid: `ha-${Date.now()}`, summary: body.item, status: "needs_action", ...(body.due_date ? { due: body.due_date } : {}) });
+        state.nextTodo = (state.nextTodo ?? 0) + 1;
+        list.push({
+          uid: `ha-new-${Date.now()}-${state.nextTodo}`,
+          summary: body.item,
+          status: "needs_action",
+          ...(body.due_date ? { due: body.due_date } : {}),
+          ...(body.due_datetime ? { due: body.due_datetime } : {}),
+          ...(body.description ? { description: body.description } : {}),
+        });
         state.todos.set(body.entity_id, list);
+        return json(res, 200, []);
+      }
+      if (domain === "todo" && service === "remove_item") {
+        const list = state.todos.get(body.entity_id) ?? [];
+        const items = [].concat(body.item);
+        const next = list.filter((i) => !items.includes(i.uid) && !items.includes(i.summary));
+        if (next.length === list.length) return json(res, 400, { message: "Unable to find to-do list item" });
+        state.todos.set(body.entity_id, next);
         return json(res, 200, []);
       }
       const effect = serviceEffects[`${domain}.${service}`];

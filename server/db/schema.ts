@@ -169,6 +169,31 @@ export const skylightWrites = sqliteTable(
   (t) => [index("skylight_writes_user_at").on(t.userId, t.at), index("skylight_writes_at").on(t.at)],
 );
 
+/**
+ * Unified task writes to Home Assistant to-do lists and Atlas to-dos (server/tasks/**, docs/tasks.md): what was
+ * done, by whom (`via` = agent:<profile> for MCP), and the inverse op that Undo runs. Skylight task writes keep
+ * using skylight_writes (same Undo as the Skylight page).
+ */
+export const taskWrites = sqliteTable(
+  "task_writes",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    via: text("via"),
+    provider: text("provider").notNull(),
+    op: text("op").notNull(),
+    /** `<provider>:<listId>:<itemId>` */
+    target: text("target").notNull(),
+    label: text("label").notNull(),
+    payload: text("payload").notNull(),
+    inverse: text("inverse"),
+    at: text("at").notNull().default(now),
+    undoneAt: text("undone_at"),
+    undoOf: text("undo_of"),
+  },
+  (t) => [index("task_writes_user_at").on(t.userId, t.at)],
+);
+
 export const notifications = sqliteTable(
   "notifications",
   {
