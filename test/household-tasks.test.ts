@@ -209,6 +209,37 @@ describe("providers", () => {
     expect(r.sources[0]).toMatchObject({ provider: "skylight", ok: false });
   });
 
+  it("a task changed elsewhere since the last search is read fresh before a complete / reopen", async () => {
+    const ctx = await taskCtx(owner, cid);
+    const milk = (await searchTasks(ctx, { q: "milk", provider: "home_assistant" })).tasks[0]!;
+    // Completed through another path (e.g. the Todos page) while the search result is cached.
+    const { HomeAssistantClient, haConn } = await import("@/integrations/home-assistant/client");
+    await HomeAssistantClient.callService(haConn(), "todo", "update_item", { entity_id: "todo.shopping_list", item: "ha-1", status: "completed" });
+    const reopened = await setTaskDone(ctx, milk.id, false);
+    expect(reopened.message).not.toBe("Already open");
+    expect(reopened.task?.done).toBe(false);
+  });
+
+  it("lists that can't remove items take no adds (an add must be undoable)", async () => {
+    const { HomeAssistantClient } = await import("@/integrations/home-assistant/client");
+    const real = HomeAssistantClient.states;
+    const spy = vi
+      .spyOn(HomeAssistantClient, "states")
+      .mockImplementation(async (c) =>
+        (await real(c)).map((st) => (st.entity_id === "todo.shopping_list" ? { ...st, attributes: { ...st.attributes, supported_features: 1 | 4 } } : st)),
+      );
+    try {
+      __resetHaTaskCache();
+      const ctx = await taskCtx(owner, cid);
+      const { lists } = await listTaskLists(ctx, "home_assistant");
+      expect(lists[0]!.capabilities.create).toBe(false);
+      await expect(createTask(ctx, { list: "home_assistant:todo.shopping_list", title: "Wick" })).rejects.toMatchObject({ code: "unsupported" });
+    } finally {
+      spy.mockRestore();
+      __resetHaTaskCache();
+    }
+  });
+
   it("undo needs the provider's write permission at the time of the undo", async () => {
     const ctx = await taskCtx(owner, cid);
     const made = await createTask(ctx, { list: "home_assistant:todo.shopping_list", title: "Lamp oil" });

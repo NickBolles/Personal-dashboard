@@ -29,7 +29,8 @@ export interface TaskProviderAdapter {
   /** Configured, and the person may read it. */
   readable(user: TaskUser): boolean;
   lists(ctx: TaskCtx): Promise<TaskList[]>;
-  read(ctx: TaskCtx, opts: { listId?: string; includeDone: boolean }): Promise<ProviderRead>;
+  /** `fresh`: skip short-lived read caches (a write's target is always read fresh). */
+  read(ctx: TaskCtx, opts: { listId?: string; includeDone: boolean; fresh?: boolean }): Promise<ProviderRead>;
   create(ctx: TaskCtx, list: TaskList, input: Omit<TaskCreateInput, "list">): Promise<TaskWriteResult>;
   update(ctx: TaskCtx, task: UnifiedTask, list: TaskList, input: Omit<TaskUpdateInput, "id">): Promise<TaskWriteResult>;
   setDone(ctx: TaskCtx, task: UnifiedTask, list: TaskList, done: boolean): Promise<TaskWriteResult>;

@@ -48,11 +48,12 @@ export function __resetHaTaskCache() {
 }
 
 function capsFor(features: number): TaskCapabilities {
-  const f = features || FEAT.create | FEAT.update; // entities that don't say: the common add + update set
+  const f = features || FEAT.create | FEAT.delete | FEAT.update; // entities that don't say: the common add/remove/update set
   const update = Boolean(f & FEAT.update);
   return {
     ...NO_CAPABILITIES,
-    create: Boolean(f & FEAT.create),
+    // Every write must be undoable: undoing an add removes the item, so lists that can't remove items take no adds.
+    create: Boolean(f & FEAT.create) && Boolean(f & FEAT.delete),
     rename: update,
     notes: update && Boolean(f & FEAT.description),
     due: update && Boolean(f & (FEAT.dueDate | FEAT.dueDateTime)),
@@ -194,12 +195,6 @@ async function update(ctx: TaskCtx, entity: string, listName: string, uid: strin
   );
 }
 
-async function listOf(entity: string): Promise<CachedList> {
-  const l = (await entityLists(haConn())).find((x) => x.entity === entity);
-  if (!l) throw new HttpError(404, "not_found", "No Home Assistant to-do list with that id");
-  return l;
-}
-
 export const homeAssistantTasks: TaskProviderAdapter = {
   id: "home_assistant",
   readable: (user) => {
@@ -221,7 +216,7 @@ export const homeAssistantTasks: TaskProviderAdapter = {
     }));
   },
 
-  async read(ctx, { listId, includeDone }) {
+  async read(ctx, { listId, includeDone, fresh }) {
     const conn = haConn();
     const lists = (await entityLists(conn)).filter((l) => !listId || l.entity === listId);
     const now = new Date();
@@ -229,7 +224,7 @@ export const homeAssistantTasks: TaskProviderAdapter = {
     const failed: string[] = [];
     // A handful of lists: read them a few at a time.
     for (let i = 0; i < lists.length; i += 4) {
-      const chunk = await Promise.all(lists.slice(i, i + 4).map(async (l) => ({ l, got: await items(conn, l.entity).catch(() => null) })));
+      const chunk = await Promise.all(lists.slice(i, i + 4).map(async (l) => ({ l, got: await items(conn, l.entity, fresh).catch(() => null) })));
       for (const { l, got } of chunk) {
         if (!got) {
           failed.push(l.name);
@@ -267,11 +262,10 @@ export const homeAssistantTasks: TaskProviderAdapter = {
         if (created.length !== 1) throw new UpstreamError("Home Assistant", "bad_response", "Home Assistant did not confirm the new item");
         const it = created[0]!;
         const target = taskId("home_assistant", entity, it.uid);
-        const caps = (await listOf(entity)).features;
-        const inverse: LoggedOp | null = caps & FEAT.delete || !caps ? { op: "ha.remove", entity, uid: it.uid, summary: it.summary } : null;
+        const inverse: LoggedOp = { op: "ha.remove", entity, uid: it.uid, summary: it.summary };
         const row = recordTaskWrite(ctx.user, "home_assistant", target, label, { op: "ha.add", entity, summary: input.title }, inverse);
         await afterWrite(entity);
-        return { ok: true, message: `Added to ${list.name}`, task: toTask(entity, list.name, it), ...(inverse ? { undoId: `task:${row.id}` } : {}) };
+        return { ok: true, message: `Added to ${list.name}`, task: toTask(entity, list.name, it), undoId: `task:${row.id}` };
       }),
     );
   },

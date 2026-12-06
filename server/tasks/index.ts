@@ -130,7 +130,8 @@ export async function getTask(ctx: TaskCtx, id: string): Promise<{ task: Unified
   if (!p) throw new HttpError(400, "validation", "Task ids look like <provider>:<listId>:<itemId> (from jarvis_tasks_search)");
   const adapter = adapterFor(ctx.user, p.provider);
   const list = await findList(ctx, `${p.provider}:${p.listId}`);
-  const { tasks } = await adapter.read(ctx, { listId: p.listId, includeDone: true });
+  // Fresh: a cached "already done" would turn a real reopen/complete into a no-op.
+  const { tasks } = await adapter.read(ctx, { listId: p.listId, includeDone: true, fresh: true });
   const task = tasks.find((t) => t.id === id);
   if (!task) throw new HttpError(404, "not_found", "No task with that id (it may be done long ago or removed: search again)");
   return { task, list };
