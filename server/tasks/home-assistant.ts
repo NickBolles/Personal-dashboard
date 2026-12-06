@@ -208,16 +208,23 @@ export const homeAssistantTasks: TaskProviderAdapter = {
     const lists = (await entityLists(conn)).filter((l) => !listId || l.entity === listId);
     const now = new Date();
     const out: UnifiedTask[] = [];
+    const failed: string[] = [];
     // A handful of lists: read them a few at a time.
     for (let i = 0; i < lists.length; i += 4) {
       const chunk = await Promise.all(lists.slice(i, i + 4).map(async (l) => ({ l, got: await items(conn, l.entity).catch(() => null) })));
-      for (const { l, got } of chunk)
-        for (const it of got ?? []) {
+      for (const { l, got } of chunk) {
+        if (!got) {
+          failed.push(l.name);
+          continue;
+        }
+        for (const it of got) {
           if (it.status === "completed" && (!includeDone || !recentHaItem(it, now))) continue;
           out.push(toTask(l.entity, l.name, it));
         }
+      }
     }
-    return { tasks: out, asOf: new Date().toISOString() };
+    if (lists.length && failed.length === lists.length) throw new UpstreamError("Home Assistant", "bad_response", "No to-do list could be read");
+    return { tasks: out, asOf: new Date().toISOString(), ...(failed.length ? { failed } : {}) };
   },
 
   async create(ctx, list, input) {

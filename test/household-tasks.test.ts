@@ -4,7 +4,7 @@
  */
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { startMockServer, MOCK_CREDENTIALS } from "../mock-upstreams/server.mjs";
@@ -173,6 +173,30 @@ describe("providers", () => {
     const r = await searchTasks(await taskCtx(owner, cid), { q: "milk" });
     expect(r.sources.find((s) => s.provider === "home_assistant")).toMatchObject({ ok: false });
     expect(r.tasks.map((t) => t.provider)).toEqual(["skylight"]);
+  });
+
+  it("reports Home Assistant lists that couldn't be read even when the entity list could", async () => {
+    const ctx = await taskCtx(owner, cid);
+    await searchTasks(ctx, { q: "milk" }); // warm the entity list
+    __resetHaTaskCache();
+    const { HomeAssistantClient } = await import("@/integrations/home-assistant/client");
+    const spy = vi.spyOn(HomeAssistantClient, "todoItems").mockRejectedValue(new Error("timeout"));
+    try {
+      const r = await searchTasks(ctx, { q: "milk" });
+      expect(r.sources.find((s) => s.provider === "home_assistant")).toMatchObject({ ok: false });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("undo needs the provider's write permission at the time of the undo", async () => {
+    const ctx = await taskCtx(owner, cid);
+    const made = await createTask(ctx, { list: "home_assistant:todo.shopping_list", title: "Lamp oil" });
+    const viewer = { ...owner, capabilities: new Set([...owner.capabilities].filter((c) => c !== "todos.edit")) };
+    await expect(undoTask(await taskCtx(viewer, cid), made.undoId!)).rejects.toMatchObject({ code: "forbidden" });
+    const noSky = { ...owner, capabilities: new Set([...owner.capabilities].filter((c) => c !== "skylight.write")) };
+    await expect(undoTask(await taskCtx(noSky, cid), "skylight:abcdef123")).rejects.toMatchObject({ code: "forbidden" });
+    await undoTask(ctx, made.undoId!);
   });
 
   it("Home Assistant: create, edit, complete with readback, each audited and undoable", async () => {

@@ -1,5 +1,6 @@
 import "server-only";
 import { HttpError } from "@/server/http/errors";
+import { can } from "@/server/access";
 import { undoWrite } from "@/server/skylight-writes";
 import { currentVia } from "@/server/work/actor";
 import { getDb, schema } from "@/server/db";
@@ -99,7 +100,9 @@ export async function searchTasks(ctx: TaskCtx, input: TaskSearchInput) {
     readable(ctx.user, only).map(async (p) => {
       try {
         const r = await withTimeout(p.read(ctx, { listId: listRef?.listId, includeDone }), p.id);
-        return { tasks: r.tasks, report: { provider: p.id, ok: true, ...(r.asOf ? { asOf: r.asOf } : {}) } as SourceReport };
+        // Some lists unreadable: the rest still count, but the source is not "ok" (a missing task may just be unread).
+        const partial = r.failed?.length ? { ok: false, error: `Couldn't read ${r.failed.join(", ")}`.slice(0, 200) } : { ok: true };
+        return { tasks: r.tasks, report: { provider: p.id, ...partial, ...(r.asOf ? { asOf: r.asOf } : {}) } as SourceReport };
       } catch (e) {
         return { tasks: [] as UnifiedTask[], report: { provider: p.id, ok: false, error: errText(e) } as SourceReport };
       }
@@ -173,7 +176,10 @@ export async function undoTask(ctx: TaskCtx, undoId: string): Promise<{ ok: true
   const m = /^(skylight|task):([A-Za-z0-9_-]{6,80})$/.exec(undoId);
   if (!m) throw new HttpError(400, "validation", "Unknown undoId");
   const via = currentVia();
+  // Undo is a write: it needs the provider's write permission now, not just when the change was made.
+  const mayWrite = (provider: TaskProvider) => can(ctx.user, provider === "skylight" ? "skylight.write" : "todos.edit");
   if (m[1] === "skylight") {
+    if (!mayWrite("skylight")) throw new HttpError(403, "forbidden", "No permission to change Skylight.");
     if (via?.startsWith("agent:")) {
       const row = getDb().select({ via: schema.skylightWrites.via }).from(schema.skylightWrites).where(eq(schema.skylightWrites.id, m[2]!)).get();
       if (row && row.via !== via) throw new HttpError(403, "not_yours", "Agents can only undo their own task changes.");
@@ -186,6 +192,7 @@ export async function undoTask(ctx: TaskCtx, undoId: string): Promise<{ ok: true
   const claimed = claimUndo(m[2]!, ctx.user);
   try {
     const provider = claimed.row.provider as TaskProvider;
+    if (!mayWrite(provider)) throw new HttpError(403, "forbidden", "No permission to change to-dos.");
     const adapter = PROVIDERS[provider];
     if (!adapter?.runInverse || !adapter.readable(ctx.user)) throw new HttpError(409, "not_undoable", "That change can't be undone anymore.");
     reserveTaskWrite(ctx.user.id);

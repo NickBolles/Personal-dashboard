@@ -16,6 +16,8 @@ export type ProviderRead = {
   tasks: UnifiedTask[];
   /** When the data was read from the provider (snapshot time for Skylight). */
   asOf?: string;
+  /** Lists that couldn't be read (the rest are returned); reported in `sources`. */
+  failed?: string[];
 };
 
 /**
