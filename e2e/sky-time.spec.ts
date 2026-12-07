@@ -88,7 +88,10 @@ test("completion anchors survive reload and resize, retain details and input int
   await expect(card).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(card).toBeHidden();
-  await star.focus();
+  await page.getByRole("link", { name: "Brief settings" }).focus();
+  for (let i = 0; i < 60 && !(await star.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Shift+Tab");
+  await expect(star).toBeFocused();
+  await expect(card).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(card.getByRole("link", { name: "Open the task" })).toBeFocused();
   await page.keyboard.press("Escape");
@@ -97,6 +100,10 @@ test("completion anchors survive reload and resize, retain details and input int
   await page.getByRole("button", { name: /what the marks mean/ }).click();
   await expect(page.locator(".sky-key-panel")).toContainText("midnight to midnight");
   await expect(page.locator(".sky-key-panel")).toContainText("not exact completion");
+  const observed = page.getByRole("button", { name: "Done: Skylight chore first observed done" });
+  await observed.tap();
+  await expect(page.getByRole("dialog", { name: "Done: Skylight chore first observed done" })).toContainText("First observed done, not exact completion");
+  await page.keyboard.press("Escape");
   await expectNoHorizontalOverflow(page);
   const axe = await new AxeBuilder({ page: page as never }).include(".brief-sky").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
@@ -149,6 +156,13 @@ test("real component completion fixtures at owner and required widths in both th
         );
         await shot.screenshot({ path: path.join(captures, `completion-${width}-${theme}.png`), fullPage: true, animations: "disabled" });
       }
+      if (width === 368) {
+        await shot.getByRole("button", { name: "Done: Skylight chore first observed done" }).tap();
+        await expect(shot.getByRole("dialog", { name: "Done: Skylight chore first observed done" })).toContainText("not exact completion");
+        await expectNoHorizontalOverflow(shot);
+        if (captures) await shot.screenshot({ path: path.join(captures, `completion-368-${theme}-observed.png`), fullPage: true, animations: "disabled" });
+        await shot.keyboard.press("Escape");
+      }
       if (width === 320) {
         await shot.evaluate(() => {
           document.documentElement.style.fontSize = "200%";
@@ -156,6 +170,11 @@ test("real component completion fixtures at owner and required widths in both th
         await shot.getByRole("button", { name: /what the marks mean/ }).click();
         await expectNoHorizontalOverflow(shot);
         if (captures) await shot.screenshot({ path: path.join(captures, `completion-320-${theme}-text200.png`), fullPage: true, animations: "disabled" });
+        await shot.locator(".sky-mark[data-kind=star] > button").first().tap();
+        await expect(shot.getByRole("dialog")).toContainText("Recorded completion time");
+        await expectNoHorizontalOverflow(shot);
+        if (captures)
+          await shot.screenshot({ path: path.join(captures, `completion-320-${theme}-text200-details.png`), fullPage: true, animations: "disabled" });
       }
       await context.close();
     }
