@@ -55,6 +55,22 @@ async function positions(page: Page) {
   );
 }
 
+async function expectNoSkyHeaderOverlap(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const obstacles = Array.from(document.querySelectorAll(".brief-sky-top > *")).map((el) => el.getBoundingClientRect());
+        return Array.from(document.querySelectorAll(".sky-mark > button"))
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return obstacles.some((o) => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top);
+          })
+          .map((el) => el.getAttribute("aria-label"));
+      }),
+    )
+    .toEqual([]);
+}
+
 test("completion anchors survive reload and resize, retain details and input interactions", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const sky = await completionFixture(page);
@@ -144,6 +160,7 @@ test("real component completion fixtures at owner and required widths in both th
         document.documentElement.dataset.theme = theme;
       }, theme);
       await expectNoHorizontalOverflow(shot);
+      await expectNoSkyHeaderOverlap(shot);
       if (captures) {
         fs.mkdirSync(captures, { recursive: true });
         fs.writeFileSync(
@@ -161,6 +178,7 @@ test("real component completion fixtures at owner and required widths in both th
         await expect(shot.getByRole("dialog", { name: "Done: Skylight chore first observed done" })).toBeVisible();
         await expect(shot.getByRole("dialog", { name: "Done: Skylight chore first observed done" })).toContainText("not exact completion");
         await expectNoHorizontalOverflow(shot);
+        await expectNoSkyHeaderOverlap(shot);
         if (captures) await shot.screenshot({ path: path.join(captures, `completion-368-${theme}-observed.png`), animations: "disabled" });
         await shot.keyboard.press("Escape");
       }
@@ -170,11 +188,13 @@ test("real component completion fixtures at owner and required widths in both th
         });
         await shot.getByRole("button", { name: /what the marks mean/ }).click();
         await expectNoHorizontalOverflow(shot);
+        await expectNoSkyHeaderOverlap(shot);
         if (captures) await shot.screenshot({ path: path.join(captures, `completion-320-${theme}-text200.png`), fullPage: true, animations: "disabled" });
         await shot.locator(".sky-mark[data-kind=star] > button").first().tap();
         await expect(shot.getByRole("dialog")).toBeVisible();
         await expect(shot.getByRole("dialog")).toContainText("Recorded completion time");
         await expectNoHorizontalOverflow(shot);
+        await expectNoSkyHeaderOverlap(shot);
         if (captures) await shot.screenshot({ path: path.join(captures, `completion-320-${theme}-text200-details.png`), animations: "disabled" });
       }
       await context.close();

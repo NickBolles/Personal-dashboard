@@ -68,7 +68,7 @@ function write(key: string, value: unknown) {
 
 /** The arc's band in stage percent, so marks never sit on the day's line or its calendar dots. */
 function useArcBand(stage: RefObject<HTMLElement | null>) {
-  const [band, setBand] = useState<{ top: number; bottom: number; w: number; h: number } | null>(null);
+  const [band, setBand] = useState<{ top: number; bottom: number; w: number; h: number; avoid: SkyRect[] } | null>(null);
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -79,8 +79,27 @@ function useArcBand(stage: RefObject<HTMLElement | null>) {
       const top = (arc.offsetTop / h) * 100;
       const bottom = ((arc.offsetTop + arc.offsetHeight) / h) * 100;
       const w = el.offsetWidth;
+      if (!w) return;
+      // Header text grows/wraps at text zoom; fixed percentage masks are not reliable obstacles.
+      const origin = el.getBoundingClientRect();
+      const avoid = Array.from(el.querySelectorAll<HTMLElement>(".brief-sky-top > *")).map((child) => {
+        const r = child.getBoundingClientRect();
+        return {
+          x0: ((r.left - origin.left) / w) * 100,
+          y0: ((r.top - origin.top) / h) * 100,
+          x1: ((r.right - origin.left) / w) * 100,
+          y1: ((r.bottom - origin.top) / h) * 100,
+        };
+      });
       setBand((b) =>
-        b && Math.abs(b.top - top) < 0.5 && Math.abs(b.bottom - bottom) < 0.5 && Math.abs(b.w - w) < 1 && Math.abs(b.h - h) < 1 ? b : { top, bottom, w, h },
+        b &&
+        Math.abs(b.top - top) < 0.5 &&
+        Math.abs(b.bottom - bottom) < 0.5 &&
+        Math.abs(b.w - w) < 1 &&
+        Math.abs(b.h - h) < 1 &&
+        JSON.stringify(b.avoid) === JSON.stringify(avoid)
+          ? b
+          : { top, bottom, w, h, avoid },
       );
     };
     measure();
@@ -159,7 +178,7 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
     const { w, h } = band;
     const mx = (CLEAR / w) * 100;
     const my = (CLEAR / h) * 100;
-    const avoid = AVOID.map((r) => ({ x0: r.x0 - mx, y0: r.y0 - my, x1: r.x1 + mx, y1: r.y1 + my }));
+    const avoid = band.avoid.map((r) => ({ x0: r.x0 - mx, y0: r.y0 - my, x1: r.x1 + mx, y1: r.y1 + my }));
     const blocked = (p: SkyPoint) => {
       if (p.y < band.top - my * 2 || p.y > band.bottom + my * 2) return false;
       const curve = band.top + arcY(Math.min(1, Math.max(0, p.x / 100))) * (band.bottom - band.top);
