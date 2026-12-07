@@ -158,9 +158,10 @@ test("real component completion fixtures at owner and required widths in both th
       }
       if (width === 368) {
         await shot.getByRole("button", { name: "Done: Skylight chore first observed done" }).tap();
+        await expect(shot.getByRole("dialog", { name: "Done: Skylight chore first observed done" })).toBeVisible();
         await expect(shot.getByRole("dialog", { name: "Done: Skylight chore first observed done" })).toContainText("not exact completion");
         await expectNoHorizontalOverflow(shot);
-        if (captures) await shot.screenshot({ path: path.join(captures, `completion-368-${theme}-observed.png`), fullPage: true, animations: "disabled" });
+        if (captures) await shot.screenshot({ path: path.join(captures, `completion-368-${theme}-observed.png`), animations: "disabled" });
         await shot.keyboard.press("Escape");
       }
       if (width === 320) {
@@ -171,10 +172,10 @@ test("real component completion fixtures at owner and required widths in both th
         await expectNoHorizontalOverflow(shot);
         if (captures) await shot.screenshot({ path: path.join(captures, `completion-320-${theme}-text200.png`), fullPage: true, animations: "disabled" });
         await shot.locator(".sky-mark[data-kind=star] > button").first().tap();
+        await expect(shot.getByRole("dialog")).toBeVisible();
         await expect(shot.getByRole("dialog")).toContainText("Recorded completion time");
         await expectNoHorizontalOverflow(shot);
-        if (captures)
-          await shot.screenshot({ path: path.join(captures, `completion-320-${theme}-text200-details.png`), fullPage: true, animations: "disabled" });
+        if (captures) await shot.screenshot({ path: path.join(captures, `completion-320-${theme}-text200-details.png`), animations: "disabled" });
       }
       await context.close();
     }
