@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type
 import { useQuery } from "@tanstack/react-query";
 import { ChipButton, Hotspot } from "@/components/ui";
 import { api } from "@/lib/client/api";
-import { countsLine, newIds, placeMarks, SKY_KIND_LABEL, SKY_KINDS, type SkyMark, type SkyPoint, type SkyRect, type SkyView } from "@/lib/sky";
+import { completionT, countsLine, newIds, placeMarks, SKY_KIND_LABEL, SKY_KINDS, type SkyMark, type SkyPoint, type SkyRect, type SkyView } from "@/lib/sky";
 import { arcY } from "./sky";
 
 export const SKY_KEY = ["brief", "sky"] as const;
@@ -35,7 +35,19 @@ const AVOID: SkyRect[] = [
 
 const KIND_WORD: Record<SkyMark["kind"], string> = { star: "Done", decision: "Decision", insight: "Insight", aurora: "Commitment kept" };
 
-const time = (iso: string, timeZone: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone });
+const time = (iso: string, timeZone: string) =>
+  Number.isFinite(Date.parse(iso))
+    ? new Date(iso).toLocaleString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+        timeZoneName: "short",
+        timeZone,
+      })
+    : "Time unknown";
 
 function read(key: string): string[] | null {
   try {
@@ -89,6 +101,15 @@ function Details({ mark, timezone }: { mark: SkyMark; timezone: string }) {
       </p>
       <p className="sky-pop-t">{mark.title}</p>
       <p className="sky-pop-d">{mark.detail}</p>
+      {mark.kind === "star" ? (
+        <p className="sky-pop-d">
+          {mark.timeBasis === "observed"
+            ? "First observed done, not exact completion"
+            : mark.timeBasis === "completed"
+              ? "Recorded completion time"
+              : "Completion time unknown"}
+        </p>
+      ) : null}
       {mark.area ? (
         <p className="sky-pop-area" style={mark.area.color ? ({ "--mark": `var(--${mark.area.color})` } as CSSProperties) : undefined}>
           {mark.area.title}
@@ -106,7 +127,8 @@ const labelOf = (m: SkyMark) => `${KIND_WORD[m.kind]}: ${m.title}`;
 /**
  * The marks layer over the top of the sky: a star per task finished, a dot in
  * the area's colour per question answered, a glow per insight waiting. Each is a
- * button whose details open on hover, tap or Tab. Positions are seeded by id so
+ * button whose details open on hover, tap or Tab. Stars follow completion time,
+ * with perpendicular scatter seeded by id so
  * nothing jumps; only marks this device hasn't shown yet pop in. When every
  * pick is done the stars join into a constellation and one star shoots.
  */
@@ -114,6 +136,15 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
   const band = useArcBand(stage);
   const ids = useMemo(() => sky.marks.map((m) => m.id), [sky.marks]);
   const positions = useMemo(() => {
+    // Stars use the whole household day (not the calendar's clipped 6AM–10PM stretch).
+    // No horizontal jitter: even close completions retain their true chronology on every resize.
+    const anchors = new Map<string, SkyPoint | null>();
+    for (const m of sky.marks) {
+      if (m.kind !== "star") continue;
+      const t = completionT(m, sky.date, sky.timezone);
+      const arc = band ?? { top: 46, bottom: 90 };
+      anchors.set(m.id, t === null ? null : { x: 4 + 92 * t, y: arc.top + arcY(t) * (arc.bottom - arc.top) });
+    }
     if (!band) {
       // Before the stage is measured (and where it can't be): the arc's usual band, spacing in percent.
       const arc = { top: 46, bottom: 90 };
@@ -122,7 +153,7 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
         const curve = arc.top + arcY(Math.min(1, Math.max(0, p.x / 100))) * (arc.bottom - arc.top);
         return Math.abs(p.y - curve) < (arc.bottom - arc.top) * 0.22;
       };
-      return placeMarks(sky.marks, { avoid: AVOID, blocked });
+      return placeMarks(sky.marks, { avoid: AVOID, blocked, anchors });
     }
     // Measured: every hit area (24px) keeps clear of the others, of the text and buttons, and of the arc's calendar dots and sun.
     const { w, h } = band;
@@ -134,8 +165,8 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
       const curve = band.top + arcY(Math.min(1, Math.max(0, p.x / 100))) * (band.bottom - band.top);
       return (Math.abs(p.y - curve) * h) / 100 < CLEAR * 2;
     };
-    return placeMarks(sky.marks, { avoid, blocked, size: { w, h }, minPx: CLEAR * 2 });
-  }, [sky.marks, band]);
+    return placeMarks(sky.marks, { avoid, blocked, anchors, size: { w, h }, minPx: CLEAR * 2 });
+  }, [sky.marks, sky.date, sky.timezone, band]);
 
   // Pop only what this device hadn't shown today when the page opened (and anything that arrives after).
   const seenKey = `jarvis.sky.seen.${sky.date}`;
@@ -154,7 +185,10 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
 
   // A crowded sky leaves out what has no room of its own; the counts and the key still include it.
   const shown = sky.marks.filter((m) => positions.has(m.id));
-  const stars = shown.filter((m) => m.kind === "star").map((m) => positions.get(m.id)!);
+  const stars = shown
+    .filter((m) => m.kind === "star")
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || a.id.localeCompare(b.id))
+    .map((m) => positions.get(m.id)!);
   return (
     <div className="sky-marks" role="group" aria-label="Today so far" data-busy={sky.marks.length > 12 || undefined}>
       {picksDone && stars.length > 1 ? (
@@ -182,6 +216,9 @@ export function SkyMarks({ sky, stage, picksDone }: { sky: SkyView; stage: RefOb
           </Hotspot>
         );
       })}
+      {shown.length < sky.marks.length ? (
+        <span className="sr-only">{sky.marks.length - shown.length} marks not drawn: crowded or completion time unknown. Counts include them.</span>
+      ) : null}
     </div>
   );
 }
@@ -211,6 +248,11 @@ export function SkyKey({ sky }: { sky: SkyView }) {
             </li>
           </ul>
           <p>Hover or tap a mark to see what it is.</p>
+          <p>Stars run left to right from midnight to midnight in {sky.timezone}, with a little vertical scatter. The calendar arc runs 6 AM to 10 PM.</p>
+          <p>
+            Skylight times are first observed done, not exact completion. Counts include crowded marks not drawn. Tasks without a known completion day are not
+            included.
+          </p>
         </div>
       ) : null}
     </div>

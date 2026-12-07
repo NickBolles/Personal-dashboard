@@ -54,6 +54,8 @@ export type NextAction = {
   dueTimezone?: string;
   availableAt?: string;
   updatedAt: string;
+  /** Actual source completion stamp, if known. Never inferred from updatedAt or sync time. */
+  completedAt?: string;
   fetchedAt: string;
   staleAfter: string;
   href: string;
