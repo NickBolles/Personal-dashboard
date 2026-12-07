@@ -13,6 +13,10 @@ async function completionFixture(page: Page, dense = false) {
   const response = await page.request.get("/api/brief");
   expect(response.ok()).toBeTruthy();
   const brief = await response.json();
+  // Exercise the existing all-picks-done constellation, without mutating server settlement state.
+  if (brief.brief.first) brief.brief.first.state = "done";
+  for (const pick of brief.brief.then) pick.state = "done";
+  await page.route(/\/api\/brief(?:\?.*)?$/, (r) => r.fulfill({ json: brief }));
   const date = brief.date as string;
   const timezone = brief.timezone as string;
   const entries = dense
@@ -37,14 +41,14 @@ async function completionFixture(page: Page, dense = false) {
   const sky: SkyView = { date, timezone, generatedAt: brief.generatedAt ?? new Date().toISOString(), marks, counts: countMarks(marks) };
   await page.route("**/api/home/sky*", (r) => r.fulfill({ json: sky }));
   await page.goto("/brief");
-  await expect(page.locator(".sky-mark[data-kind=star]").first()).toBeVisible();
+  await expect(page.locator(".sky-mark[data-kind=star] > button").first()).toBeVisible();
   return sky;
 }
 
 async function positions(page: Page) {
   return page.locator(".sky-mark[data-kind=star]").evaluateAll((els) =>
     els.map((el) => ({
-      name: el.getAttribute("aria-label"),
+      name: el.querySelector("button")?.getAttribute("aria-label"),
       x: (el as HTMLElement).style.left,
       y: (el as HTMLElement).style.top,
     })),
@@ -71,7 +75,7 @@ test("completion anchors survive reload and resize, retain details and input int
     if (same) expect(p.x).toBe(same.x);
   }
   await page.setViewportSize({ width: 412, height: 915 });
-  const star = page.locator(".sky-mark[data-kind=star]").first();
+  const star = page.locator(".sky-mark[data-kind=star] > button").first();
   const name = await star.getAttribute("aria-label");
   const card = page.getByRole("dialog", { name: name! });
   await star.hover();
@@ -135,6 +139,14 @@ test("real component completion fixtures at owner and required widths in both th
       await expectNoHorizontalOverflow(shot);
       if (captures) {
         fs.mkdirSync(captures, { recursive: true });
+        fs.writeFileSync(
+          path.join(captures, `completion-${width}-${theme}.json`),
+          JSON.stringify(
+            { width, theme, fixture: "controlled completion sources, existing picks done (no server writes)", positions: await positions(shot) },
+            null,
+            2,
+          ),
+        );
         await shot.screenshot({ path: path.join(captures, `completion-${width}-${theme}.png`), fullPage: true, animations: "disabled" });
       }
       if (width === 320) {
