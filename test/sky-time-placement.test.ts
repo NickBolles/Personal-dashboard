@@ -28,7 +28,7 @@ describe("completion-time anchors", () => {
   });
 
   it("does not invent unknown, missing, invalid or other-day times", () => {
-    for (const at of ["", "bad", "2026-06-14T17:00:00Z"]) expect(completionT(mark(at), date, timezone)).toBeNull();
+    for (const at of ["", "bad", "2026-06-14T17:00:00Z", "2026-06-16", "2026-06-15T17:00:00"]) expect(completionT(mark(at), date, timezone)).toBeNull();
     expect(completionT({ at: "2026-06-15T17:00:00Z" }, date, timezone)).toBeNull();
     expect(completionT({ ...mark("2026-06-15T17:00:00Z"), timeBasis: "observed" }, date, timezone)).toBe(0.5);
     expect(placeMarks([], { anchors: new Map() }).size).toBe(0);

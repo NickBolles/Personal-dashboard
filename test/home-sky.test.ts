@@ -217,9 +217,11 @@ describe("sky marks", () => {
     snapshot("todos", [
       { sourceId: "unknown", title: "No completion stamp", status: "completed", updatedAt: NOW.toISOString(), dueAt: NOW.toISOString() },
       { sourceId: "invalid", title: "Invalid stamp", status: "completed", completedAt: "not-a-time" },
+      { sourceId: "date-only", title: "No completion clock", status: "completed", completedAt: "2026-06-16" },
       { sourceId: "different", title: "Yesterday, edited today", status: "completed", completedAt: "2026-06-14T17:00:00Z", updatedAt: NOW.toISOString() },
     ]);
     item({ title: "No settled time", status: "settled" });
+    item({ title: "Invalid settled time", status: "settled", completedAt: "not-a-time" });
     expect(skyFor(me(), { now: NOW }).marks).toEqual([]);
   });
 

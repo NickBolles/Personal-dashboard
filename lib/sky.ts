@@ -66,10 +66,16 @@ export function countsLine(counts: Record<SkyMarkKind, number>): string {
 export type SkyRect = { x0: number; y0: number; x1: number; y1: number };
 export type SkyPoint = { x: number; y: number };
 
+/** A date alone or a timezone-less clock cannot honestly place a completion instant. */
+export function isSkyInstant(at: string | null | undefined): at is string {
+  return !!at && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(at) && Number.isFinite(Date.parse(at));
+}
+
 /** Full household day, midnight to midnight. Elapsed time preserves order even in a repeated DST hour. */
 export function completionT(mark: Pick<SkyMark, "at" | "timeBasis">, date: string, timezone: string): number | null {
+  if (!mark.timeBasis || !isSkyInstant(mark.at)) return null;
   const at = Date.parse(mark.at);
-  if (!mark.timeBasis || !Number.isFinite(at) || localDate(at, timezone) !== date) return null;
+  if (localDate(at, timezone) !== date) return null;
   const start = startOfLocalDay(date, timezone).getTime();
   const end = startOfLocalDay(addDays(date, 1), timezone).getTime();
   return (at - start) / (end - start);

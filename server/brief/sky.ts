@@ -11,7 +11,7 @@ import { commitmentReachedAt, listCommitments } from "@/server/values/store";
 import { INSIGHT_KIND_LABEL } from "@/lib/insights";
 import { iso, localDate } from "@/lib/time";
 import type { WorkItem } from "@/lib/work";
-import { countMarks, type SkyMark, type SkyView } from "@/lib/sky";
+import { countMarks, isSkyInstant, type SkyMark, type SkyView } from "@/lib/sky";
 import type { NextAction } from "@/lib/contracts";
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
@@ -64,7 +64,7 @@ function sourceStars(user: CurrentUser, date: string, timezone: string, now: Dat
     for (const a of done) {
       const at = source === "skylight" ? firstSeen.get(a.sourceId) : a.completedAt;
       // No trustworthy completion/observation stamp: do not invent a day from updatedAt or dueAt.
-      if (!at || !Number.isFinite(Date.parse(at)) || localDate(new Date(at), timezone) !== date) continue;
+      if (!isSkyInstant(at) || localDate(new Date(at), timezone) !== date) continue;
       out.push({
         kind: "star",
         id: `star:${source}:${a.sourceId}`,
@@ -91,7 +91,7 @@ export function skyFor(user: CurrentUser, opts: { date?: string; now?: Date } = 
   const now = opts.now ?? new Date();
   const timezone = getPreferences().timezone;
   const date = opts.date ?? localDate(now, timezone);
-  const onDay = (at: string | null | undefined) => !!at && localDate(new Date(at), timezone) === date;
+  const onDay = (at: string | null | undefined) => isSkyInstant(at) && localDate(new Date(at), timezone) === date;
   const marks: SkyMark[] = [];
 
   if (can(user, "work.use")) {
