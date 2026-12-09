@@ -6,8 +6,8 @@ import { getSetting, setSetting } from "@/server/settings";
 import { HttpError } from "@/server/http/errors";
 import { liveOfRun, isStalled, type AgentRunState } from "@/lib/agent-runs";
 import { runRef, type RunEvent } from "@/lib/cw-runs";
-import { afterCursor, decodeCursor, encodeCursor, sortEntries, type FeedEntry, type FeedKind } from "@/lib/agent-feed";
-import { listRunEvents } from "@/server/work/run-events";
+import { afterCursor, cursorAfter, decodeCursor, encodeCursor, sortEntries, type FeedEntry, type FeedKind } from "@/lib/agent-feed";
+import { questionEvents } from "@/server/work/requester-questions";
 import { listDecisionRows } from "@/server/work/decision-store";
 import { agentItems } from "./visibility";
 import type { AgentPrincipal } from "./tokens";
@@ -73,11 +73,17 @@ export function approvalText(h: Pick<HermesRow, "pendingApproval">): string | nu
   }
 }
 
-/** Question events addressed to this token that nobody answered yet (any cursor). */
-export function openQuestions(agent: AgentPrincipal, runs: RunRow[], events?: RunEvent[]) {
-  const evs = events ?? (runs.length ? listRunEvents(agent.user.id, { runIds: runs.map((r) => r.id), limit: 200 }) : []);
+/** Question events addressed to this token that nobody answered yet (any cursor, whole history). */
+export function openQuestions(agent: AgentPrincipal, runs: RunRow[]) {
+  const seq = new Map(runs.map((r) => [r.id, r.seq]));
+  const evs = questionEvents(
+    agent.user.id,
+    runs.map((r) => r.id),
+  );
   const answered = new Set(evs.filter((e) => e.type === "answer").map((e) => String(e.payload.questionId ?? "")));
-  return evs.filter((e) => e.type === "question" && e.payload.requesterTokenId === agent.tokenId && !answered.has(e.id));
+  return evs
+    .filter((e) => e.type === "question" && e.payload.requesterTokenId === agent.tokenId && !answered.has(e.id))
+    .map((e) => ({ ...e, runRef: runRef(seq.get(e.runId)) }));
 }
 
 const KIND_OF: Partial<Record<RunEvent["type"], FeedKind>> = {
@@ -99,11 +105,11 @@ const KIND_OF: Partial<Record<RunEvent["type"], FeedKind>> = {
 export const EVENTS_MAX = 500;
 
 /** Run events after `since`, OLDEST first (so a long gap is paged from the start, never skipped). */
-function eventsAfter(userId: string, runs: RunRow[], since?: string): RunEvent[] {
+function eventsAfter(userId: string, runs: RunRow[], since?: string): (RunEvent & { ord: string })[] {
   const E = schema.runEvents;
   const seqOf = new Map(runs.map((r) => [r.id, r.seq]));
   return getDb()
-    .select()
+    .select({ e: E, rowid: sql<number>`${E}.rowid` })
     .from(E)
     .where(
       and(
@@ -118,7 +124,8 @@ function eventsAfter(userId: string, runs: RunRow[], since?: string): RunEvent[]
     .orderBy(asc(E.createdAt), sql`${E}.rowid asc`)
     .limit(EVENTS_MAX)
     .all()
-    .map((e) => ({
+    .map(({ e, rowid }) => ({
+      ord: `e${String(rowid).padStart(12, "0")}`,
       id: e.id,
       runId: e.runId,
       runRef: runRef(seqOf.get(e.runId)),
@@ -165,13 +172,13 @@ export function feedEntries(agent: AgentPrincipal, since: { at: string; id: stri
   const sinceIso = since ? new Date(Date.parse(since.at) - 1).toISOString() : undefined;
   const events = runs.length ? eventsAfter(agent.user.id, runs, sinceIso) : [];
   const runById = new Map(runs.map((r) => [r.id, r]));
-  const out: FeedEntry[] = [];
+  const out: (FeedEntry & { ord?: string })[] = [];
 
   for (const e of events) {
     // What this agent did itself (it started the run, answered a question) is not news to it.
     if (e.via === agent.via || e.type === "started") continue;
     const run = runById.get(e.runId)!;
-    const base = { id: e.id, at: e.at, itemId: run.itemId, task: titleOf(run.itemId), ...(e.runRef ? { run: e.runRef } : {}) };
+    const base = { id: e.id, ord: e.ord, at: e.at, itemId: run.itemId, task: titleOf(run.itemId), ...(e.runRef ? { run: e.runRef } : {}) };
     if (e.type === "question") {
       if (e.payload.requesterTokenId !== agent.tokenId) continue;
       const choices = Array.isArray(e.payload.choices) ? (e.payload.choices as unknown[]).filter((c): c is string => typeof c === "string") : [];
@@ -274,10 +281,10 @@ export function readFeed(agent: AgentPrincipal, opts: { cursor?: string; peek?: 
   const page = all.slice(0, limit);
   const more = all.length > page.length;
   const last = page.at(-1);
-  const next = last ? encodeCursor(last.at, last.id) : encodeCursor(since.at, since.id);
+  const next = last ? cursorAfter(last) : encodeCursor(since.at, since.id);
   if (!opts.peek && last) setSetting(stateKey(agent.tokenId), { cursor: next } satisfies FeedState);
   return {
-    updates: page,
+    updates: page.map(({ ord: _ord, ...e }) => e),
     cursor: next,
     more,
     /** questions addressed to you that are still unanswered, whatever the cursor */

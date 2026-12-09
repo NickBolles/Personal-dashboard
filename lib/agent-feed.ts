@@ -115,9 +115,16 @@ export function decodeCursor(cursor: string | null | undefined): { at: string; i
   }
   return null;
 }
-export const entryKey = (e: Pick<FeedEntry, "at" | "id">) => `${new Date(e.at).toISOString()}\u0000${e.id}`;
-export const afterCursor = (e: Pick<FeedEntry, "at" | "id">, c: { at: string; id: string } | null) => !c || entryKey(e) > entryKey({ at: c.at, id: c.id });
-export const sortEntries = <T extends Pick<FeedEntry, "at" | "id">>(list: T[]) => [...list].sort((a, b) => (entryKey(a) < entryKey(b) ? -1 : 1));
+/**
+ * Order = (time, ord). `ord` breaks same-millisecond ties in insertion order (run events: their SQLite rowid);
+ * random ids never decide order, or a cursor could land past an unread same-millisecond entry.
+ */
+type Ordered = Pick<FeedEntry, "at" | "id"> & { ord?: string };
+export const entryKey = (e: Ordered) => `${new Date(e.at).toISOString()}\u0000${e.ord ?? e.id}`;
+export const afterCursor = (e: Ordered, c: { at: string; id: string } | null) => !c || entryKey(e) > entryKey({ at: c.at, id: c.id });
+export const sortEntries = <T extends Ordered>(list: T[]) => [...list].sort((a, b) => (entryKey(a) < entryKey(b) ? -1 : 1));
+/** The cursor right after this entry. */
+export const cursorAfter = (e: Ordered) => encodeCursor(e.at, e.ord ?? e.id);
 
 const PLURAL: Record<FeedKind, [string, string]> = {
   progress: ["progress report", "progress reports"],

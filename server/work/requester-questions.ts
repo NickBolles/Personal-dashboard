@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { audit } from "@/server/audit";
 import { HttpError } from "@/server/http/errors";
@@ -7,8 +7,8 @@ import { detectSensitivity } from "@/server/ai/rules";
 import { maskAccountNumbers } from "@/lib/ai-redact";
 import { liveOfRun } from "@/lib/agent-runs";
 import { runRef } from "@/lib/cw-runs";
-import type { WorkItem } from "@/lib/work";
-import { ensureRunSeqs, listRunEvents, recordRunEvent, resolveRun } from "./run-events";
+import { isClosed, type WorkItem } from "@/lib/work";
+import { ensureRunSeqs, recordRunEvent, resolveRun } from "./run-events";
 import { activeRun, type TaskCaller, type TaskRunDeps } from "./task-runs";
 import { event } from "./store";
 import * as assistant from "@/server/assistant";
@@ -30,8 +30,27 @@ const defaultDeps: AnswerDeps = {
   steerRun: (...args) => assistant.steerRun(...args),
 };
 
+/** Every question and answer on a run (by type, not a recent-activity window, so the guards stay authoritative). */
+export function questionEvents(userId: string, runIds: string[]) {
+  if (!runIds.length) return [];
+  const E = schema.runEvents;
+  return getDb()
+    .select()
+    .from(E)
+    .where(and(eq(E.userId, userId), inArray(E.runId, runIds), inArray(E.type, ["question", "answer"])))
+    .all()
+    .map((e) => ({
+      id: e.id,
+      runId: e.runId,
+      type: e.type,
+      summary: e.summary,
+      at: e.createdAt,
+      payload: JSON.parse(e.payloadJson) as Record<string, unknown>,
+    }));
+}
+
 function questionsOf(userId: string, runId: string) {
-  const events = listRunEvents(userId, { runIds: [runId], limit: 200 });
+  const events = questionEvents(userId, [runId]);
   const answered = new Set(events.filter((e) => e.type === "answer").map((e) => String(e.payload.questionId ?? "")));
   return { events, open: events.filter((e) => e.type === "question" && !answered.has(e.id)), answered };
 }
@@ -112,6 +131,8 @@ export async function answerQuestion(
     .get();
   if (!run) throw new HttpError(404, "not_found", "No question for you with that id");
   const item = see(run.itemId);
+  // Answering can start a model turn: never on work the owner closed (same rule as steering).
+  if (item.archived || isClosed(item.status)) throw new HttpError(409, "closed", "This task is closed. Ask the owner to reopen it first");
   if (questionsOf(user.id, run.id).answered.has(row.id)) throw new HttpError(409, "answered", "That question was already answered");
   const answer = input.answer.trim();
   if (!answer) throw new HttpError(400, "answer", "Say the answer");

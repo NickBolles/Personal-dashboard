@@ -7,7 +7,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { startMockServer } from "../mock-upstreams/server.mjs";
 import { MOCK_PROFILE_KEYS } from "../mock-upstreams/hermes.mjs";
 import { __setTestDatabase, getDb, schema } from "@/server/db";
@@ -233,6 +233,14 @@ describe("the requester feed (through MCP)", () => {
     expect((await ok(duet, "jarvis_updates")).value.openQuestions).toHaveLength(1);
   });
 
+  it("answering never restarts work the owner closed", async () => {
+    const { ref, task, sessionId } = await startTask();
+    const asked = await ok(worker, "jarvis_ask_requester", { runId: ref, question: "Prod or staging?" });
+    await settle(sessionId);
+    store.updateItem(owner, task.id, { status: "abandoned", reason: "Not needed" }, cid);
+    expect((await call(duet, "jarvis_answer_question", { questionId: asked.value.questionId, answer: "Prod" })).value).toMatchObject({ error: "closed" });
+  });
+
   it("a task's agent can't ask a requester that does not exist", async () => {
     const { task } = tree();
     const own = await ok(worker, "jarvis_run_start", { itemId: task.id, title: "My own run" });
@@ -314,6 +322,12 @@ describe("the requester feed (through MCP)", () => {
     // 60 reports between two reads: the first read returns the oldest 50 and says there is more.
     for (let i = 0; i < 60; i++)
       getDb().transaction((tx) => recordRunEvent(tx, { userId: owner.id, runId, type: "progress", summary: `step ${i}`, via: "agent:momentumchief" }));
+    // All in the same millisecond: order (and the cursor) must follow insertion, not the random ids.
+    getDb()
+      .update(schema.runEvents)
+      .set({ createdAt: new Date().toISOString() })
+      .where(and(eq(schema.runEvents.runId, runId), eq(schema.runEvents.type, "progress")))
+      .run();
     const page1 = await ok(duet, "jarvis_updates");
     expect(page1.value.more).toBe(true);
     expect(page1.value.updates).toHaveLength(50);
