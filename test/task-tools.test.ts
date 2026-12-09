@@ -229,7 +229,7 @@ describe("the rules, one at a time", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ sessionId, idempotencyKey: `task:${started.runId}` });
     expect(sent[0]!.input.startsWith("Go\n\n---\n")).toBe(true);
-    expect(sent[0]!.input).toContain(briefFooter({ id: task.id, title: "Audit preview deployments" }, started.ref));
+    expect(sent[0]!.input).toContain(briefFooter({ id: task.id, title: "Audit preview deployments" }, started.ref, "chiefofstaff"));
     expect(runsOf(task.id).find((r) => r.id === started.runId)?.title).toBe("Second pass");
   });
 

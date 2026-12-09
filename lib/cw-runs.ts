@@ -55,10 +55,14 @@ export const RUN_EVENT_TYPES = [
   "failed",
   "interrupted",
   "resumed",
+  /** the task's agent asked the agent that started the task (docs/duet.md); written by jarvis_ask_requester */
+  "question",
+  /** that agent's answer, delivered into the task chat; written by jarvis_answer_question */
+  "answer",
 ] as const;
 export type RunEventType = (typeof RUN_EVENT_TYPES)[number];
-/** Types only Atlas writes (from run_start / run_update); agents send the rest via jarvis_run_event. */
-export const SYSTEM_RUN_EVENTS: readonly RunEventType[] = ["started", "done", "failed", "interrupted", "resumed"];
+/** Types only Atlas writes (run_start / run_update / ask_requester / answer_question); agents send the rest via jarvis_run_event. */
+export const SYSTEM_RUN_EVENTS: readonly RunEventType[] = ["started", "done", "failed", "interrupted", "resumed", "question", "answer"];
 
 /**
  * The key moments of a task (task threads D4): started, found, made, asked, decided, blocked, handed off, resumed,
