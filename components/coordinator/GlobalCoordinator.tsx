@@ -48,7 +48,7 @@ import { pickTrayLine, type PriorityLine } from "@/lib/coordinator/things";
 import type { DynamicCard, DynamicResponse } from "@/lib/jarvis-ui/dynamic";
 import { useSmartSettings } from "@/components/smart/AssistantText";
 import { DynamicSurface } from "@/components/smart/DynamicSurface";
-import { useCurrentArea } from "@/components/navigation/AtlasBar";
+import { useCurrentScope } from "@/components/navigation/AtlasBar";
 import { areaColor } from "@/lib/area-color";
 import { AnchoredMenu, Button, SectionHeader, SheetHandle, useAnchoredMenu, useNow, useSheetDrag, useToast } from "@/components/ui";
 import type { ComposeScope } from "@/lib/coordinator/compose";
@@ -670,7 +670,10 @@ export function GlobalCoordinator() {
   // The tray is one button with one sentence; a long press (or right-click) goes straight to a tab.
   const trayMenu = useAnchoredMenu();
   // The pill (phones) names the area the page stands in, with its dot.
-  const trayArea = useCurrentArea(true).area;
+  // The pill says where it stands: the area, then the project inside it when the page is in one ("Church › Sound cart").
+  const trayScope = useCurrentScope(true);
+  const trayArea = trayScope.area;
+  const trayWhere = trayArea ? [trayArea.title, trayScope.scope && trayScope.scope.id !== trayArea.id ? trayScope.scope.title : null].filter(Boolean).join(" › ") : null;
   const trayActions = [
     { label: "Atlas", heading: true },
     ...tabs.map((t) => ({ label: t.count ? `${t.label} · ${t.count}` : t.label, onSelect: () => openAt(t.id) })),
@@ -982,7 +985,7 @@ export function GlobalCoordinator() {
                       ) : (
                         <>
                           Atlas
-                          {trayArea ? <span className="gc-tray-area"> · {trayArea.title}</span> : null}
+                          {trayWhere ? <span className="gc-tray-area"> · {trayWhere}</span> : null}
                         </>
                       )}
                     </strong>

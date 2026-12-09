@@ -3,19 +3,19 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ButtonLink, Segmented, Sheet } from "@/components/ui";
-import { useCurrentArea } from "@/components/navigation/AtlasBar";
-import { inArea } from "@/lib/sessions";
+import { useCurrentScope } from "@/components/navigation/AtlasBar";
+import { inScope } from "@/lib/area-scope";
 import { OPEN_SESSIONS_EVENT } from "./events";
 import { SessionList } from "./SessionList";
 import { useSessions } from "./useSessions";
 
-/** The Sessions sheet's body: scoped to the area the page stands in, with Every area one tap away. */
+/** The Sessions sheet's body: scoped to the area or project the page stands in, with Every area one tap away. */
 export function SessionsScoped({ onOpen, live = true }: { onOpen?: () => void; live?: boolean }) {
-  const { area } = useCurrentArea(true);
+  const { items, scope: area } = useCurrentScope(true);
   const [every, setEvery] = useState(false);
   const q = useSessions(live);
   const all = q.data?.sessions ?? [];
-  const scoped = area && !every ? inArea(all, area.id) : all;
+  const scoped = area && !every ? inScope(all, items, area.id) : all;
   return (
     <div className="ses-scoped">
       {area ? (
