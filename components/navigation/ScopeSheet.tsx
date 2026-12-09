@@ -68,9 +68,7 @@ export function ScopeSheet({
           data-scope={node.id}
           onClick={() => onPick(node.id)}
         >
-          {node.depth === 0 && !path ? (
-            <span className="atlas-area-dot" style={{ background: areaColor(node.id) }} aria-hidden="true" />
-          ) : null}
+          {node.depth === 0 && !path ? <span className="atlas-area-dot" style={{ background: areaColor(node.id) }} aria-hidden="true" /> : null}
           <span className="scope-title">
             {path ?? node.title}
             {node.kind === "project" && !path ? <span className="sr-only"> (project)</span> : null}
@@ -123,7 +121,13 @@ export function ScopeSheet({
         <>
           <div className="scope-row" data-current={current === null || undefined}>
             <span className="scope-twist-gap" aria-hidden="true" />
-            <Button variant="ghost" className="scope-name" aria-current={current === null ? "page" : undefined} data-testid="scope-every" onClick={() => onPick(null)}>
+            <Button
+              variant="ghost"
+              className="scope-name"
+              aria-current={current === null ? "page" : undefined}
+              data-testid="scope-every"
+              onClick={() => onPick(null)}
+            >
               <span className="scope-title">Every area</span>
             </Button>
           </div>

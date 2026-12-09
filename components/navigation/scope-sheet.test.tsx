@@ -10,7 +10,13 @@ afterEach(cleanup);
 
 const item = (id: string, title: string, parentId: string | null, kind = "project") => ({ id, title, parentId, kind, archived: false }) as unknown as WorkItem;
 const many = Array.from({ length: 8 }, (_, i) => item(`p_${i}`, `Errand ${i}`, "a_home"));
-const items = [item("a_church", "Church", null, "area"), item("p_sound", "Sound cart", "a_church"), item("p_mixer", "Mixer", "p_sound"), item("a_home", "Home", null, "area"), ...many];
+const items = [
+  item("a_church", "Church", null, "area"),
+  item("p_sound", "Sound cart", "a_church"),
+  item("p_mixer", "Mixer", "p_sound"),
+  item("a_home", "Home", null, "area"),
+  ...many,
+];
 
 const names = () => screen.getAllByTestId("scope-row").map((b) => b.textContent);
 

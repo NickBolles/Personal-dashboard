@@ -673,7 +673,9 @@ export function GlobalCoordinator() {
   // The pill says where it stands: the area, then the project inside it when the page is in one ("Church › Sound cart").
   const trayScope = useCurrentScope(true);
   const trayArea = trayScope.area;
-  const trayWhere = trayArea ? [trayArea.title, trayScope.scope && trayScope.scope.id !== trayArea.id ? trayScope.scope.title : null].filter(Boolean).join(" › ") : null;
+  const trayWhere = trayArea
+    ? [trayArea.title, trayScope.scope && trayScope.scope.id !== trayArea.id ? trayScope.scope.title : null].filter(Boolean).join(" › ")
+    : null;
   const trayActions = [
     { label: "Atlas", heading: true },
     ...tabs.map((t) => ({ label: t.count ? `${t.label} · ${t.count}` : t.label, onSelect: () => openAt(t.id) })),
