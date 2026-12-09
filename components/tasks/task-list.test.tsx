@@ -262,7 +262,11 @@ describe("In flight page", () => {
     await screen.findByText("Compare standing desk frames");
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["In flight"]);
     const filters = screen.getByRole("group", { name: "Which tasks" });
-    expect(within(filters).getAllByRole("button").map((b) => b.textContent)).toEqual(["In flight", "Needs you", "Working", "Stuck", "Open", "Done"]);
+    expect(
+      within(filters)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["In flight", "Needs you", "Working", "Stuck", "Open", "Done"]);
     expect(within(filters).getByRole("button", { name: "In flight" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(within(filters).getByRole("button", { name: "Open" }));
     expect(nav.replace).toHaveBeenLastCalledWith("/resume?view=all", { scroll: false });

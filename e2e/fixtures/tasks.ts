@@ -160,7 +160,14 @@ export function taskFixture(now: number) {
     done: {
       ...base,
       view: "done",
-      groups: [{ id: "area_home", title: "Home", needs: 0, rows: [row({ id: "task_recipes", title: "Recipe box dedupe", state: "done", areaId: "area_home", parentId: "area_home", path: "Home", who: null })] }],
+      groups: [
+        {
+          id: "area_home",
+          title: "Home",
+          needs: 0,
+          rows: [row({ id: "task_recipes", title: "Recipe box dedupe", state: "done", areaId: "area_home", parentId: "area_home", path: "Home", who: null })],
+        },
+      ],
       review: null,
       done: null,
     },

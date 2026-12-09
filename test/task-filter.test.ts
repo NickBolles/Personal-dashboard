@@ -35,7 +35,15 @@ describe("task filters", () => {
 
   it("Needs you keeps matching tasks, and a project while something inside it matches", () => {
     const out = filterGroups(groups(), "needs");
-    expect(ids(out)).toEqual([["home", [["desk", []], ["deep", []]]]]);
+    expect(ids(out)).toEqual([
+      [
+        "home",
+        [
+          ["desk", []],
+          ["deep", []],
+        ],
+      ],
+    ]);
     expect(out[0]!.needs).toBe(2);
   });
 

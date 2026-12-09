@@ -32,7 +32,8 @@ function keep(row: TaskRow, states: readonly TaskState[]): TaskRow | null {
   const inside = (row.children ?? []).map((c) => keep(c, states)).filter((c): c is TaskRow => !!c);
   if (row.project) {
     // A project stays while something inside matches (or its roll-up says something deeper does).
-    const deeper = row.rollup && !row.children ? states.some((s) => s !== "done" && s !== "idle" && (row.rollup![s as keyof typeof row.rollup] ?? 0) > 0) : false;
+    const deeper =
+      row.rollup && !row.children ? states.some((s) => s !== "done" && s !== "idle" && (row.rollup![s as keyof typeof row.rollup] ?? 0) > 0) : false;
     if (!inside.length && !deeper) return null;
     return { ...row, children: inside };
   }

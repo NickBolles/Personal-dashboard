@@ -228,10 +228,7 @@ export function InFlightView() {
           <SelectPicker
             label="Area"
             value={scopeId ?? ""}
-            options={[
-              { value: "", label: "Every area" },
-              ...scopes.map((s) => ({ value: s.id, label: `${"\u2003".repeat(s.depth)}${s.title}` })),
-            ]}
+            options={[{ value: "", label: "Every area" }, ...scopes.map((s) => ({ value: s.id, label: `${"\u2003".repeat(s.depth)}${s.title}` }))]}
             onChange={(value) => set({ in: value || null })}
             testId="tasks-scope"
           />
@@ -239,7 +236,12 @@ export function InFlightView() {
       </header>
       <div className="tl-filters" role="group" aria-label="Which tasks" data-testid="task-filters">
         {TASK_FILTERS.map((f) => (
-          <ChipButton key={f.value} active={f.value === filter} aria-pressed={f.value === filter} onClick={() => set({ view: f.value === "flight" ? null : f.value })}>
+          <ChipButton
+            key={f.value}
+            active={f.value === filter}
+            aria-pressed={f.value === filter}
+            onClick={() => set({ view: f.value === "flight" ? null : f.value })}
+          >
             {f.label}
           </ChipButton>
         ))}
