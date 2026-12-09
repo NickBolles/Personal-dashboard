@@ -112,6 +112,8 @@ export function listSessions(user: CurrentUser): Session[] {
         updatedAt: r.updatedAt,
         finishedAt: r.finishedAt,
         parentRef: r.parentRef,
+        // A run started on an area or a loose conversation counts as the task's once its conversation is filed there.
+        filedUnder: x?.hermesSessionId ? chatHome(t, x.hermesSessionId).task : null,
       }),
     );
   }
