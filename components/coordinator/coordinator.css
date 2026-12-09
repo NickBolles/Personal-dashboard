@@ -1717,3 +1717,28 @@ html[data-kb="open"] .gc-tray-qa {
   color: var(--t3);
   font: 400 0.75rem/1rem var(--sans);
 }
+
+/* A task named in a reply: its state word and title, opening the task's chat. */
+.gc-task-chip {
+  display: inline-flex;
+  vertical-align: baseline;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125em;
+  text-decoration: none;
+}
+.gc-task-chip:hover {
+  border-color: var(--accent);
+}
+.gc-task-chip-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

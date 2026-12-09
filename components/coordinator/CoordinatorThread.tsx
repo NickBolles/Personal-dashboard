@@ -22,7 +22,9 @@ import { api, newIdempotencyKey } from "@/lib/client/api";
 import { refreshSessionLists } from "@/lib/client/session-lists";
 import type { AgentResolution } from "@/lib/agents";
 import { maskedNotice, type RunView, type SessionSummary, type TimelineItem } from "@/lib/hermes";
-import { Markdown, MarkdownRefRenderer } from "@/components/markdown/Markdown";
+import { Markdown, MarkdownLinkRenderer, MarkdownRefRenderer } from "@/components/markdown/Markdown";
+import { taskLinkOf } from "@/lib/task-link";
+import { TaskChip } from "./TaskChip";
 import { AssistantText, useSmartSettings } from "@/components/smart/AssistantText";
 import { MessageAttachments, useChatAttachments, useConversationFiles } from "@/components/chat/Attachments";
 import { ContextSheet, type ContextChip } from "@/components/chat/ContextSheet";
@@ -693,6 +695,17 @@ export function CoordinatorThread({
     target.querySelector<HTMLElement>(".k-thing-title, [data-thing-toggle]")?.focus({ preventScroll: true });
   };
   const refChip = onRef ? (ref: string) => <RefPill id={ref} onClick={() => jumpTo(ref)} className="gc-inline-ref" /> : null;
+  /** A task named in a reply becomes a chip into its chat; every other link stays as the reply wrote it. */
+  const replyLink = (href: string, label: ReactNode) => {
+    const task = taskLinkOf(href);
+    if (task) return <TaskChip link={task} label={label} />;
+    const internal = href.startsWith("/") || href.startsWith("#");
+    return (
+      <a href={href} target={internal ? undefined : "_blank"} rel={internal ? undefined : "noopener noreferrer nofollow"}>
+        {label}
+      </a>
+    );
+  };
   /** One more earlier thread above the ones drawn, keeping what the owner was reading where it was. */
   const loadEarlierThread = () => {
     const body = bodyRef.current;
@@ -851,103 +864,107 @@ export function CoordinatorThread({
               </p>
             ) : null}
             {sid && msgs.length ? (
-              <MarkdownRefRenderer.Provider value={refChip}>
-                {hiddenGroups > 0 ? (
-                  <Button size="sm" variant="ghost" className="gc-load-earlier" data-testid="gc-load-earlier" onClick={loadEarlier}>
-                    Load earlier ({hiddenGroups})
-                  </Button>
-                ) : (
-                  earlierThreads
-                )}
-                <ol aria-label="Latest messages">
-                  {msgs.map((m, index) => (
-                    <Fragment key={m.id}>
-                      {index === dividerIndex && divider ? (
-                        <li className="gc-since" ref={sinceRef}>
-                          <div role="separator" aria-label={divider.label} className="gc-since-label">
-                            <ClockIcon className="h-3.5 w-3.5" />
-                            <span>{divider.label}</span>
-                          </div>
-                          {caughtUp.length ? (
-                            <div className="gc-since-jumps">
-                              {caughtUp.map((chip) => (
-                                <Button
-                                  key={chip.key}
-                                  variant="ghost"
-                                  size="sm"
-                                  className={`gc-since-chip k-t-${chip.tone}`}
-                                  icon={SINCE_ICON[chip.key]}
-                                  disabled={!onJump}
-                                  onClick={() => onJump?.(chip.tab, chip.key)}
-                                >
-                                  {chip.label}
-                                </Button>
-                              ))}
+              <MarkdownLinkRenderer.Provider value={replyLink}>
+                <MarkdownRefRenderer.Provider value={refChip}>
+                  {hiddenGroups > 0 ? (
+                    <Button size="sm" variant="ghost" className="gc-load-earlier" data-testid="gc-load-earlier" onClick={loadEarlier}>
+                      Load earlier ({hiddenGroups})
+                    </Button>
+                  ) : (
+                    earlierThreads
+                  )}
+                  <ol aria-label="Latest messages">
+                    {msgs.map((m, index) => (
+                      <Fragment key={m.id}>
+                        {index === dividerIndex && divider ? (
+                          <li className="gc-since" ref={sinceRef}>
+                            <div role="separator" aria-label={divider.label} className="gc-since-label">
+                              <ClockIcon className="h-3.5 w-3.5" />
+                              <span>{divider.label}</span>
                             </div>
-                          ) : null}
-                        </li>
-                      ) : null}
-                      {isBackgroundNotice(m.text) ? (
-                        <li className="co-msg" data-msg={m.id}>
-                          <BackgroundNotices messages={messageGroups[index]} />
-                        </li>
-                      ) : m.kind === "assistant" ? (
-                        <li key={m.id} className="co-msg" data-who="assistant" data-msg={m.id}>
-                          {toolRuns.has(m.id) ? (
-                            <div className="gc-toolwork" data-testid="gc-toolwork">
-                              <ToolGroup group={toolRuns.get(m.id)!} />
-                            </div>
-                          ) : null}
-                          <div className="co-msg-head flex items-center justify-between gap-1">
-                            <p className="text-xs font-semibold text-muted">{name}</p>
-                            {sid ? (
-                              <span className="flex shrink-0 items-center" data-testid="coordinator-rate">
-                                <RateMessage
-                                  sessionId={sid}
-                                  messageId={m.id}
-                                  surface="coordinator"
-                                  text={m.text}
-                                  who="the coordinator's message"
-                                  model={detail.data?.session?.model ?? null}
-                                  onAskFix={async (prompt) => {
-                                    if (send.isPending || detail.data?.session?.activeRun) {
-                                      toast("Wait for the coordinator to finish, then ask again.", "warn");
-                                      return false;
-                                    }
-                                    await send.mutateAsync({ input: prompt, correction: true });
-                                    return true;
-                                  }}
-                                />
-                              </span>
+                            {caughtUp.length ? (
+                              <div className="gc-since-jumps">
+                                {caughtUp.map((chip) => (
+                                  <Button
+                                    key={chip.key}
+                                    variant="ghost"
+                                    size="sm"
+                                    className={`gc-since-chip k-t-${chip.tone}`}
+                                    icon={SINCE_ICON[chip.key]}
+                                    disabled={!onJump}
+                                    onClick={() => onJump?.(chip.tab, chip.key)}
+                                  >
+                                    {chip.label}
+                                  </Button>
+                                ))}
+                              </div>
                             ) : null}
-                          </div>
+                          </li>
+                        ) : null}
+                        {isBackgroundNotice(m.text) ? (
+                          <li className="co-msg" data-msg={m.id}>
+                            <BackgroundNotices messages={messageGroups[index]} />
+                          </li>
+                        ) : m.kind === "assistant" ? (
+                          <li key={m.id} className="co-msg" data-who="assistant" data-msg={m.id}>
+                            {toolRuns.has(m.id) ? (
+                              <div className="gc-toolwork" data-testid="gc-toolwork">
+                                <ToolGroup group={toolRuns.get(m.id)!} />
+                              </div>
+                            ) : null}
+                            <div className="co-msg-head flex items-center justify-between gap-1">
+                              <p className="text-xs font-semibold text-muted">{name}</p>
+                              {sid ? (
+                                <span className="flex shrink-0 items-center" data-testid="coordinator-rate">
+                                  <RateMessage
+                                    sessionId={sid}
+                                    messageId={m.id}
+                                    surface="coordinator"
+                                    text={m.text}
+                                    who="the coordinator's message"
+                                    model={detail.data?.session?.model ?? null}
+                                    onAskFix={async (prompt) => {
+                                      if (send.isPending || detail.data?.session?.activeRun) {
+                                        toast("Wait for the coordinator to finish, then ask again.", "warn");
+                                        return false;
+                                      }
+                                      await send.mutateAsync({ input: prompt, correction: true });
+                                      return true;
+                                    }}
+                                  />
+                                </span>
+                              ) : null}
+                            </div>
 
-                          <AssistantText text={m.text} messageId={m.id} />
-                          <ActionsTaken actions={actionsFor(m.id)} sessionId={sid ?? undefined} areaHint={d.area.title} compact />
-                          {mentions ? <MentionRows refs={mentionRows(m.id)} render={mentions.render} /> : null}
-                        </li>
-                      ) : (
-                        <li key={m.id} className="co-msg" data-who="user" data-msg={m.id}>
-                          <UserMessage text={m.text} sessionId={sid} onRef={onRef ? jumpTo : undefined} />
-                        </li>
-                      )}
-                    </Fragment>
-                  ))}
-                </ol>
-              </MarkdownRefRenderer.Provider>
+                            <AssistantText text={m.text} messageId={m.id} />
+                            <ActionsTaken actions={actionsFor(m.id)} sessionId={sid ?? undefined} areaHint={d.area.title} compact />
+                            {mentions ? <MentionRows refs={mentionRows(m.id)} render={mentions.render} /> : null}
+                          </li>
+                        ) : (
+                          <li key={m.id} className="co-msg" data-who="user" data-msg={m.id}>
+                            <UserMessage text={m.text} sessionId={sid} onRef={onRef ? jumpTo : undefined} />
+                          </li>
+                        )}
+                      </Fragment>
+                    ))}
+                  </ol>
+                </MarkdownRefRenderer.Provider>
+              </MarkdownLinkRenderer.Provider>
             ) : sid && detail.isSuccess ? (
               <p className="text-sm text-muted">No messages yet.</p>
             ) : null}
 
             {trailingTools ? <ToolGroup group={trailingTools} /> : null}
             {showLive ? (
-              <MarkdownRefRenderer.Provider value={refChip}>
-                <AssistantName.Provider value={name}>
-                  <div className="gc-live" data-testid="gc-live">
-                    <LiveRun state={run.state} onApprove={answerApproval} onClarify={answerClarify} onRetry={run.retry} />
-                  </div>
-                </AssistantName.Provider>
-              </MarkdownRefRenderer.Provider>
+              <MarkdownLinkRenderer.Provider value={replyLink}>
+                <MarkdownRefRenderer.Provider value={refChip}>
+                  <AssistantName.Provider value={name}>
+                    <div className="gc-live" data-testid="gc-live">
+                      <LiveRun state={run.state} onApprove={answerApproval} onClarify={answerClarify} onRetry={run.retry} />
+                    </div>
+                  </AssistantName.Provider>
+                </MarkdownRefRenderer.Provider>
+              </MarkdownLinkRenderer.Provider>
             ) : null}
             {detail.data?.session?.activeRun ? (
               <div className="mt-2 flex flex-wrap items-center gap-1 text-xs">
