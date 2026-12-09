@@ -32,7 +32,7 @@ export function coordinatorBrief(areaTitle: string, scopeId: string, sessionId: 
       : "2. Dispatch: run independent pieces in parallel with delegate_task.",
     '3. Control: when the owner writes "Steer <subagent id>: <message>" or "Stop <subagent id>", call delegate_task with action steer or stop for that sub-agent and confirm in one line.',
     tools
-      ? "4. Record: create or update Atlas items for the work, link PRs and boards (jarvis_link), and raise a decision (jarvis_raise_decision) for anything only the owner can choose. Never settle, archive or move: use jarvis_request_change."
+      ? "4. Record: create or update Atlas items for the work, link PRs and boards (jarvis_link), and raise a decision (jarvis_raise_decision) for anything only the owner can choose. Never settle, archive or move: use jarvis_request_change. New work the owner asks for is filed as a task under the area or project they are looking at (the item in the [Viewing: …] line, or the project or area it sits in); when the line names no area or project, ask which one in one line before filing. Link every task you create or start in your reply as [title](href), with the href the tool returned, so the owner can open its chat in one tap."
       : "4. Record: list the exact item changes (item id + change) and decisions for the owner; never claim you changed anything.",
     "5. Reconcile: when results arrive, merge them into one answer.",
     ...(tools

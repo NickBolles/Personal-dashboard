@@ -10,6 +10,8 @@ import { HttpError } from "@/server/http/errors";
 import { audit } from "@/server/audit";
 import { agentItems, visible } from "./visibility";
 import { addLink, conversationNodes, createItem, updateItem, type OpOut } from "@/server/work/store";
+import { canHaveChat } from "@/lib/task-chat";
+import { taskChatHref } from "@/lib/task-threads";
 import { knownAgents, knownPeople } from "@/server/work/tags";
 import { validateAssignee } from "@/lib/item-tags";
 import { listActivity } from "@/server/work/activity";
@@ -266,7 +268,7 @@ export const TOOLS: ToolDef[] = [
   tool({
     name: "jarvis_create_item",
     description:
-      "Create an item under a parent (area, project or item). kind: project | thread | investigation | note (default thread). Agents can't create areas. Undoable by the owner from Activity.",
+      "Create an item under a parent (area, project or item). kind: project | thread | investigation | note (default thread). Agents can't create areas. Returns href for a task: link it in your reply as [title](href) and Atlas shows it as a chip into the task's chat. Undoable by the owner from Activity.",
     scope: "work.write",
     input: z
       .object({
@@ -289,7 +291,8 @@ export const TOOLS: ToolDef[] = [
       const out: OpOut = {};
       let item = createItem(agent.user, { parentId, kind, title, summary, nextAction }, correlationId, out);
       if (assignee) item = updateItem(agent.user, item.id, { assignee }, correlationId);
-      return { item: brief(item), undoOpId: out.op?.id ?? null };
+      // A task's chat link, for the reply: Atlas shows it as a chip that opens the task's chat.
+      return { item: brief(item), ...(canHaveChat(item) ? { href: taskChatHref(item.id) } : {}), undoOpId: out.op?.id ?? null };
     },
   }),
   tool({

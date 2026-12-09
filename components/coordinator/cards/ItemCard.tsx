@@ -129,7 +129,9 @@ export function ItemCard({ itemId, title, data, changes = [], undo, onRef, onAsk
   const model = item ? itemCardModel({ item, items: data.items, agent, runs: data.runs, decisions: data.decisions, now }) : null;
   const shown = open ? changes : changes.slice(0, CHANGES_SHOWN);
   const hidden = changes.length - shown.length;
-  const href = `/areas?item=${encodeURIComponent(itemId)}`;
+  const overview = `/areas?item=${encodeURIComponent(itemId)}`;
+  // A task opens on its chat (prototype: going straight into the agent chat); a project or area on its page.
+  const href = item && canHaveChat(item) ? taskChatHref(itemId) : overview;
   const name = model?.title ?? title;
   // The run that most needs a look gets the visible chip.
   const runs = model ? [...byNeed(model.attention, data.events), ...model.working] : [];
@@ -164,6 +166,7 @@ export function ItemCard({ itemId, title, data, changes = [], undo, onRef, onAsk
   const actions = [
     { label: model ? `${model.kind} · ${model.headline.label}` : name, heading: true },
     { label: model ? `Open ${model.container ? model.kind.toLowerCase() : "task"}` : "Try opening it", onSelect: () => router.push(href) },
+    href !== overview ? { label: "Open overview", onSelect: () => router.push(overview) } : null,
     onAsk ? { label: "Ask in chat", onSelect: () => onAsk(name) } : null,
     ...(model?.decisions ?? []).slice(0, 3).map((d) => ({ label: named(`Review ${d.ref}`, d.question), disabled: !onRef, onSelect: () => onRef?.(d.ref) })),
     ...runs.slice(0, 3).map((r) => ({ label: named(`Go to ${r.ref}`, r.title), disabled: !onRef, onSelect: () => onRef?.(r.ref) })),

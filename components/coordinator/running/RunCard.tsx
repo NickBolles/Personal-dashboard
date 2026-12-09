@@ -33,6 +33,7 @@ import {
 } from "@/lib/coordinator/run-card";
 import { childrenOf, type CoordinatorRunRow } from "@/lib/coordinator/runs-view";
 import { relativeTime } from "@/lib/time";
+import { taskChatHref } from "@/lib/task-threads";
 import { WORK_WORD, workStateOfExec, workStateOfRun } from "@/lib/work-words";
 import "./run-card.css";
 
@@ -323,7 +324,8 @@ export function RunCard({
     { label: "Ask in chat", onSelect: ask },
     { label: open ? "Close log" : "Open log", onSelect: () => setOpen((value) => !value) },
     asks && onRef ? { label: `Review ${asks.ref}`, onSelect: () => onRef(asks.ref) } : null,
-    run.itemId ? { label: "Open task", onSelect: () => router.push(`/areas?item=${encodeURIComponent(run.itemId)}`) } : null,
+    run.itemId ? { label: "Open in the task chat", onSelect: () => router.push(taskChatHref(run.itemId, run.ref)) } : null,
+    run.itemId ? { label: "Open task overview", onSelect: () => router.push(`/areas?item=${encodeURIComponent(run.itemId)}`) } : null,
     prUrl ? { label: "Open pull request", onSelect: () => void window.open(prUrl, "_blank", "noopener,noreferrer") } : null,
     { label: `Copy ${run.ref}`, onSelect: () => void navigator.clipboard?.writeText(run.ref).catch(() => undefined) },
     canStop ? { label: "Stop…", danger: true, onSelect: () => onStopping(run.ref) } : null,
@@ -385,8 +387,9 @@ export function RunCard({
           />
         }
         sub={peek || undefined}
-        // The title opens the item the run is for; the chevron opens the run's own detail in place.
-        href={run.itemId ? `/areas?item=${encodeURIComponent(run.itemId)}` : undefined}
+        // The title opens the run in its task's chat (an area or project falls back to its page); the chevron
+        // opens the run's own detail in place.
+        href={run.itemId ? taskChatHref(run.itemId, run.ref) : undefined}
         expanded={open}
         onToggle={() => setOpen((value) => !value)}
         toggleLabel={`Details for ${run.ref}`}
@@ -505,14 +508,8 @@ export function RunCard({
             </ButtonLink>
           ) : null}
           {run.itemId ? (
-            <ButtonLink
-              size="sm"
-              variant="ghost"
-              className="rc-act"
-              href={`/areas?item=${encodeURIComponent(run.itemId)}`}
-              icon={<AreasIcon className={small} />}
-            >
-              Open task
+            <ButtonLink size="sm" variant="ghost" className="rc-act" href={taskChatHref(run.itemId, run.ref)} icon={<AreasIcon className={small} />}>
+              Open in the task chat
             </ButtonLink>
           ) : null}
           {canStop && asks ? (

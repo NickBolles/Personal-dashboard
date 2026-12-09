@@ -91,10 +91,11 @@ it("a quiet item shows its status, where it sits and what is next; actions are o
   expect(card().getByText("#q4")).toBeTruthy();
   expect(card().getByText("Confirm the sale dates")).toBeTruthy();
   // The arrow goes straight to the item; the rest of the actions are one tap in.
-  expect(card().getByRole("link", { name: "Open Holiday sale checklist" }).getAttribute("href")).toBe("/areas?item=b");
+  // A task opens on its chat (the overview is one more tap, from the menu).
+  expect(card().getByRole("link", { name: "Open Holiday sale checklist" }).getAttribute("href")).toBe("/areas?item=b&tab=chat");
   expect(card().queryByRole("link", { name: "Open task" })).toBeNull();
   fireEvent.click(head());
-  expect(card().getByRole("link", { name: "Open task" }).getAttribute("href")).toBe("/areas?item=b");
+  expect(card().getByRole("link", { name: "Open task" }).getAttribute("href")).toBe("/areas?item=b&tab=chat");
   expect(card().getByText("Last year's list, updated.")).toBeTruthy();
   fireEvent.click(card().getByRole("button", { name: "Ask in chat about Holiday sale checklist" }));
   expect(onAsk).toHaveBeenCalledExactlyOnceWith("Holiday sale checklist");
@@ -184,6 +185,7 @@ it("right-click or long-press opens a menu with everything the card can do", () 
   const menu = within(screen.getByRole("menu", { name: "Actions for Holiday sale checklist" }));
   expect(menu.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
     "Open task",
+    "Open overview",
     "Ask in chat",
     "Review D-14 · Use last year's dates?",
     "Go to R-3 · Smoke tests",
@@ -197,6 +199,9 @@ it("right-click or long-press opens a menu with everything the card can do", () 
   expect(screen.queryByRole("menu")).toBeNull();
   fireEvent.contextMenu(document.querySelector("article")!, { clientX: 40, clientY: 60 });
   fireEvent.click(screen.getByRole("menuitem", { name: "Open task" }));
+  expect(push).toHaveBeenLastCalledWith("/areas?item=b&tab=chat");
+  fireEvent.contextMenu(document.querySelector("article")!, { clientX: 40, clientY: 60 });
+  fireEvent.click(screen.getByRole("menuitem", { name: "Open overview" }));
   expect(push).toHaveBeenLastCalledWith("/areas?item=b");
   fireEvent.contextMenu(document.querySelector("article")!, { clientX: 40, clientY: 60 });
   fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
