@@ -12,7 +12,7 @@ import * as assistant from "@/server/assistant";
 import { sessionProfile } from "@/integrations/hermes/service";
 import { getPreferences } from "@/server/settings";
 import { areaDefaultsFor } from "@/server/references";
-import { effectiveAutonomy, policyInstructions } from "@/lib/away";
+import { effectiveAutonomy, type EffectiveAutonomy } from "@/lib/away";
 import { liveOfRun } from "@/lib/agent-runs";
 import { canHaveChat } from "@/lib/task-chat";
 import { isClosed, type WorkItem } from "@/lib/work";
@@ -122,13 +122,35 @@ function startsToday(userId: string, now: Date) {
 }
 
 /** What every brief ends with: where this is tracked and how the working agent reports back (docs/agent-tools.md). */
-export function briefFooter(item: Pick<WorkItem, "id" | "title">, ref: string) {
+export function briefFooter(item: Pick<WorkItem, "id" | "title">, ref: string, requester?: string | null) {
   return [
     "---",
     `Atlas task: ${item.title} (item ${item.id}), run ${ref}. This conversation is the task's chat: do the work here.`,
     `Report each key moment with jarvis_run_event (runId ${ref}, type "progress", moment "found" | "made" | "blocked" | "handed_off"): one line of at most 140 characters each. Report at least one before you finish.`,
     `When you finish or fail, call jarvis_run_update (runId ${ref}) with state done or failed and a one-line summary.`,
+    ...(requester
+      ? [
+          `@${requester} started this task for the owner and follows it through Atlas. To ask @${requester} something (a detail of the request, which option it meant), call jarvis_ask_requester (runId ${ref}); its answer arrives in this chat.`,
+        ]
+      : []),
     `To ask the owner, call jarvis_raise_decision (itemId ${item.id}, runId ${ref}).`,
+  ].join("\n");
+}
+
+/**
+ * Standing instructions for a task chat a bot started (docs/duet.md). Not the scheduled-run text: that one says the
+ * run is unattended and must not use tools, so the task's agent never reported and its questions went into a
+ * proposals block nothing reads. Reporting is always expected; the area's autonomy still bounds changes beyond the brief.
+ */
+export function taskInstructions(mode: EffectiveAutonomy, requester: string | null) {
+  return [
+    `You are working an Atlas task in its own chat${requester ? `, started for the owner by @${requester}` : ""}. Doing what the brief asks is in scope.`,
+    "Atlas reporting tools are always allowed and expected: jarvis_run_event for key moments, jarvis_run_update when you finish or fail, jarvis_raise_decision for the owner" +
+      (requester ? `, jarvis_ask_requester for @${requester}.` : "."),
+    mode === "low_risk"
+      ? "This area lets you make low-risk, reversible changes that the brief needs. Ask before anything else."
+      : "Ask before any change the brief does not clearly ask for (raise a decision or ask the requester).",
+    "Never settle, abandon, supersede, merge, deploy, spend money or message anyone outside Atlas. Device changes are proposals (jarvis_propose_device_change). Never include credentials, tokens or full account numbers.",
   ].join("\n");
 }
 
@@ -200,14 +222,16 @@ export async function startTask(
   const settings = where?.settings ?? null;
   const area = areaOf(user, item.id);
   const autonomy = area ? effectiveAutonomy({ title: area.title, systemKey: area.systemKey, settings: area.settings }) : "propose";
+  // The agent that asked for this task follows it (agent_runs.token_id) unless it is also the one doing it.
+  const requester = caller.tokenId && caller.profile !== chatProfile ? caller.profile : null;
   let hermesRunId: string | null = null;
   try {
     const run = await deps.startRun(
       user,
       {
         sessionId,
-        input: maskAccountNumbers(`${brief}\n\n${briefFooter(item, registered.ref)}`),
-        instructions: maskAccountNumbers([settings?.instructions, policyInstructions(autonomy)].filter(Boolean).join("\n\n")) || undefined,
+        input: maskAccountNumbers(`${brief}\n\n${briefFooter(item, registered.ref, requester)}`),
+        instructions: maskAccountNumbers([settings?.instructions, taskInstructions(autonomy, requester)].filter(Boolean).join("\n\n")) || undefined,
         idempotencyKey: `task:${registered.runId}`,
         model: settings?.defaultModel || prefs.defaultModel || undefined,
         provider: settings?.defaultProvider || prefs.defaultProvider || undefined,

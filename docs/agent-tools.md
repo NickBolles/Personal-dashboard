@@ -41,12 +41,12 @@ token** the owner mints in **Settings → Agents → Agent access**. The proposa
 
 | Scope                | Lets the agent                                                                                                                                                                                 |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `work.read`          | `jarvis_tree`, `jarvis_search`, `jarvis_get_item`, `jarvis_list_decisions`                                                                                                                     |
+| `work.read`          | `jarvis_tree`, `jarvis_search`, `jarvis_get_item`, `jarvis_list_decisions`, `jarvis_updates`, `jarvis_wait_for_update`, `jarvis_task_status` (docs/duet.md)                                    |
 | `work.write`         | `jarvis_create_item`, `jarvis_update_item`, `jarvis_add_note`, `jarvis_link`, `jarvis_add_quick_action`                                                                                        |
 | `decisions.write`    | `jarvis_raise_decision`, `jarvis_supersede_decision`, `jarvis_request_change`, `jarvis_propose_device_change`, `jarvis_suggest`                                                                |
-| `runs.write`         | `jarvis_run_start`, `jarvis_run_update`, `jarvis_run_event`, `jarvis_read_subagent_log`                                                                                                        |
+| `runs.write`         | `jarvis_run_start`, `jarvis_run_update`, `jarvis_run_event`, `jarvis_read_subagent_log`, `jarvis_ask_requester`                                                                                |
 | `conversations.file` | `jarvis_file_conversation` (also needs a route for the profile in Settings → Agents)                                                                                                           |
-| `tasks.run`          | `jarvis_start_task`, `jarvis_steer_task`, `jarvis_hand_off` (not a default scope: the owner opts a token in)                                                                                   |
+| `tasks.run`          | `jarvis_start_task`, `jarvis_steer_task`, `jarvis_hand_off`, `jarvis_answer_question` (not a default scope: the owner opts a token in)                                                         |
 | `todos.read`         | `jarvis_tasks_list_lists`, `jarvis_tasks_search`: household to-dos and chores across Skylight, Home Assistant to-do lists (incl. Google Tasks via HA) and Atlas to-dos (opt-in, docs/tasks.md) |
 | `todos.write`        | `jarvis_tasks_create`, `jarvis_tasks_update`, `jarvis_tasks_complete`, `jarvis_tasks_undo` (opt-in; audited, undoable, never deletes)                                                          |
 
@@ -147,6 +147,10 @@ Owner-only coordinator APIs (`work.use`, never agent tokens): `GET /api/coordina
 returns runs, their last 100 events (chronological) and lastLooked; `GET /api/coordinator/runs/[ref]/events?limit=`
 returns one run's last events (1–200). `GET/POST /api/coordinator/looked` reads/upserts last-looked
 markers for chat/needs/running/changes/context; POST `{surface, at?}` defaults to now and clamps future timestamps.
+
+## Following tasks you started (docs/duet.md)
+
+The agent that starts or hands off a task is its **requester** and follows it: `jarvis_updates` (cursor feed of progress, questions for you, owner decisions, approvals, silent chats, ends), `jarvis_wait_for_update` (long-poll ≤45 s), `jarvis_task_status` (state + next step + the chat's last reply, no model run), `jarvis_answer_question` (answer a `question_for_you` into the task chat). The task's agent asks its requester with `jarvis_ask_requester`. While updates are unread, every tool result carries one extra `[Atlas] N unread updates …` text block (and `structuredContent.atlasUpdates`). Owner decisions stay owner-only.
 
 ## Delegations (PR 3)
 

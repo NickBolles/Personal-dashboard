@@ -434,6 +434,19 @@ export async function getSessionDetail(user: CurrentUser, id: string) {
   };
 }
 
+/**
+ * The latest assistant reply in a conversation (access-checked; one Hermes GET of its last few messages). Used by
+ * the agent status tool (docs/duet.md) to say what a task chat last said when its agent never reported.
+ */
+export async function latestReply(user: CurrentUser, id: string): Promise<{ at: string | null; text: string } | null> {
+  assertSessionId(id);
+  assertAccess(user, id, "read");
+  const res = await HermesSessionClient.messages(connForSession(id), id, { order: "latest", limit: 20 });
+  const last = [...res.data].reverse().find((m) => m.role === "assistant" && !m.display_kind && typeof m.content === "string" && m.content.trim().length > 0);
+  if (!last) return null;
+  return { at: typeof last.timestamp === "number" ? new Date(last.timestamp * 1000).toISOString() : null, text: String(last.content).trim() };
+}
+
 /** Access-checked summary of one session: a single GET, no messages or list scan. */
 export async function getSessionSummary(user: CurrentUser, id: string) {
   assertSessionId(id);

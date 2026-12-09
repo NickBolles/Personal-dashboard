@@ -8,8 +8,8 @@ import { getDb, schema } from "@/server/db";
 import { newId } from "@/server/crypto";
 import { HttpError } from "@/server/http/errors";
 import { audit } from "@/server/audit";
-import { effectiveAreaPolicy } from "@/server/ai/rules";
-import { addLink, conversationNodes, createItem, listItems, updateItem, type OpOut } from "@/server/work/store";
+import { agentItems, visible } from "./visibility";
+import { addLink, conversationNodes, createItem, updateItem, type OpOut } from "@/server/work/store";
 import { knownAgents, knownPeople } from "@/server/work/tags";
 import { validateAssignee } from "@/lib/item-tags";
 import { listActivity } from "@/server/work/activity";
@@ -28,6 +28,7 @@ import { findDecision, listDecisionRows, raiseDecision, withdrawDecision } from 
 import { RUN_TOOLS } from "./run-tools";
 import { TASK_TOOLS } from "./task-tools";
 import { TODO_TOOLS } from "./todo-tools";
+import { FEED_TOOLS } from "./feed-tools";
 import { lockSchema, pipelineSchema, runRef } from "@/lib/cw-runs";
 import { ensureRunSeqs, recordRunTransition, resolveRun, runIdentifier } from "@/server/work/run-events";
 
@@ -78,30 +79,7 @@ const tool = <S extends z.ZodType>(t: ToolDef<S>) => t as unknown as ToolDef;
 
 // --- visibility -----------------------------------------------------------------------------
 
-/** The owner's items an agent may see: no aiPolicy=excluded subtrees, no archived. */
-export function agentItems(userId: string): { items: WorkItem[]; byId: Map<string, WorkItem> } {
-  const all = listItems(userId);
-  const byId = new Map(all.map((i) => [i.id, i]));
-  const hidden = new Map<string, boolean>();
-  const isHidden = (i: WorkItem | undefined, depth = 0): boolean => {
-    if (!i) return true;
-    const known = hidden.get(i.id);
-    if (known !== undefined) return known;
-    let h = i.archived;
-    if (!h) h = effectiveAreaPolicy({ title: i.title, aiPolicy: i.settings?.aiPolicy ?? null }) === "excluded";
-    if (!h && i.parentId !== null) h = depth > 60 ? true : isHidden(byId.get(i.parentId), depth + 1);
-    hidden.set(i.id, h);
-    return h;
-  };
-  const items = all.filter((i) => !isHidden(i));
-  return { items, byId: new Map(items.map((i) => [i.id, i])) };
-}
-
-export function visible(userId: string, itemId: string): WorkItem {
-  const v = agentItems(userId).byId.get(itemId);
-  if (!v) throw new HttpError(404, "not_found", "No item with that id (or it isn't available to agents)");
-  return v;
-}
+export { agentItems, visible };
 
 const brief = (i: WorkItem) => ({
   id: i.id,
@@ -633,6 +611,7 @@ export const TOOLS: ToolDef[] = [
   ...RUN_TOOLS,
   ...TASK_TOOLS,
   ...TODO_TOOLS,
+  ...FEED_TOOLS,
 ];
 
 export const TOOL_BY_NAME = new Map(TOOLS.map((t) => [t.name, t]));

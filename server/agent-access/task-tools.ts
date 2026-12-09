@@ -20,7 +20,7 @@ export const TASK_TOOLS: ToolDef[] = [
   tool({
     name: "jarvis_start_task",
     description:
-      "Start work on a task: opens the task's own chat with your brief, on the agent that works on it (its assignee, else the agent of its area, else Atlas), and registers the run there. Use this instead of doing the work in your own conversation. Create the task first with jarvis_create_item if it does not exist. Refused while the task's chat already has a run in flight (steer it instead). Returns {itemId, runId, ref, sessionId, worker, href, undoOpId}; in your reply, link the task by its href and do not repeat the brief.",
+      "Start work on a task: opens the task's own chat with your brief, on the agent that works on it (its assignee, else the agent of its area, else Atlas), and registers the run there. Use this instead of doing the work in your own conversation. Create the task first with jarvis_create_item if it does not exist. Refused while the task's chat already has a run in flight (steer it instead). Returns {itemId, runId, ref, sessionId, worker, href, undoOpId}; in your reply, link the task by its href and do not repeat the brief. You follow the task from then on: its progress, questions for you and its end come back through jarvis_updates (or jarvis_wait_for_update while you wait).",
     scope: "tasks.run",
     input: z
       .object({
