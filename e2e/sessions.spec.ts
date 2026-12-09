@@ -127,6 +127,35 @@ test("Sessions sheet groups an area's sessions; a row opens its view, where Stee
   await expect(page.getByTestId("gc-scope")).toContainText(`Mitre the frame ${nonce}`);
 });
 
+test("A task's follow-up card shows what the waiting run said, and Reply opens the task's own chat with the run named", async ({ page }, info) => {
+  const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
+  const { itemId } = await seed(page, nonce, (Date.now() % 900_000) + 1000 + info.retry);
+  // A run that hands back with a report and no question: the card leads with it.
+  const back = (await mcpCall(page, minted!.token, "jarvis_run_start", { itemId, title: `Plane the lid ${nonce}` })) as { runId: string; ref: string };
+  await mcpCall(page, minted!.token, "jarvis_run_update", { runId: back.runId, state: "waiting", summary: `Lid planed flat ${nonce}; which finish?` });
+
+  await page.goto(`/areas?item=${itemId}`);
+  const card = page.getByTestId("task-follow-up");
+  await expect(card).toContainText("Needs you");
+  await expect(card).toContainText(`Plane the lid ${nonce}`);
+  await expect(card.getByTestId("follow-up-said")).toContainText(`Lid planed flat ${nonce}; which finish?`);
+  await expect(card).toContainText("Opens this task's chat. The answer comes back there.");
+  // The run is named once: no second banner, no link off to another chat.
+  await expect(page.getByTestId("item-escalation")).toHaveCount(0);
+  await expect(card.getByRole("link")).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+
+  await card.getByRole("button", { name: `Reply ${back.ref} in this task's chat` }).click();
+  await expect(page.getByTestId("task-first-input")).toHaveValue(`About ${back.ref}: `);
+  // Nothing was sent: the task still has no chat until the owner sends.
+  const item = (await (await page.request.get(`/api/work/items/${itemId}`)).json()) as { item: { primarySessionId: string | null } };
+  expect(item.item.primarySessionId).toBeNull();
+
+  // The run's own page follows up in the same place.
+  await page.goto(`/sessions/${back.ref}`);
+  await expect(page.getByTestId("session-follow-up")).toHaveAttribute("href", `/areas?item=${itemId}&tab=chat&compose=1&about=${encodeURIComponent(back.ref)}`);
+});
+
 test("Make shelves a run's PR by itself; the artifact view marks it Draft with Undo, and Revise fills Atlas's composer", async ({ page }, info) => {
   const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
   const pr = (Date.now() % 900_000) + 1000 + info.retry;
@@ -159,21 +188,24 @@ test("Make shelves a run's PR by itself; the artifact view marks it Draft with U
   await expect(page.getByTestId("gc-input")).toHaveValue(new RegExp(`Revise the pr "Glue the carcass ${nonce}".*: squeeze out the glue`));
 });
 
-test("A task page lists its sessions, needs-you first, and what was made for it; its state reads in the plan's words", async ({ page }, info) => {
+test("A task page lists each of its runs once, needs-you first, and what was made for it; its state reads in the plan's words", async ({ page }, info) => {
   const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
-  const { itemId, waits, runs, done } = await seed(page, nonce, (Date.now() % 900_000) + 1000 + info.retry);
+  const { itemId, done } = await seed(page, nonce, (Date.now() % 900_000) + 1000 + info.retry);
 
   await page.goto(`/areas?item=${itemId}`);
   // The task's state as one of the plan's eight words; a run waits on the owner, another runs.
   await expect(page.getByTestId("task-state")).toHaveAttribute("data-plan-state", /^(needs|working)$/);
 
-  const sessions = page.getByTestId("task-sessions");
-  await expect(sessions.getByRole("heading", { name: /Sessions/ })).toContainText("3");
-  const rows = sessions.getByTestId("session-row");
-  await expect(rows).toHaveCount(3);
-  await expect(rows.first()).toHaveAttribute("data-session", waits.ref);
-  await expect(sessions.locator(`[data-session="${runs.ref}"]`)).toContainText("Cutting the second corner");
-  await expect(sessions.locator(`[data-session="${done.ref}"]`).getByRole("link").first()).toHaveAttribute("href", `/sessions/${done.ref}`);
+  // Each run is one row under Agents and sub-tasks (opened in place), not a second time under Sessions.
+  const agents = page.getByTestId("item-agent-panel");
+  const runRows = agents.getByTestId("agent-run");
+  await expect(runRows).toHaveCount(3);
+  await expect(runRows.first()).toContainText(`Rabbet the back ${nonce}`);
+  await expect(runRows.filter({ hasText: `Mitre the frame ${nonce}` })).toContainText("Cutting the second corner");
+  await expect(runRows.filter({ hasText: `Glue the carcass ${nonce}` })).toHaveCount(1);
+  await expect(page.getByTestId("task-sessions")).toHaveCount(0);
+  // The run that asked a question is answered on its decision card, not followed up as well.
+  await expect(page.getByTestId("task-follow-up")).toHaveCount(0);
 
   // The PR the finished run opened is on the task's Made and linked, opening its page on Make.
   const made = page.getByTestId("work-links").getByTestId("artifact-row");

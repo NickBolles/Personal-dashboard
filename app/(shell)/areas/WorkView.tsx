@@ -27,6 +27,7 @@ import {
 import { Badge, Button, Card, Empty, Spinner, inputCls } from "@/components/ui/legacy";
 import { useAgentRuns } from "@/components/agents/AgentRuns";
 import { EscalationBanner } from "@/components/work/EscalationBanner";
+import { FollowUpCard } from "@/components/work/FollowUpCard";
 import { CaptureTriageCard } from "@/components/capture/CaptureTriageCard";
 import { itemAgentChip } from "@/components/work/AgentChip";
 import { ItemWorkList, useItemWork, workRowId } from "@/components/work/ItemWork";
@@ -92,7 +93,9 @@ import {
   itemNow,
   linkKind,
   logLine,
+  taskFollowUp,
   type ContainerRollup,
+  type FollowUp,
   type ItemNow,
   type ItemWorkRow,
   type RollupItemRow,
@@ -962,13 +965,23 @@ function ItemDetail({
   const action = itemPrimary(d, canChat);
   // Now: the escalation, else a pointer to what waits on the owner, else the one primary action for this state.
   const escalation = leaf ? selectEscalation(item.id, asked.data?.entries ?? [], work.info, nowMs) : null;
-  const escalated = !!escalation;
+  // Agent work that needs a look is ONE card, answered in the task's own chat (lib/item-page.ts taskFollowUp). It
+  // says what a stalled or failed run's banner would, so it takes that banner's place, and the runs it names are
+  // not pointed at a second time. Without the chat on this page, the banner and the pointer stay as they were.
+  const followUp = leaf && chatTab && canChat ? taskFollowUp(work.rows, nowMs) : null;
+  const followed = new Set(followUp ? [followUp.row, ...followUp.also].map((row) => row.key) : []);
+  const escalated = !!escalation && !(followUp && escalation.kind === "run");
   const now: ItemNow = leaf
-    ? itemNow({ itemId: item.id, escalation: escalated, action, rows: work.rows, decisions: work.decisions })
+    ? itemNow({ itemId: item.id, escalation: escalated, action, rows: work.rows.filter((row) => !followed.has(row.key)), decisions: work.decisions })
     : { kind: "action", action };
-  const needsOwner = now.kind !== "action";
+  const needsOwner = now.kind !== "action" || !!followUp;
   /** The state action the page shows as its primary; null while something needs the owner (it is in ⋯ then). */
-  const shown = container || now.kind !== "action" ? null : now.action;
+  const shown = container || needsOwner ? null : now.action;
+  /** Reply, Follow up, Resume or Retry: the task's chat opens with the words started. Nothing is sent from here. */
+  const followUpInChat = (f: FollowUp) => {
+    setPrefill({ text: f.draft, at: Date.now() });
+    setTab("chat");
+  };
   // Links come oldest first: prefer the newest open PR (implementation role first), else the newest PR.
   const prLinks = d.links.filter((l) => l.kind === "github_pr" && l.url).reverse();
   const openPr =
@@ -1231,7 +1244,10 @@ function ItemDetail({
             Next
           </h3>
         ) : null}
-        {leaf ? <EscalationBanner itemId={item.id} onAskAgain={canChat ? () => (chatTab ? setTab("chat") : setDialog("continue")) : undefined} /> : null}
+        {leaf ? (
+          <EscalationBanner itemId={item.id} runs={!followUp} onAskAgain={canChat ? () => (chatTab ? setTab("chat") : setDialog("continue")) : undefined} />
+        ) : null}
+        {followUp ? <FollowUpCard followUp={followUp} onFollowUp={followUpInChat} onDetails={(row) => jumpToWork(row.key)} /> : null}
         {leaf ? <CaptureTriageCard itemId={item.id} /> : null}
         {now.kind === "pointer" ? (
           <p className="ip-now-pointer" data-testid="now-pointer">
@@ -1290,17 +1306,19 @@ function ItemDetail({
   const said = (parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" · ");
   const status: TaskStatus | null = !chatTab
     ? null
-    : now.kind === "pointer"
-      ? { state: "needs", text: now.decisions[0] ? said([now.decisions[0].ref, now.decisions[0].question]) : said([now.rows[0]?.title, now.rows[0]?.note]) }
-      : escalation?.kind === "decision"
-        ? { state: "needs", text: escalation.decision.question }
-        : escalation?.kind === "run"
-          ? { state: escalation.stalled ? "stalled" : "failed", text: escalation.run.title }
-          : escalation
-            ? { state: "failed", text: "The last run failed" }
-            : topRow
-              ? { state: topRow.state, text: said([topRow.title, topRow.note]) }
-              : null;
+    : followUp
+      ? { state: followUp.row.state, text: said([followUp.row.refId, followUp.row.title]) }
+      : now.kind === "pointer"
+        ? { state: "needs", text: now.decisions[0] ? said([now.decisions[0].ref, now.decisions[0].question]) : said([now.rows[0]?.title, now.rows[0]?.note]) }
+        : escalation?.kind === "decision"
+          ? { state: "needs", text: escalation.decision.question }
+          : escalation?.kind === "run"
+            ? { state: escalation.stalled ? "stalled" : "failed", text: escalation.run.title }
+            : escalation
+              ? { state: "failed", text: "The last run failed" }
+              : topRow
+                ? { state: topRow.state, text: said([topRow.title, topRow.note]) }
+                : null;
   // The task's own chat is a pane of this page (and the status bar speaks for it): a turn in it is not also a row.
   const agentRows = chatTab ? work.rows.filter((row) => row.kind !== "chat" || (!!row.sessionId && row.sessionId !== item.primarySessionId)) : work.rows;
   const plan =
@@ -1336,7 +1354,8 @@ function ItemDetail({
         <div className="wk-panel ip-body px-3 py-3 sm:px-5 lg:px-6 lg:py-4">
           {/* One timeline: the list a task's row opens in place. The chat is a tab of this page; side by side it is already on screen. */}
           <TaskTimelineSection taskId={item.id} onOpenChat={chatTab && !split ? () => setTab("chat") : undefined} />
-          <TaskSessions taskId={item.id} />
+          {/* Sessions lists only what Agents and sub-tasks does not: one row per run on this page. */}
+          <TaskSessions taskId={item.id} skip={agentRows.flatMap((row) => (row.kind === "run" && row.refId ? [row.refId] : []))} />
           <ItemWorkList
             label="Agents and sub-tasks"
             itemId={item.id}
@@ -1359,7 +1378,8 @@ function ItemDetail({
           <LogLine d={d} defaultOpen={logOpen} onSelect={onSelect} />
           {chatTab && wide ? <ItemRail d={d} onSelect={onSelect} inline /> : null}
         </div>
-        {chatTab && !split ? <TaskStatusBar status={status} onOpen={() => setTab("chat")} /> : null}
+        {/* On a phone this bar sticks over the page, often over the follow-up card's own button: it does the same thing. */}
+        {chatTab && !split ? <TaskStatusBar status={status} onOpen={() => (followUp ? followUpInChat(followUp) : setTab("chat"))} /> : null}
       </div>
       {wide && !chatTab ? <ItemRail d={d} onSelect={onSelect} /> : null}
     </div>

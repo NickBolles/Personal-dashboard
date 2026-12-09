@@ -65,7 +65,9 @@ function runNote(run: ExternalRun, state: WorkState, decision: RunWorkRow["decis
   const said = summary.toLowerCase() === flat(run.title).toLowerCase() ? "" : summary;
   if (state === "needs") return decision ? `answer ${decision.ref}` : said;
   if (state === "stalled") return run.state === "interrupted" ? "interrupted, waiting to be resumed" : `no report for ${ageLabel(run.updatedAt, now)}`;
-  if (state === "working") return flat(tracked?.lastEvent?.summary) || said;
+  // A last event that only repeats the title (a start says its title) is skipped for what the run last said.
+  const last = flat(tracked?.lastEvent?.summary);
+  if (state === "working") return (last.toLowerCase() === flat(run.title).toLowerCase() ? "" : last) || said;
   return said;
 }
 
@@ -200,6 +202,63 @@ export function itemNow(input: {
   const rows = input.rows.filter((r) => WORK_GROUP[r.state] === "needs");
   if (decisions.length || rows.length) return { kind: "pointer", decisions, rows };
   return { kind: "action", action: input.action };
+}
+
+/**
+ * Following up on a task: what the page leads with when agent work on it needs a look, and the one way to answer
+ * it. The run that waits on the owner comes first, then one that failed, then one that went silent. A run that asked
+ * a question (D-n) is not here: its decision card is answered in place. A failure or silence that a newer run by the
+ * same agent has replaced is history, not something to follow up.
+ *
+ * Every follow-up is written in the task's own chat (the composer opens with `draft`; nothing is sent from the
+ * page), so the answer comes back in that same chat.
+ */
+export type FollowUpVerb = "Reply" | "Follow up" | "Resume" | "Retry";
+export type FollowUp = {
+  row: RunWorkRow;
+  verb: FollowUpVerb;
+  /** After the state word: "no report for 5 h", "interrupted", or nothing when the state says it all. */
+  detail: string | null;
+  /** What the agent last said, in full; null when it said nothing past its title. */
+  said: string | null;
+  /** When it last said anything. */
+  at: string;
+  /** What the composer opens with. It names the run, so the agent on the chat knows which work it is about. */
+  draft: string;
+  /** The other runs that need a look, named beside the first rather than given cards of their own. */
+  also: RunWorkRow[];
+};
+
+const followUpVerb = (row: RunWorkRow): FollowUpVerb =>
+  row.state === "needs" ? "Reply" : row.state === "failed" ? "Retry" : row.run.state === "interrupted" ? "Resume" : "Follow up";
+
+const FOLLOW_UP_DRAFT: Record<FollowUpVerb, string> = {
+  Reply: "",
+  "Follow up": "where are you on this? In two or three lines: what is done, what is left, and anything you need from me.",
+  Resume: "carry on from where you stopped.",
+  Retry: "try again from where it failed.",
+};
+
+export function followUpDraft(row: Pick<RunWorkRow, "refId" | "title">, verb: FollowUpVerb): string {
+  const about = `About ${row.refId ?? `"${flat(row.title).slice(0, 80)}"`}: `;
+  return `${about}${FOLLOW_UP_DRAFT[verb]}`;
+}
+
+export function taskFollowUp(rows: readonly ItemWorkRow[], now: number = Date.now()): FollowUp | null {
+  const runs = rows.filter((row): row is RunWorkRow => row.kind === "run");
+  const replaced = (row: RunWorkRow) =>
+    row.state !== "needs" && runs.some((newer) => newer.run.profile === row.run.profile && newer.run.startedAt > row.run.startedAt);
+  const open = runs
+    .filter((row) => (row.state === "needs" && !row.decision) || row.state === "failed" || row.state === "stalled")
+    .filter((row) => !replaced(row))
+    .sort((a, b) => WORK_RANK[a.state] - WORK_RANK[b.state] || newestFirst(a, b));
+  const row = open[0];
+  if (!row) return null;
+  const verb = followUpVerb(row);
+  const summary = tidyOutcome(row.run.summary);
+  const said = summary && summary.toLowerCase() !== flat(row.run.title).toLowerCase() ? summary : null;
+  const detail = row.state === "stalled" ? (row.run.state === "interrupted" ? "interrupted" : `no report for ${ageLabel(row.run.updatedAt, now)}`) : null;
+  return { row, verb, detail, said, at: row.run.updatedAt, draft: followUpDraft(row, verb), also: open.slice(1) };
 }
 
 /** "6 changes · last one 2 d ago": the Log line. Null when nothing has been recorded yet. */
