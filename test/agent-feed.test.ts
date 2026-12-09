@@ -20,6 +20,7 @@ import { suggestedKeyEnv } from "@/lib/agents";
 import * as store from "@/server/work/store";
 import { __resetAgentRate, mintAgentToken } from "@/server/agent-access/tokens";
 import { WAIT } from "@/server/agent-access/feed-tools";
+import { recordRunEvent } from "@/server/work/run-events";
 import { answerDecisionRef } from "@/server/work/decision-store";
 import { taskInstructions, briefFooter } from "@/server/work/task-runs";
 import { policyInstructions } from "@/lib/away";
@@ -285,6 +286,40 @@ describe("the requester feed (through MCP)", () => {
     const { value } = await ok(duet, "jarvis_updates");
     expect(value.updates.map((u: { kind: string }) => u.kind)).toEqual(["progress"]);
     expect((await ok(duet, "jarvis_task_status", { itemId: task.id })).value.state).toBe("working");
+  });
+
+  it("an approval wait is one update however often it is polled, and a long gap is paged from the oldest", async () => {
+    const { ref, runId, sessionId } = await startTask();
+    await settle(sessionId);
+    await ok(duet, "jarvis_updates"); // drain (chat_idle from the mock's failed first turn)
+    const turn = getDb().select().from(schema.runs).where(eq(schema.runs.sessionId, sessionId)).all()[0]!;
+    getDb()
+      .update(schema.runs)
+      .set({ status: "waiting_for_approval", completedAt: null, pendingApproval: JSON.stringify({ requestId: "p1", description: "Run the migration" }) })
+      .where(eq(schema.runs.runId, turn.runId))
+      .run();
+    const first = await ok(duet, "jarvis_updates");
+    expect(first.value.updates).toEqual([expect.objectContaining({ kind: "approval_needed", run: ref, text: "Run the migration" })]);
+    getDb()
+      .update(schema.runs)
+      .set({ lastCheckedAt: new Date(Date.now() + 5_000).toISOString() })
+      .where(eq(schema.runs.runId, turn.runId))
+      .run();
+    expect((await ok(duet, "jarvis_updates")).value.updates).toEqual([]);
+    getDb()
+      .update(schema.runs)
+      .set({ status: "completed", pendingApproval: null, completedAt: turn.completedAt })
+      .where(eq(schema.runs.runId, turn.runId))
+      .run();
+    // 60 reports between two reads: the first read returns the oldest 50 and says there is more.
+    for (let i = 0; i < 60; i++)
+      getDb().transaction((tx) => recordRunEvent(tx, { userId: owner.id, runId, type: "progress", summary: `step ${i}`, via: "agent:momentumchief" }));
+    const page1 = await ok(duet, "jarvis_updates");
+    expect(page1.value.more).toBe(true);
+    expect(page1.value.updates).toHaveLength(50);
+    expect(page1.value.updates[0].text).toBe("step 0");
+    const page2 = await ok(duet, "jarvis_updates");
+    expect(page2.value.updates.map((u: { text: string }) => u.text)).toEqual(Array.from({ length: 10 }, (_, i) => `step ${50 + i}`));
   });
 
   it("waits for the next update, or times out with nothing", async () => {

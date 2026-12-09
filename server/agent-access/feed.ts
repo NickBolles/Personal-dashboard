@@ -1,5 +1,6 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { getSetting, setSetting } from "@/server/settings";
 import { HttpError } from "@/server/http/errors";
@@ -94,13 +95,75 @@ const KIND_OF: Partial<Record<RunEvent["type"], FeedKind>> = {
   answer: "answered",
 };
 
+/** Most events read per feed call; readFeed pages FEED_MAX of them and the cursor picks up the rest next time. */
+export const EVENTS_MAX = 500;
+
+/** Run events after `since`, OLDEST first (so a long gap is paged from the start, never skipped). */
+function eventsAfter(userId: string, runs: RunRow[], since?: string): RunEvent[] {
+  const E = schema.runEvents;
+  const seqOf = new Map(runs.map((r) => [r.id, r.seq]));
+  return getDb()
+    .select()
+    .from(E)
+    .where(
+      and(
+        eq(E.userId, userId),
+        inArray(
+          E.runId,
+          runs.map((r) => r.id),
+        ),
+        since ? gt(E.createdAt, since) : undefined,
+      ),
+    )
+    .orderBy(asc(E.createdAt), sql`${E}.rowid asc`)
+    .limit(EVENTS_MAX)
+    .all()
+    .map((e) => ({
+      id: e.id,
+      runId: e.runId,
+      runRef: runRef(seqOf.get(e.runId)),
+      type: e.type as RunEvent["type"],
+      summary: e.summary,
+      payload: JSON.parse(e.payloadJson) as Record<string, unknown>,
+      via: e.via,
+      at: e.createdAt,
+    }));
+}
+
+/** The approval prompt's own id (request id), else its text: one entry per prompt, however often it is polled. */
+function approvalKey(h: Pick<HermesRow, "pendingApproval">): string {
+  try {
+    const p = JSON.parse(h.pendingApproval ?? "{}") as { requestId?: unknown; request_id?: unknown; promptId?: unknown };
+    const id = p.requestId ?? p.request_id ?? p.promptId;
+    if (typeof id === "string" && id) return id.slice(0, 80);
+  } catch {
+    /* fall through */
+  }
+  return createHash("sha256")
+    .update(h.pendingApproval ?? "")
+    .digest("hex")
+    .slice(0, 16);
+}
+
+const seenKey = (tokenId: string) => `agent_feed_seen:${tokenId}`;
+/** When this token's feed first saw a derived entry (approvals have no event row of their own). Kept for 14 days. */
+function seenAt(agent: AgentPrincipal, key: string, now: Date): string {
+  const seen = getSetting<Record<string, string>>(seenKey(agent.tokenId)) ?? {};
+  if (seen[key]) return seen[key];
+  const cutoff = new Date(now.getTime() - FOLLOW_DAYS * 86_400_000).toISOString();
+  const kept = Object.fromEntries(Object.entries(seen).filter(([, at]) => at >= cutoff));
+  kept[key] = now.toISOString();
+  setSetting(seenKey(agent.tokenId), kept);
+  return kept[key];
+}
+
 /** Every entry for this token after `since` (oldest first), plus the runs/events it was built from. */
 export function feedEntries(agent: AgentPrincipal, since: { at: string; id: string } | null, now = new Date()) {
   const runs = followedRuns(agent, now);
   const { byId } = agentItems(agent.user.id);
   const titleOf = (itemId: string) => byId.get(itemId)?.title ?? "(task)";
   const sinceIso = since ? new Date(Date.parse(since.at) - 1).toISOString() : undefined;
-  const events = runs.length ? listRunEvents(agent.user.id, { runIds: runs.map((r) => r.id), limit: 200, ...(sinceIso ? { since: sinceIso } : {}) }) : [];
+  const events = runs.length ? eventsAfter(agent.user.id, runs, sinceIso) : [];
   const runById = new Map(runs.map((r) => [r.id, r]));
   const out: FeedEntry[] = [];
 
@@ -163,7 +226,10 @@ export function feedEntries(agent: AgentPrincipal, since: { at: string; id: stri
     const live = liveOfRun(turn.status);
     const base = { itemId: r.itemId, task: titleOf(r.itemId), run: runRef(r.seq)! };
     if (turn.status === "waiting_for_approval" && turn.pendingApproval) {
-      out.push({ ...base, id: `appr:${turn.runId}`, at: turn.lastCheckedAt ?? turn.startedAt, kind: "approval_needed", text: approvalText(turn)! });
+      // The prompt's own identity and the first time the feed saw it: polling refreshes lastCheckedAt, so that is
+      // not when it happened (it would turn a read approval unread again).
+      const key = `appr:${turn.runId}:${approvalKey(turn)}`;
+      out.push({ ...base, id: key, at: seenAt(agent, key, now), kind: "approval_needed", text: approvalText(turn)! });
     } else if ((live === "finished" || live === "failed") && turn.completedAt && r.updatedAt <= turn.startedAt) {
       out.push({
         ...base,
