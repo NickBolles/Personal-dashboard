@@ -59,12 +59,21 @@ describe("TaskReportCard", () => {
 });
 
 describe("TaskDoing", () => {
-  const session = { id: "R-4", source: "run", ref: "R-4", state: "running", runtime: "Claude Code", where: "Cloud", updatedAt: "2026-12-09T10:00:00Z" } as Session;
+  const session = {
+    id: "R-4",
+    source: "run",
+    ref: "R-4",
+    state: "running",
+    runtime: "Claude Code",
+    where: "Cloud",
+    updatedAt: "2026-12-09T10:00:00Z",
+  } as Session;
   const ev = (id: string, at: string, summary: string): RunEvent => ({ id, runId: "r", runRef: "R-4", type: "progress", summary, payload: {}, via: null, at });
   it("lists the live session's steps, the latest one in progress", async () => {
     vi.spyOn(api, "get").mockImplementation(async (url: string) => {
       if (url.startsWith("/api/sessions?task=t1")) return { sessions: [session] };
-      if (url.startsWith("/api/coordinator/runs/R-4/events")) return { events: [ev("1", "2026-12-09T10:00:00Z", "Read the issue"), ev("2", "2026-12-09T10:05:00Z", "Running the tests")] };
+      if (url.startsWith("/api/coordinator/runs/R-4/events"))
+        return { events: [ev("1", "2026-12-09T10:00:00Z", "Read the issue"), ev("2", "2026-12-09T10:05:00Z", "Running the tests")] };
       throw new Error(`unexpected ${url}`);
     });
     wrap(<TaskDoing taskId="t1" />);

@@ -1243,7 +1243,14 @@ function ItemDetail({
       {/* Next: ONE section. What needs you is the next step (the decision, or a chip that jumps to what waits on
             you), with the written next action under it as a quiet line. When nothing needs you: the next action,
             then the page's one primary action for this state. */}
-      <div className="ip-nextsec" role="group" aria-labelledby="ip-next-h" data-testid="item-next" data-needs={needsOwner || undefined} data-tone={tone ?? undefined}>
+      <div
+        className="ip-nextsec"
+        role="group"
+        aria-labelledby="ip-next-h"
+        data-testid="item-next"
+        data-needs={needsOwner || undefined}
+        data-tone={tone ?? undefined}
+      >
         {needsOwner || !showNext ? (
           <h3 id="ip-next-h" className={needsOwner ? "ip-label ip-next-head" : "sr-only"}>
             Next
@@ -1517,7 +1524,9 @@ function ItemDetail({
                     content: container ? (
                       <>
                         {containerBody}
-                        {!split ? <TaskStatusBar status={status} onOpen={() => setTab("chat")} idle={`Chat about this ${item.kind === "area" ? "area" : "project"}`} /> : null}
+                        {!split ? (
+                          <TaskStatusBar status={status} onOpen={() => setTab("chat")} idle={`Chat about this ${item.kind === "area" ? "area" : "project"}`} />
+                        ) : null}
                       </>
                     ) : (
                       overview

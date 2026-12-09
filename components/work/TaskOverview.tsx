@@ -212,7 +212,8 @@ function Fold({ id, children }: { id: string; children: ReactNode }) {
 export function TaskReportCard({ report, onOpen }: { report: TaskReport | null; onOpen?: (reportId: string) => void }) {
   const now = useNow();
   if (!report) return null;
-  const tone = report.state === "needs" ? "needs" : report.state === "done" ? "done" : report.state === "failed" || report.state === "stalled" ? "failed" : "work";
+  const tone =
+    report.state === "needs" ? "needs" : report.state === "done" ? "done" : report.state === "failed" || report.state === "stalled" ? "failed" : "work";
   return (
     <section className="ip-sec ip-report" aria-labelledby="ip-report-h" data-testid="task-report" data-tone={tone}>
       <div className="ip-report-head">
@@ -264,7 +265,11 @@ export function TaskDoing({ taskId }: { taskId: string }) {
             </span>
             <span className="ip-step-t">
               {step.text}
-              {step.mark === "now" ? <span className="sr-only"> (in progress)</span> : step.mark === "waiting" ? <span className="sr-only"> (waiting)</span> : null}
+              {step.mark === "now" ? (
+                <span className="sr-only"> (in progress)</span>
+              ) : step.mark === "waiting" ? (
+                <span className="sr-only"> (waiting)</span>
+              ) : null}
             </span>
           </li>
         ))}

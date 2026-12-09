@@ -14,7 +14,16 @@ const runRow = (key: string, over: { title?: string; summary?: string | null; up
     at: over.updatedAt ?? null,
     refId: over.ref ?? null,
     decision: null,
-    run: { id: key, title: over.title ?? "Run", profile: "", state: "done", summary: over.summary ?? null, prUrl: null, startedAt: "", updatedAt: over.updatedAt ?? "" },
+    run: {
+      id: key,
+      title: over.title ?? "Run",
+      profile: "",
+      state: "done",
+      summary: over.summary ?? null,
+      prUrl: null,
+      startedAt: "",
+      updatedAt: over.updatedAt ?? "",
+    },
   }) as ItemWorkRow;
 
 const reportRow = (key: string, over: { title?: string; bodyMd?: string; summary?: string; createdAt?: string; supersededBy?: string | null }): ItemWorkRow =>
@@ -25,13 +34,30 @@ const reportRow = (key: string, over: { title?: string; bodyMd?: string; summary
     title: over.title ?? "Report",
     note: "",
     at: over.createdAt ?? null,
-    report: { id: key, title: over.title ?? "Report", bodyMd: over.bodyMd ?? "", summary: over.summary ?? "", createdAt: over.createdAt ?? "", supersededBy: over.supersededBy ?? null, archivedAt: null },
+    report: {
+      id: key,
+      title: over.title ?? "Report",
+      bodyMd: over.bodyMd ?? "",
+      summary: over.summary ?? "",
+      createdAt: over.createdAt ?? "",
+      supersededBy: over.supersededBy ?? null,
+      archivedAt: null,
+    },
   }) as unknown as ItemWorkRow;
 
 const session = (over: Partial<Session>): Session =>
   ({ id: "R-1", source: "run", ref: "R-1", state: "running", updatedAt: "2026-12-09T10:00:00Z", runtime: "Claude", where: null, ...over }) as Session;
 
-const event = (id: string, at: string, summary: string, type: RunEvent["type"] = "progress"): RunEvent => ({ id, runId: "r", runRef: "R-1", type, summary, payload: {}, via: null, at });
+const event = (id: string, at: string, summary: string, type: RunEvent["type"] = "progress"): RunEvent => ({
+  id,
+  runId: "r",
+  runRef: "R-1",
+  type,
+  summary,
+  payload: {},
+  via: null,
+  at,
+});
 
 describe("nextTone", () => {
   const base = { needsOwner: false, trouble: false, rows: [], closed: false };
@@ -89,7 +115,11 @@ describe("doingSteps", () => {
     event("5", "2026-12-09T10:04:00Z", "Running the tests"),
   ];
   it("ticks earlier steps and spins the latest while it runs", () => {
-    expect(doingSteps(events, { state: "running" }).map((s) => `${s.mark}:${s.text}`)).toEqual(["done:Read the issue", "done:Wrote the fix", "now:Running the tests"]);
+    expect(doingSteps(events, { state: "running" }).map((s) => `${s.mark}:${s.text}`)).toEqual([
+      "done:Read the issue",
+      "done:Wrote the fix",
+      "now:Running the tests",
+    ]);
   });
   it("shows a waiting mark when the session is not running", () => {
     expect(doingSteps(events, { state: "needs_input" }).at(-1)?.mark).toBe("waiting");

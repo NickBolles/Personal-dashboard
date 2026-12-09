@@ -775,3 +775,8 @@ a.ip-linkrow-name:hover {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* With nothing running, "Chat about this task" sits at the end of the Overview, in the flow: a bar that stays put
+   over the page would cover the page's own buttons beneath it. */
+.task-status[data-idle] {
+  position: static;
+}
