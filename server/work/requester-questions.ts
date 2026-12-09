@@ -145,28 +145,33 @@ export async function answerQuestion(
     `Answer from @${caller.profile} to your question${ref ? ` on ${ref}` : ""} ("${asked.replace(/\s+/g, " ").slice(0, 200)}"):\n\n${answer}`,
   );
   const running = activeRun(user.id, sessionId);
-  let delivered: "guidance" | "message";
-  if (running && liveOfRun(running.status) === "running") {
-    await deps.steerRun(user, running.runId, text, correlationId);
-    delivered = "guidance";
-  } else if (running) {
+  if (running && liveOfRun(running.status) !== "running")
     throw new HttpError(409, "waiting", "The task's chat is waiting on the owner. Nothing can be sent until that is answered");
-  } else {
-    await deps.startRun(user, { sessionId, input: text, idempotencyKey: `answer:${row.id}` }, correlationId);
-    delivered = "message";
+  const delivered: "guidance" | "message" = running ? "guidance" : "message";
+  // Reserve the answer first (check + insert in one immediate transaction), so overlapping calls can't both
+  // deliver; a failed delivery removes the reservation and the question is open again.
+  const answerId = getDb().transaction(
+    (tx) => {
+      if (questionsOf(user.id, run.id).answered.has(row.id)) throw new HttpError(409, "answered", "That question was already answered");
+      return recordRunEvent(tx, {
+        userId: user.id,
+        runId: run.id,
+        type: "answer",
+        summary: `@${caller.profile} answered: ${answer}`.replace(/\s+/g, " ").slice(0, 300),
+        payload: { questionId: row.id, delivered },
+        via,
+      });
+    },
+    { behavior: "immediate" },
+  );
+  try {
+    if (running) await deps.steerRun(user, running.runId, text, correlationId);
+    else await deps.startRun(user, { sessionId, input: text, idempotencyKey: `answer:${row.id}` }, correlationId);
+  } catch (err) {
+    getDb().delete(schema.runEvents).where(eq(schema.runEvents.id, answerId)).run();
+    throw err;
   }
-  const answerId = getDb().transaction((tx) => {
-    const id = recordRunEvent(tx, {
-      userId: user.id,
-      runId: run.id,
-      type: "answer",
-      summary: `@${caller.profile} answered: ${answer}`.replace(/\s+/g, " ").slice(0, 300),
-      payload: { questionId: row.id, delivered },
-      via,
-    });
-    event(tx, item.id, user.id, { kind: "agent_run", reason: `@${caller.profile} answered ${ref ?? "the run"}'s question` });
-    return id;
-  });
+  getDb().transaction((tx) => event(tx, item.id, user.id, { kind: "agent_run", reason: `@${caller.profile} answered ${ref ?? "the run"}'s question` }));
   audit({ actor: via, action: "agent.answer_question", source: "agent", sourceRecord: row.id, result: "ok", correlationId, detail: { delivered } });
   return { questionId: row.id, answerId, run: ref, delivered, href: `/areas?item=${encodeURIComponent(item.id)}&tab=chat` };
 }

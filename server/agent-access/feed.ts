@@ -195,7 +195,8 @@ export function feedEntries(agent: AgentPrincipal, since: { at: string; id: stri
   // Owner decisions on followed tasks (raised by the task's agent), and owner answers to anything this agent asked.
   const firstStart = new Map<string, string>();
   for (const r of runs) if (!firstStart.has(r.itemId) || r.startedAt < firstStart.get(r.itemId)!) firstStart.set(r.itemId, r.startedAt);
-  const decisions = listDecisionRows(agent.user.id, { limit: 300 }).filter(
+  // No limit before filtering: an old decision on a followed task can be answered today.
+  const decisions = listDecisionRows(agent.user.id, { limit: Number.MAX_SAFE_INTEGER }).filter(
     (d) => byId.has(d.itemId) && (d.raisedBy === agent.via || (firstStart.has(d.itemId) && d.createdAt >= firstStart.get(d.itemId)!)),
   );
   for (const d of decisions) {

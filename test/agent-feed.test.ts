@@ -218,11 +218,15 @@ describe("the requester feed (through MCP)", () => {
     // The digest leads with it.
     await ok(worker, "jarvis_ask_requester", { runId: ref, question: "Is staging data OK?" });
     expect((await ok(duet, "jarvis_search", { q: "odds" })).extra[0]).toMatch(/^\[Atlas\] 1 unread update on tasks you started: 1 question for you\./);
-    // Only the requester can answer, and only once. The task chat is between turns, so the answer is its next message.
+    // Only the requester can answer, and only once (also when two answers race). The task chat is between turns, so the answer is its next message.
     await settle(sessionId);
     expect((await call(worker, "jarvis_answer_question", { questionId: q.questionId, answer: "x" })).value).toMatchObject({ error: "forbidden" });
-    const answered = await ok(duet, "jarvis_answer_question", { questionId: q.questionId, answer: "Basketball only for now." });
+    const [answered, raced] = await Promise.all([
+      call(duet, "jarvis_answer_question", { questionId: q.questionId, answer: "Basketball only for now." }),
+      call(duet, "jarvis_answer_question", { questionId: q.questionId, answer: "Every league." }),
+    ]);
     expect(answered.value).toMatchObject({ questionId: q.questionId, run: ref, delivered: "message" });
+    expect(raced.value).toMatchObject({ error: "answered" });
     expect((await call(duet, "jarvis_answer_question", { questionId: q.questionId, answer: "again" })).value).toMatchObject({ error: "answered" });
     // The answer is in the task chat, for its agent.
     await settle(sessionId);
