@@ -609,10 +609,89 @@
     display: inline-block;
     width: 22px;
     height: 22px;
-    border-radius: 7px;
-    background: var(--brand-gradient);
     flex: none;
   }
+}
+
+/*
+ * Atlas Bearing mark (components/brand/AtlasMark.tsx). Tide marks use the pine-to-sea gradient:
+ * brighter stops on dark, the deeper orb stops on light. The "alive" eye blinks about every
+ * nine seconds and glances now and then; the global reduced-motion rule keeps it still.
+ */
+:root,
+[data-theme="dark"] {
+  --mark-1: #5bc489;
+  --mark-2: #3fcfc4;
+  --mark-3: #7f9ef5;
+}
+[data-theme="light"] {
+  --mark-1: var(--o1);
+  --mark-2: var(--o2);
+  --mark-3: var(--o3);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --mark-1: var(--o1);
+    --mark-2: var(--o2);
+    --mark-3: var(--o3);
+  }
+}
+.atlas-eye-gaze,
+.atlas-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.atlas-eye-gaze {
+  animation: atlas-gaze 17s ease-in-out infinite;
+}
+.atlas-eye-blink {
+  animation: atlas-blink 9s ease-in-out infinite;
+}
+@keyframes atlas-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes atlas-gaze {
+  0%,
+  22%,
+  100% {
+    transform: translate(0, 0);
+  }
+  26%,
+  38% {
+    transform: translate(-0.55px, 0.1px);
+  }
+  42%,
+  64% {
+    transform: translate(0, 0);
+  }
+  68%,
+  78% {
+    transform: translate(0.55px, -0.15px);
+  }
+  82% {
+    transform: translate(0, 0);
+  }
+}
+.atlas-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--t1);
+}
+.atlas-lockup-mark {
+  width: 1.65rem;
+  height: 1.65rem;
+  flex: none;
 }
 
 /*

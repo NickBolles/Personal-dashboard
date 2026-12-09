@@ -30,6 +30,7 @@ import { useInbox } from "@/components/work/today";
 import { OPEN_SEARCH_EVENT } from "@/components/search/SearchDialog";
 import { shortcutLabel, useModKey } from "@/lib/client/platform";
 import type { ItemsResponse, WorkItem } from "@/lib/work";
+import { AtlasMark } from "@/components/brand/AtlasMark";
 
 export const SIDEBAR_COLLAPSED_KEY = "jarvis.sidebar.collapsed";
 const PINS_KEY = "jarvis.sidebar.pins";
@@ -233,7 +234,7 @@ export function Sidebar({
       <div className={cx("flex h-11 items-center gap-1 px-2", collapsed && "justify-center")}>
         {!collapsed ? (
           <Link href="/home" aria-label="Atlas home" className="flex min-h-11 flex-1 items-center gap-2 px-1.5 text-[0.9375rem] font-bold">
-            <span aria-hidden="true" className="brand-mark" />
+            <AtlasMark className="brand-mark" tone="tide" alive />
             <span>Atlas</span>
           </Link>
         ) : null}
