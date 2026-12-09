@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useAreasNav } from "@/components/navigation/useAreasNav";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RetryIcon, SteerIcon, StopIcon } from "@/components/icons";
 import { useAccess } from "@/components/access";
@@ -60,23 +60,6 @@ export const taskHref = (id: string, to: "overview" | "chat" | "question" | "ste
 
 const ic = "h-4 w-4";
 
-/**
- * Opening a task from a row. The areas page keeps its own view state and follows the address only on Back/Forward,
- * so on that page a row moves the address and tells the page (the same signal Back sends); anywhere else it is a
- * plain navigation. Pass the click event for a real link: it is only taken over on the areas page.
- */
-function useTaskNav() {
-  const router = useRouter();
-  const pathname = usePathname();
-  return (href: string, event?: { preventDefault: () => void }) => {
-    if (pathname === "/areas") {
-      event?.preventDefault();
-      window.history.pushState({ jarvisAreas: true }, "", href);
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    } else if (!event) router.push(href);
-  };
-}
-
 /** The state in its word and colour. "Working" shimmers the way it does in a chat; nothing else in a list moves. */
 export function TaskStateWord({ state }: { state: TaskState }) {
   if (state === "review" || state === "idle")
@@ -122,7 +105,7 @@ export function TaskTimeline({
   checkIn?: boolean;
 }) {
   const now = useNow();
-  const nav = useTaskNav();
+  const nav = useAreasNav();
   const qc = useQueryClient();
   const { toast } = useToast();
   // A message to its agent can't be taken back once sent, so it is asked first.
@@ -259,7 +242,7 @@ type RowHooks = {
 
 export function TaskRowView({ row, depth = 0, ...hooks }: { row: TaskRow; depth?: number } & RowHooks) {
   const now = useNow();
-  const nav = useTaskNav();
+  const nav = useAreasNav();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);

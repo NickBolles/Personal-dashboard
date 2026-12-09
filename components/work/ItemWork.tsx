@@ -8,6 +8,7 @@ import { useAccess } from "@/components/access";
 import { CopyField, useAgentRuns } from "@/components/agents/AgentRuns";
 import { ChatIcon, LogIcon, RetryIcon, StopIcon } from "@/components/icons";
 import { Button, RefPill, RowAction, StateWord, ThingRow, useNow } from "@/components/ui";
+import { useAreasNav } from "@/components/navigation/useAreasNav";
 import { AgentChip } from "@/components/work/AgentChip";
 import { itemAiKey, ReportViewer, useItemAi } from "@/components/work/ai/AiActions";
 import { useWorkMutation } from "@/components/work/common";
@@ -32,6 +33,7 @@ import {
   type ReportWorkRow,
   type RunWorkRow,
 } from "@/lib/item-page";
+import { taskChatHref } from "@/lib/task-threads";
 import { relativeTime } from "@/lib/time";
 import { WORK_WORD } from "@/lib/work-words";
 
@@ -149,6 +151,7 @@ function Line({ row, now, stalledId }: { row: ItemWorkRow; now: number; stalledI
 }
 
 function RunRow({ row, itemId, now, open, onToggle }: { row: RunWorkRow; itemId: string; now: number; open: boolean; onToggle: () => void }) {
+  const nav = useAreasNav();
   const router = useRouter();
   const { run } = row;
   const said = tidyOutcome(run.summary);
@@ -167,9 +170,10 @@ function RunRow({ row, itemId, now, open, onToggle }: { row: RunWorkRow; itemId:
         <>
           {run.hermesSessionId ? (
             <RowAction
-              label="Open conversation"
+              label="Open in the task chat"
               icon={<ChatIcon className="h-4 w-4" />}
-              onClick={() => router.push(`/chat/${encodeURIComponent(run.hermesSessionId!)}`)}
+              // The task's chat, with this run's session picked: its chat and the task in one place.
+              onClick={() => nav(taskChatHref(itemId, run.hermesSessionId))}
             />
           ) : null}
         </>
@@ -310,7 +314,9 @@ function ReportRow({ row, now, onOpen }: { row: ReportWorkRow; now: number; onOp
 }
 
 /** A linked conversation's own run: the row is the link to that conversation. */
-function ChatRow({ row, now }: { row: ChatWorkRow; now: number }) {
+function ChatRow({ row, itemId, now }: { row: ChatWorkRow; itemId: string; now: number }) {
+  const nav = useAreasNav();
+  const href = row.sessionId ? taskChatHref(itemId, row.sessionId) : undefined;
   return (
     <ThingRow
       id={workRowId(row.key)}
@@ -319,7 +325,8 @@ function ChatRow({ row, now }: { row: ChatWorkRow; now: number }) {
       state={row.state}
       title={row.title}
       sub={<Line row={row} now={now} />}
-      href={row.sessionId ? `/chat/${encodeURIComponent(row.sessionId)}` : undefined}
+      href={href}
+      hitProps={href ? { onClick: (e) => nav(href, e) } : undefined}
       actions={row.sessionId ? <ChatIcon className="ip-chev h-4 w-4" /> : undefined}
     />
   );
@@ -376,7 +383,7 @@ export function ItemWorkList({
     ) : row.kind === "report" ? (
       <ReportRow key={row.key} row={row} now={now} onOpen={() => setReport(row.report.id)} />
     ) : (
-      <ChatRow key={row.key} row={row} now={now} />
+      <ChatRow key={row.key} row={row} itemId={itemId} now={now} />
     );
   return (
     <section className="ip-sec" aria-label={label} data-testid="item-agent-panel" id="work-reports">

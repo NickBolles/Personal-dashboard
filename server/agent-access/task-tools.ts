@@ -57,7 +57,7 @@ export const TASK_TOOLS: ToolDef[] = [
   tool({
     name: "jarvis_hand_off",
     description:
-      "Hand a task to another agent: assigns it to toProfile and starts it in a chat with that agent, with your brief. If the task's chat is with a different agent, a new chat with toProfile becomes the task's chat and the old one is kept under Other chats. The owner can undo it (the run is stopped, the assignee and the chat go back). Returns the same as jarvis_start_task.",
+      "Hand a task to another agent: assigns it to toProfile and starts it in a chat with that agent, with your brief. If the task's chat is with a different agent, a new chat with toProfile becomes the task's chat and the old one is kept among the task's chats. The owner can undo it (the run is stopped, the assignee and the chat go back). Returns the same as jarvis_start_task.",
     scope: "tasks.run",
     input: z
       .object({

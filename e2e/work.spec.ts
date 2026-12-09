@@ -357,11 +357,14 @@ test("work: conversation picker, unfiled filing, continue in a new conversation 
   await dialog.getByLabel("Search conversations").fill(`Picker check ${nonce}`);
   await dialog.getByRole("button", { name: `Link Picker check ${nonce}` }).click();
   await expect(dialog).toHaveCount(0);
-  // A linked conversation is one of the task's other chats, on its Chat pane; it can be made the primary one.
-  const others = (await openTaskPane(page, "Chat")).getByTestId("task-other-chats");
-  await others.getByRole("button", { name: /^Other chats/ }).click();
-  await expect(others.getByRole("link", { name: `Picker check ${nonce}` })).toHaveAttribute("href", `/chat/${picked.id}`);
-  await expect(others.getByRole("button", { name: "Make primary" })).toBeVisible();
+  // A linked conversation is one of the task's sessions, on its Chat pane; it opens in place and can be made main.
+  const chatPane = await openTaskPane(page, "Chat");
+  await chatPane
+    .getByTestId("task-sessions-rail")
+    .getByRole("button", { name: new RegExp(`Picker check ${nonce}`) })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`session=${picked.id}`));
+  await expect(chatPane.getByRole("button", { name: "Make main" })).toBeVisible();
 
   // New chats land in Miscellaneous with zero filing; the conversations view's Unfiled filter files them in one tap.
   await page.goto("/chat?view=unfiled");
@@ -395,8 +398,8 @@ test("work: conversation picker, unfiled filing, continue in a new conversation 
   await expect(first).toHaveValue(/\*\*Where:\*\* Momentum Bets › Criteria evaluator › V5 evaluator contract/);
   await page.waitForTimeout(500);
   expect((await v5()).primarySessionId).toBeNull();
-  // The chats it already had are its other chats; neither was made its primary chat for it.
-  await expect(page.getByTestId("task-other-chats")).toContainText("Other chats");
+  // The chats it already had are its sessions; neither was made its main chat for it.
+  await expect(page.getByTestId("task-sessions-rail").getByRole("button", { name: new RegExp(`Picker check ${nonce}`) })).toBeVisible();
   // Send: the task gets its own chat, the handoff goes into it, and the handoff is recorded on the task.
   await page.getByTestId("task-first-send").click();
   await expect.poll(async () => (await v5()).primarySessionId, { timeout: 20_000 }).toBeTruthy();

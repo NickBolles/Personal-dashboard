@@ -124,7 +124,7 @@ export type ChatThreadProps = {
   frame?: "page" | "embedded";
   /** embedded only. window: the page scrolls (a phone pane). element: the thread scrolls inside its column (a dock). */
   scroll?: "window" | "element";
-  /** embedded: drawn at the top of the thread (a task's "Other chats"). */
+  /** embedded: drawn at the top of the thread. */
   lead?: ReactNode;
   /** embedded: drawn at the end of the thread, right above the composer (a task's open questions). */
   tail?: ReactNode;

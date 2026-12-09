@@ -134,7 +134,7 @@ export async function ensureTaskChat(
 
 /**
  * A hand-off to another agent: a new conversation on that agent's profile, filed under the task, becomes its
- * primary chat. The one it had stays under Other chats (a conversation stays on the profile it was created on).
+ * primary chat. The one it had stays among the task's chats (a conversation stays on the profile it was created on).
  */
 export async function replaceTaskChat(
   user: Viewer,

@@ -149,8 +149,10 @@ it("lists runs once, Needs you before Working, in the shared words and with at m
   // The words this page used to say are gone.
   expect(panel.textContent).not.toMatch(/Running|Waiting for approval|Finished|Quiet|Interrupted/);
   for (const el of drawn) expect(el.querySelectorAll(".k-thing-acts button").length).toBeLessThanOrEqual(2);
-  fireEvent.click(within(drawn[0]!).getByRole("button", { name: "Open conversation" }));
-  expect(push).toHaveBeenCalledWith("/chat/sess_run");
+  // A run's chat opens in the task's own chat with that session picked, in place on the areas page.
+  fireEvent.click(within(drawn[0]!).getByRole("button", { name: "Open in the task chat" }));
+  expect(`${window.location.pathname}${window.location.search}`).toBe("/areas?item=a&tab=chat&session=sess_run");
+  expect(push).not.toHaveBeenCalled();
   // What a run reported is the task's own timeline now: there is no separate log to open.
   expect(within(drawn[0]!).queryByRole("button", { name: /^Log of/ })).toBeNull();
 });

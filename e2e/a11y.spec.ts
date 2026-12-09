@@ -1268,7 +1268,7 @@ test("task page: Overview and Chat stay inside the viewport with long text, at n
       nextAction: `Pick a frame once the ceiling is set ${unbroken}`,
     })) as { item: { id: string } }
   ).item.id;
-  // An earlier chat linked to the task (it shows under Other chats) and a link (Made and linked).
+  // An earlier chat linked to the task (it is one of the task's sessions, on Chat) and a link (Made and linked).
   const other = (await post("/api/hermes/sessions", { title: `${unbroken} earlier chat ${nonce}`, backend: "hermes" })) as { id: string };
   await post(`/api/work/items/${id}/links`, { kind: "chat_session", targetId: other.id });
   await post(`/api/work/items/${id}/links`, { kind: "url", url, title: `${unbroken} link` });
@@ -1278,7 +1278,7 @@ test("task page: Overview and Chat stay inside the viewport with long text, at n
   };
   const zoom = () => page.addStyleTag({ content: "html { font-size: 200% !important; }" });
 
-  // Before the task has a chat: Overview, then the Chat pane with its first-message composer and Other chats.
+  // Before the task has a chat: Overview, then the Chat pane with its sessions and its first-message composer.
   await page.goto(`/areas?item=${id}`);
   await expect(page.locator("#work-item-title")).toBeVisible();
   await expect(page.getByTestId("item-log")).toBeVisible();
@@ -1287,13 +1287,17 @@ test("task page: Overview and Chat stay inside the viewport with long text, at n
   await axe("overview");
   let chat = await openTaskPane(page, "Chat");
   await expect(chat.getByTestId("task-no-chat")).toBeVisible();
-  await chat
-    .getByTestId("task-other-chats")
-    .getByRole("button", { name: /^Other chats/ })
-    .click();
-  await expect(chat.getByRole("button", { name: "Make primary" })).toBeVisible();
+  await expect(chat.getByTestId("task-sessions-rail").getByRole("button", { name: /earlier chat/ })).toBeVisible();
   await expectNoHorizontalOverflow(page, { soft: true });
   await axe("chat, no chat yet");
+  // The earlier chat opens in place, with Make main beside it.
+  await chat
+    .getByTestId("task-sessions-rail")
+    .getByRole("button", { name: /earlier chat/ })
+    .click();
+  await expect(chat.getByRole("button", { name: "Make main" })).toBeVisible();
+  await expectNoHorizontalOverflow(page, { soft: true });
+  await axe("chat, another chat picked");
   await zoom();
   await page.waitForTimeout(300);
   await expectNoHorizontalOverflow(page, { soft: true });

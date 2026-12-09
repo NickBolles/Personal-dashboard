@@ -229,6 +229,8 @@ export function WorkView({
     if (opts?.tab) setTabState(opts.tab);
     const url = new URL(window.location.href);
     const keepTab = url.searchParams.get("tab");
+    // The session picked in a task's chat stays with that task (Overview and back); another page drops it.
+    if (next.kind !== "item" || url.searchParams.get("item") !== next.id) url.searchParams.delete("session");
     for (const k of ["item", "view", "do", "tab"]) url.searchParams.delete(k);
     if (next.kind === "item") url.searchParams.set("item", next.id);
     else if (next.kind !== "today") url.searchParams.set("view", next.kind);
@@ -1504,15 +1506,7 @@ function ItemDetail({
                   {
                     id: "chat",
                     label: "Chat",
-                    content: (
-                      <TaskChat
-                        d={d}
-                        scroll={split ? "element" : "window"}
-                        runSessions={work.info?.agentRuns?.map((run) => run.hermesSessionId)}
-                        prefill={prefill}
-                        onOp={onOp}
-                      />
-                    ),
+                    content: <TaskChat d={d} scroll={split ? "element" : "window"} prefill={prefill} onOp={onOp} />,
                   },
                 ]}
               />
