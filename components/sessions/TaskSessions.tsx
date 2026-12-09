@@ -34,10 +34,14 @@ export function useTaskArtifacts(taskId: string, enabled = true) {
   });
 }
 
-/** A task's Sessions: every agent session on it, on any runtime, each opening its session view. Hidden when none. */
-export function TaskSessions({ taskId }: { taskId: string }) {
+/**
+ * A task's Sessions: every agent session on it, on any runtime, each opening its session view. Hidden when none.
+ * `skip`: the R-n the page already lists as runs of its own (a task's Agents and sub-tasks), so no run is drawn twice
+ * under two names; what is left is the chats in flight and the sessions of the tasks inside it.
+ */
+export function TaskSessions({ taskId, skip = [] }: { taskId: string; skip?: readonly string[] }) {
   const q = useTaskSessions(taskId);
-  const list = q.data ?? [];
+  const list = (q.data ?? []).filter((s) => !s.ref || !skip.includes(s.ref));
   if (!list.length) return null;
   return (
     <section className="ip-sec" aria-labelledby="ip-sessions-h" data-testid="task-sessions">

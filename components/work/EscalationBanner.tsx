@@ -10,13 +10,14 @@ import { WORK_WORD } from "@/lib/work-words";
 /**
  * What an item needs from the owner, at the top of its page: every open decision as the shared decision card
  * (answered in place, components/decisions), or, when no agent is asking, the run that failed or stalled.
+ * `runs={false}`: the page shows run trouble itself (a task's follow-up card, components/work/FollowUpCard.tsx).
  */
-export function EscalationBanner({ itemId, onAskAgain }: { itemId: string; onAskAgain?: () => void }) {
+export function EscalationBanner({ itemId, onAskAgain, runs: showRuns = true }: { itemId: string; onAskAgain?: () => void; runs?: boolean }) {
   const decisions = useInboxDecisions();
   const runs = useAgentRuns();
   const escalation = selectEscalation(itemId, decisions.data?.entries ?? [], runs.data?.items[itemId], useNow());
   // An agent's question wins over run trouble: the cards say it; the run banner waits.
-  const trouble = escalation && escalation.kind !== "decision" ? escalation : null;
+  const trouble = showRuns && escalation && escalation.kind !== "decision" ? escalation : null;
   const session = trouble ? (trouble.kind === "run" ? trouble.run.hermesSessionId : trouble.sessionId) : null;
   return (
     <>

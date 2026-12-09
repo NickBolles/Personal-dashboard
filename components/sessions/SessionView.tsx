@@ -13,7 +13,7 @@ import { api } from "@/lib/client/api";
 import { ARTIFACT_KIND_LABEL, ARTIFACT_STATE_LABEL, type Artifact } from "@/lib/artifacts";
 import type { ComposeScope } from "@/lib/coordinator/compose";
 import type { CoordinatorRunRow } from "@/lib/coordinator/runs-view";
-import { runtimeLabel } from "@/lib/sessions";
+import { needsYou, runtimeLabel } from "@/lib/sessions";
 import { relativeTime } from "@/lib/time";
 import { sessionStateWords, thingStateOf } from "./SessionList";
 import { useSession } from "./useSessions";
@@ -58,6 +58,10 @@ export function SessionView({ id }: { id: string }) {
     );
   const run = s.ref ? runs.data?.runs.find((r) => r.ref === s.ref) : undefined;
   const state = thingStateOf(s);
+  // A session that is part of a task is followed up where the task is: in the task's own chat, which opens with the
+  // run named in the composer. The answer comes back in that chat, not here.
+  const followVerb = !s.task || s.state === "ended" ? null : s.outcome === "failed" ? "Retry" : needsYou(s) ? "Reply" : "Follow up";
+  const followHref = s.task ? `/areas?item=${encodeURIComponent(s.task.id)}&tab=chat&compose=1${s.ref ? `&about=${encodeURIComponent(s.ref)}` : ""}` : null;
   return (
     <Page width="narrow">
       <header className="ses-head" data-testid="session-head">
@@ -91,6 +95,18 @@ export function SessionView({ id }: { id: string }) {
       </header>
       {s.step && !run ? <p className="ses-prov">{s.step}</p> : null}
       <div className="ses-acts">
+        {followVerb && followHref ? (
+          <ButtonLink
+            size="sm"
+            variant="primary"
+            href={followHref}
+            icon={<ChatIcon className="h-3.5 w-3.5" />}
+            aria-label={`${followVerb} in the chat of ${s.task!.title}`}
+            data-testid="session-follow-up"
+          >
+            {followVerb}
+          </ButtonLink>
+        ) : null}
         {s.links.chat ? (
           <ButtonLink size="sm" variant="ghost" href={s.links.chat} icon={<ChatIcon className="h-3.5 w-3.5" />}>
             Open its chat

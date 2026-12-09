@@ -123,6 +123,84 @@
   white-space: nowrap;
 }
 
+/* ---- Follow up: the run that needs a look, what it last said, and the one way to answer it (the task's chat). ---- */
+.ip-follow {
+  min-width: 0;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--bd);
+  border-left: 2px solid var(--wn);
+  border-radius: var(--r2);
+}
+.ip-follow[data-state="failed"] {
+  border-left-color: var(--bad);
+}
+.ip-follow-head {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font: 500 12.5px/1.4 var(--sans);
+}
+.ip-follow-detail {
+  color: var(--t2);
+  font-weight: 400;
+}
+.ip-follow-t {
+  margin-top: 2px;
+  color: var(--t1);
+  font: 500 14px/1.4 var(--sans);
+  overflow-wrap: anywhere;
+}
+/* What the agent said is the agent's voice: the Lagoon edge. */
+.ip-follow-said {
+  margin: 8px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--ai);
+}
+.ip-follow-said figcaption {
+  color: var(--t3);
+  font: 400 11.5px/1.4 var(--sans);
+}
+.ip-follow-said blockquote {
+  margin: 2px 0 0;
+  color: var(--t1);
+  font: 400 13px/1.45 var(--sans);
+  overflow-wrap: anywhere;
+}
+.ip-follow-acts {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 10px;
+}
+.ip-follow-hint {
+  flex: 1 1 12rem;
+  min-width: 0;
+  color: var(--t3);
+  font: 400 12px/1.4 var(--sans);
+}
+.ip-follow-also {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+  color: var(--t2);
+  font: 400 12.5px/1.4 var(--sans);
+}
+.ip-follow-also-one {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* The next action: one line, edited in place (and nowhere else). */
 .ip-next {
   display: flex;

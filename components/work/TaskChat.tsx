@@ -122,13 +122,17 @@ const DRAFTS: Record<string, string> = {
   resume: "Carry on from where you stopped.",
 };
 
-/** What a list row opened the task with: Steer (`?compose=1`, an empty draft that takes the cursor), Retry or Resume. */
+/**
+ * What a list row opened the task with: Steer (`?compose=1`, an empty draft that takes the cursor), Retry or Resume.
+ * `&about=R-n` (a session's Follow up) starts the draft by naming the run, so the task's agent knows which work it is.
+ */
 export function draftFromUrl(): TaskDraft | undefined {
   if (typeof window === "undefined") return undefined;
   const q = new URLSearchParams(window.location.search);
   const text = DRAFTS[q.get("draft") ?? ""];
   if (text) return { text, at: Date.now() };
-  return q.get("compose") === "1" ? { text: "", at: Date.now() } : undefined;
+  const about = /^[RD]-\d{1,9}$/.test(q.get("about") ?? "") ? `About ${q.get("about")}: ` : "";
+  return q.get("compose") === "1" ? { text: about, at: Date.now() } : undefined;
 }
 
 export function TaskChat({

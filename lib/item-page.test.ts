@@ -6,7 +6,7 @@ import type { CoordinatorRunRow } from "@/lib/coordinator/runs-view";
 import type { WorkItem } from "@/lib/work";
 import { WORK_WORD } from "@/lib/work-words";
 import type { RunEvent } from "@/lib/cw-runs";
-import { containerRollup, coordHref, groupWork, itemNow, itemTimeline, itemWorkRows, linkKind, logLine, runWorkState } from "./item-page";
+import { containerRollup, coordHref, groupWork, itemNow, itemTimeline, itemWorkRows, linkKind, logLine, runWorkState, taskFollowUp } from "./item-page";
 
 const now = new Date(2026, 10, 10, 12).getTime();
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -167,6 +167,13 @@ describe("itemWorkRows", () => {
     const [wait, work] = rows;
     expect(wait).toMatchObject({ refId: "R-wait", note: "Waiting on your budget ceiling." });
     expect(work).toMatchObject({ refId: "R-work", note: "4 of 6 checks" });
+    // A last event that only repeats the title (its start) gives way to what the run last said.
+    const started = itemWorkRows({
+      info: info({ live: "running", agentRuns: [ext("m", { summary: "Cutting the second corner" })] }),
+      runs: [tracked("m", "a", { lastEvent: { summary: "Run m" } as CoordinatorRunRow["lastEvent"] })],
+      now,
+    });
+    expect(started[0]!.note).toBe("Cutting the second corner");
     // A summary that only repeats the title is not said twice.
     expect(itemWorkRows({ info: info({ live: "finished", agentRuns: [ext("9", { state: "done", summary: "Run 9" })] }), now })[0]!.note).toBe("");
     // A finished job is its report, not a second row.
@@ -255,6 +262,72 @@ describe("itemWorkRows", () => {
       now,
     });
     for (const row of rows) expect(Object.keys(WORK_WORD)).toContain(row.state);
+  });
+});
+
+describe("taskFollowUp", () => {
+  const rowsOf = (runs: ExternalRun[], tracked_: CoordinatorRunRow[] = [], decisions: Decision[] = []) =>
+    itemWorkRows({ info: info({ live: "running", agentRuns: runs }), runs: tracked_, decisions, now });
+
+  it("leads with the run waiting on the owner, says what it last said in full, and names the silent one beside it", () => {
+    // The case that started this: a dispatcher run gone quiet for 5 h, and the agent it handed to waiting with its report.
+    const said = "Merged exact verified head as 273319ca; watching main CI run 48154386304.";
+    const f = taskFollowUp(
+      rowsOf(
+        [
+          ext("239", { profile: "chiefofstaff", title: "@momentumchief: review, watch CI and merge PR #2035", updatedAt: iso(now - 300 * MIN) }),
+          ext("240", {
+            profile: "momentumchief",
+            title: "Review and shepherd merge PR #2035",
+            state: "waiting",
+            summary: said,
+            updatedAt: iso(now - 240 * MIN),
+          }),
+        ],
+        [tracked("239", "a", { stalled: true }), tracked("240", "a", { state: "waiting" })],
+      ),
+      now,
+    )!;
+    expect(f.row.refId).toBe("R-240");
+    expect(f.verb).toBe("Reply");
+    expect(f.said).toBe(said);
+    expect(f.detail).toBeNull();
+    // The composer opens naming the run; the owner writes the rest.
+    expect(f.draft).toBe("About R-240: ");
+    expect(f.also.map((r) => [r.refId, r.state])).toEqual([["R-239", "stalled"]]);
+  });
+
+  it("asks a silent run for a status, resumes an interrupted one and retries a failed one, failures first", () => {
+    const quiet = taskFollowUp(rowsOf([ext("1", { updatedAt: iso(now - 300 * MIN) })], [tracked("1", "a")]), now)!;
+    expect([quiet.verb, quiet.detail]).toEqual(["Follow up", "no report for 5 h"]);
+    expect(quiet.draft).toMatch(/^About R-1: where are you on this\?/);
+
+    const paused = taskFollowUp(rowsOf([ext("2", { state: "interrupted" })], [tracked("2", "a")]), now)!;
+    expect([paused.verb, paused.detail, paused.draft]).toEqual(["Resume", "interrupted", "About R-2: carry on from where you stopped."]);
+
+    const both = taskFollowUp(
+      rowsOf(
+        [ext("q", { updatedAt: iso(now - 300 * MIN) }), ext("f", { profile: "other", state: "failed", summary: "Tests failed" })],
+        [tracked("q", "a"), tracked("f", "a")],
+      ),
+      now,
+    )!;
+    expect([both.row.refId, both.verb, both.said]).toEqual(["R-f", "Retry", "Tests failed"]);
+    expect(both.also.map((r) => r.refId)).toEqual(["R-q"]);
+  });
+
+  it("leaves questions to their decision card, and working, finished or replaced runs alone", () => {
+    const asked = rowsOf([ext("1", { state: "waiting" })], [tracked("1", "a", { state: "waiting" })], [decision("9", "a", { runId: "1" })]);
+    expect(taskFollowUp(asked, now)).toBeNull();
+    expect(taskFollowUp(rowsOf([ext("1"), ext("2", { state: "done", summary: "Shipped" })]), now)).toBeNull();
+    // The same agent started again after failing: the old failure is history.
+    const retried = rowsOf([ext("old", { state: "failed", startedAt: iso(now - 300 * MIN) }), ext("new", { startedAt: iso(now - 10 * MIN) })]);
+    expect(taskFollowUp(retried, now)).toBeNull();
+    // A run without a reference yet is named by its title.
+    const untracked = taskFollowUp(rowsOf([ext("x", { state: "failed", title: "Sand the panels" })]), now)!;
+    expect(untracked.draft).toBe('About "Sand the panels": try again from where it failed.');
+    // A summary that only repeats the title says nothing.
+    expect(taskFollowUp(rowsOf([ext("y", { state: "failed", summary: "Run y" })]), now)!.said).toBeNull();
   });
 });
 
