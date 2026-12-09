@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client/api";
 import { Button, Field, Input } from "@/components/ui";
+import { BrandLockup } from "@/components/brand/BrandLockup";
 
 const LAST_NAME = "jarvis.lastUsername";
 
@@ -41,7 +42,7 @@ export function LoginForm({ next, askName }: { next: string; askName: boolean })
         }}
       >
         <div>
-          <p className="text-sm font-medium text-accent">Atlas</p>
+          <BrandLockup />
           <h1 className="text-2xl font-semibold">Welcome back</h1>
         </div>
         {askName && (

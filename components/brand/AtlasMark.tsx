@@ -1,15 +1,46 @@
+import { useId } from "react";
+import artwork from "@/lib/brand-artwork.json";
+
 /**
- * The Atlas mark: an open ring (the assistant listening) around a core dot.
- * Replaces the "J" initial on the command orb so it no longer reads as an
- * account avatar (the avatar lives in Settings).
+ * Bearing: an open A with a curved support holding a small sky. Original Atlas artwork.
+ * Decorative; the containing link/button supplies its accessible name. Geometry is shared
+ * with the local SVG/PNG export generator (scripts/generate-icons.mjs).
+ *
+ * - tone="current" (default): one colour, inherited. Use it on the Tide orb and in buttons.
+ * - tone="tide": the pine-to-sea gradient, themed through --mark-1..3.
+ * - alive: the core dot is an eye that blinks and glances now and then. Calm, never a loop
+ *   you notice; prefers-reduced-motion keeps it still. It says nothing about system activity.
  */
-export function AtlasMark({ className }: { className?: string }) {
+export function AtlasMark({ className, tone = "current", alive = false }: { className?: string; tone?: "current" | "tide"; alive?: boolean }) {
+  const id = `atlas-tide-${useId().replace(/:/g, "")}`;
+  const paint = tone === "tide" ? `url(#${id})` : "currentColor";
+  const [x1, y1] = artwork.tide.from;
+  const [x2, y2] = artwork.tide.to;
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" focusable="false">
-      <path d="M17.6 5.2A8.5 8.5 0 1 0 20.5 12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M14.6 9.2A3.9 3.9 0 1 0 15.9 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.65" />
-      <circle cx="12" cy="12" r="1.7" fill="currentColor" />
-      <circle cx="20.3" cy="7.6" r="1.35" fill="currentColor" />
+    <svg
+      viewBox={artwork.viewBox}
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+      data-atlas-mark="bearing"
+      data-tone={tone}
+      data-alive={alive ? "" : undefined}
+    >
+      {tone === "tide" ? (
+        <defs>
+          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}>
+            {artwork.tide.offsets.map((offset, i) => (
+              <stop key={offset} offset={offset} style={{ stopColor: `var(--mark-${i + 1}, ${artwork.tide.stops[i]})` }} />
+            ))}
+          </linearGradient>
+        </defs>
+      ) : null}
+      {artwork.paths.map((d) => (
+        <path key={d} d={d} fill="none" stroke={paint} strokeWidth={artwork.strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+      <g className={alive ? "atlas-eye-gaze" : undefined}>
+        <circle {...artwork.core} fill={paint} className={alive ? "atlas-eye-blink" : undefined} />
+      </g>
     </svg>
   );
 }
