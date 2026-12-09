@@ -259,7 +259,12 @@ for (const [name, path] of [
     // Playwright also masks invisible matches. Hidden feedback paragraphs inside
     // closed disclosures can otherwise paint over unrelated card titles/badges.
     const masks = name === "home" ? MASK.map((m) => `${m}:visible`) : MASK;
-    await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: false, mask: masks.map((m) => page.locator(m)) });
+    const shoot = () => expect(page).toHaveScreenshot(`${name}.png`, { fullPage: false, mask: masks.map((m) => page.locator(m)) });
+    // Home's /api/home is stubbed, but the phone tray reads the worker's live coordinator state (what needs you,
+    // quick actions), which earlier tests on the same worker change. Keep it out of Home's shot so the baseline
+    // doesn't depend on test order; the tray has shots of its own.
+    if (name === "home") await withoutTray(page, shoot);
+    else await shoot();
   });
 }
 
