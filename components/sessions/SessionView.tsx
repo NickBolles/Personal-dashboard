@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { ButtonLink, EmptyState, Page, Row, SectionHeader, StateDot, StateWord, useNow } from "@/components/ui";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button, ButtonLink, EmptyState, Page, Row, SectionHeader, StateDot, StateWord, useNow, useToast } from "@/components/ui";
 import { AreasIcon, ChatIcon, ExternalIcon } from "@/components/icons";
+import { FileUnderDialog } from "@/components/work/conversations";
 import { api } from "@/lib/client/api";
 import { ARTIFACT_KIND_LABEL, ARTIFACT_STATE_LABEL, type Artifact } from "@/lib/artifacts";
-import { runtimeLabel } from "@/lib/sessions";
+import { canFileSession, chatRunIdOf, runtimeLabel, type Session } from "@/lib/sessions";
+import type { ItemsResponse } from "@/lib/work";
 import { taskChatHref } from "@/lib/task-threads";
 import { relativeTime } from "@/lib/time";
 import { sessionStateWords, thingStateOf } from "./SessionList";
 import { SessionRunCard } from "./SessionRunCard";
-import { useSession } from "./useSessions";
+import { SESSIONS_KEY, useSession } from "./useSessions";
 import "./sessions.css";
 
 /**
@@ -99,6 +102,7 @@ export function SessionView({ id }: { id: string }) {
             Pull request
           </ButtonLink>
         ) : null}
+        <SessionActions session={s} />
       </div>
       {s.source === "run" ? (
         <section className="ses-block" aria-label="Steps and events">
@@ -124,5 +128,65 @@ export function SessionView({ id }: { id: string }) {
         ) : null}
       </section>
     </Page>
+  );
+}
+
+/**
+ * What the owner can do to a session from its page beyond opening it: file one that isn't on a task yet under a task
+ * (its conversation moves there, so the session shows in that task's chat), and stop a chat turn in flight. A run's
+ * own Stop is on its card below.
+ */
+export function SessionActions({ session: s }: { session: Session }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [filing, setFiling] = useState(false);
+  const items = useQuery({
+    queryKey: ["work", "items", false],
+    queryFn: () => api.get<ItemsResponse>("/api/work/items"),
+    enabled: filing,
+  });
+  const file = useMutation({
+    mutationFn: (itemId: string) => api.post("/api/work/conversations/file", { sessionId: s.chatSessionId, itemId }),
+    onSuccess: (_r, itemId) => {
+      setFiling(false);
+      qc.invalidateQueries({ queryKey: SESSIONS_KEY });
+      qc.invalidateQueries({ queryKey: ["work"] });
+      const to = items.data?.items.find((i) => i.id === itemId)?.title;
+      toast(to ? `Filed under ${to}` : "Filed", "ok");
+    },
+    onError: (e: Error) => toast(e.message, "danger"),
+  });
+  const runId = chatRunIdOf(s);
+  const stop = useMutation({
+    mutationFn: () => api.post(`/api/hermes/runs/${encodeURIComponent(runId!)}/stop`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: SESSIONS_KEY });
+      toast("Stopped", "ok");
+    },
+    onError: (e: Error) => toast(e.message, "danger"),
+  });
+  const live = s.state !== "ended";
+  return (
+    <>
+      {canFileSession(s) ? (
+        <Button size="sm" variant="secondary" onClick={() => setFiling(true)} data-testid="session-file">
+          File under a task…
+        </Button>
+      ) : null}
+      {runId && live ? (
+        <Button size="sm" variant="ghost" loading={stop.isPending} onClick={() => stop.mutate()} data-testid="session-stop">
+          Stop
+        </Button>
+      ) : null}
+      {filing && s.chatSessionId ? (
+        <FileUnderDialog
+          c={{ id: s.chatSessionId, title: s.title, suggestions: [] }}
+          items={items.data?.items ?? []}
+          busy={file.isPending}
+          onClose={() => setFiling(false)}
+          onFile={(itemId) => file.mutate(itemId)}
+        />
+      ) : null}
+    </>
   );
 }

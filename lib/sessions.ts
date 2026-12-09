@@ -57,7 +57,15 @@ export type Session = {
   /** The run it was delegated from (sub-agent), as R-n. */
   parentRef: string | null;
   links: { task: string | null; chat: string | null; pr: string | null };
+  /** The Hermes conversation behind it, when it has one: what gets filed under a task. */
+  chatSessionId?: string | null;
 };
+
+/** A session that isn't on a task yet but has a conversation, so it can be filed under one. */
+export const canFileSession = (s: Pick<Session, "task" | "chatSessionId">) => !s.task && !!s.chatSessionId;
+
+/** The chat turn's run id for a chat session (`chat-<run id>`), which is what Stop takes. */
+export const chatRunIdOf = (s: Pick<Session, "id" | "source">) => (s.source === "chat" && s.id.startsWith("chat-") ? s.id.slice(5) : null);
 
 export const runtimeLabel = (s: Pick<Session, "runtime" | "where">) => (s.where ? `${s.runtime} · ${s.where}` : s.runtime);
 /** Badges count only what needs you: Needs input and Your turn. */
@@ -146,6 +154,8 @@ export type RunInput = {
   updatedAt: string;
   finishedAt: string | null;
   parentRef: string | null;
+  /** The task its conversation is filed under, when the run itself sits on an area or a conversation. */
+  filedUnder?: { id: string; title: string } | null;
 };
 
 const isTask = (item: { kind: string; parentId: string | null }) => item.parentId !== null && item.kind !== "area" && item.kind !== "conversation";
@@ -168,7 +178,7 @@ export function sessionOfRun(r: RunInput): Session {
       : state === "ended" || outcome === "failed" || state === "your_turn"
         ? (summary ?? said)
         : (said ?? summary);
-  const task = isTask(r.item) ? { id: r.item.id, title: r.item.title } : null;
+  const task = isTask(r.item) ? { id: r.item.id, title: r.item.title } : (r.filedUnder ?? null);
   return {
     id: r.ref,
     source: "run",
@@ -193,6 +203,7 @@ export function sessionOfRun(r: RunInput): Session {
       chat: r.hermesSessionId ? `/chat/${encodeURIComponent(r.hermesSessionId)}` : null,
       pr: safePr(r.prUrl),
     },
+    chatSessionId: r.hermesSessionId,
   };
 }
 
@@ -237,6 +248,7 @@ export function sessionOfChat(c: ChatInput): Session | null {
     endedAt: null,
     parentRef: null,
     links: { task: c.task ? taskHref(c.task.id) : null, chat: `/chat/${encodeURIComponent(c.sessionId)}`, pr: null },
+    chatSessionId: c.sessionId,
   };
 }
 
