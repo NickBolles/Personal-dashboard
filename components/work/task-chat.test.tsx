@@ -275,7 +275,11 @@ describe("a task with a chat", () => {
       .map((b) => b.textContent);
     // Main first, then what runs, then the other chats, then + New.
     expect(chips).toEqual(["Hermes · main", "Claude Duet · Compare desk frames", "Hermes · First look", "Hermes · Loose notes", "+ New"]);
-    expect(within(rail).getByRole("button", { name: "Hermes · main" }).getAttribute("aria-pressed")).toBe("true");
+    expect(
+      within(rail)
+        .getByRole("button", { name: /^Hermes · main/ })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
     // The main chat is busy: the line says so, and the replies fit a session that is working.
     expect(screen.getByTestId("task-thread-head").textContent).toContain("Running");
     fireEvent.click(within(screen.getByTestId("task-quick-replies")).getByRole("button", { name: "How's it going?" }));
@@ -287,7 +291,7 @@ describe("a task with a chat", () => {
     const op = { id: "op1", kind: "primary_chat", label: "Primary chat changed" };
     const post = vi.spyOn(api, "post").mockResolvedValue({ item: item({ primarySessionId: "s-old" }), op });
     render(<TaskChat d={withChats()} scroll="window" onOp={onOp} />, { wrapper });
-    fireEvent.click(within(screen.getByTestId("task-sessions-rail")).getByRole("button", { name: "Hermes · First look" }));
+    fireEvent.click(within(screen.getByTestId("task-sessions-rail")).getByRole("button", { name: /^Hermes · First look/ }));
     expect(screen.getByTestId("thread").getAttribute("data-session")).toBe("s-old");
     expect(window.location.search).toBe("?item=t1&tab=chat&session=s-old");
     fireEvent.click(screen.getByRole("button", { name: "Make main" }));

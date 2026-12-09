@@ -107,6 +107,8 @@ function SessionRail({
             aria-pressed={on}
             className="tc-chip"
             title={[t.title, t.state ? SESSION_STATE_LABEL[t.state] : null].filter(Boolean).join(" · ")}
+            // The chip shortens the title; its name carries all of it, so it can be found by what it is about.
+            aria-label={[t.runtime, t.main ? "main" : t.title, t.state ? SESSION_STATE_LABEL[t.state] : null].filter(Boolean).join(" · ")}
             data-thread={t.key}
             data-state={t.state ?? "idle"}
             onClick={() => onPick(t)}
