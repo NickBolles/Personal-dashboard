@@ -11,8 +11,8 @@ import {
   EmptyState,
   IconButton,
   Input,
+  ChipButton,
   KSpinner,
-  Segmented,
   SelectPicker,
   SideDock,
   SplitPane,
@@ -27,16 +27,21 @@ import { setFirstRun } from "@/lib/client/first-run";
 import { refreshSessionLists } from "@/lib/client/session-lists";
 import type { RunView } from "@/lib/hermes";
 import { SMART_CAPABILITY } from "@/lib/jarvis-ui/types";
+import { flattenScopes, scopeTree } from "@/lib/area-scope";
+import { TASK_FILTERS, isTaskFilter, viewOfFilter, type TaskFilter } from "@/lib/task-filter";
 import type { ItemsResponse, WorkDetail, WorkItem } from "@/lib/work";
 import { TaskList, taskHref, useCanChat } from "./TaskList";
 import { Suggestions } from "./Suggestions";
 import "@/components/work/task-chat.css";
 
-const VIEWS = [
-  { value: "flight", label: "In flight" },
-  { value: "all", label: "All" },
-] as const;
-type View = (typeof VIEWS)[number]["value"];
+const EMPTY: Record<TaskFilter, string> = {
+  flight: "Nothing in flight",
+  needs: "Nothing needs you",
+  working: "Nothing is working right now",
+  stuck: "Nothing is stuck",
+  all: "No open tasks",
+  done: "Nothing finished in the last 30 days",
+};
 
 const LAST_CHANNEL = "jarvis.tasks.channel";
 
@@ -181,8 +186,9 @@ function TaskThread({ id, onClose }: { id: string; onClose: () => void }) {
 }
 
 /**
- * In flight: your tasks, one row each. "In flight" holds what needs you, is working, stalled or failed; "All" holds
- * every open task by channel, then project. With room, picking a row shows its chat beside the list.
+ * Tasks: your tasks, one row each, in a tree of areas, projects and tasks. The filters (In flight, Needs you,
+ * Working, Stuck, Open, Done) and the area or project picked are in the URL. A narrow filter opens the projects
+ * that hold a match, so the tree stays a tree. With room, picking a row shows its chat beside the list.
  */
 export function InFlightView() {
   const params = useSearchParams();
@@ -190,8 +196,13 @@ export function InFlightView() {
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
   const wide = useSplitWidth(root, 600);
-  const view: View = params.get("view") === "all" ? "all" : "flight";
+  const raw = params.get("view");
+  const filter: TaskFilter = isTaskFilter(raw) ? raw : "flight";
   const picked = params.get("task");
+  const items = useQuery({ queryKey: ["work", "items"], queryFn: () => api.get<ItemsResponse>("/api/work/items"), staleTime: 30_000 });
+  const scopes = flattenScopes(scopeTree(items.data?.items ?? []));
+  const within = params.get("in");
+  const scopeId = within && scopes.some((s) => s.id === within) ? within : null;
   const { mutate: markLooked } = useMarkLooked();
   const marked = useRef(false);
   useEffect(() => {
@@ -213,18 +224,40 @@ export function InFlightView() {
     <div className="tl-page">
       <header className="tl-head">
         <h1 className="tl-h1">In flight</h1>
-        <Segmented label="Which tasks" options={[...VIEWS]} value={view} onChange={(next) => set({ view: next === "flight" ? null : next })} />
+        {scopes.length ? (
+          <SelectPicker
+            label="Area"
+            value={scopeId ?? ""}
+            options={[{ value: "", label: "Every area" }, ...scopes.map((s) => ({ value: s.id, label: `${"\u2003".repeat(s.depth)}${s.title}` }))]}
+            onChange={(value) => set({ in: value || null })}
+            testId="tasks-scope"
+          />
+        ) : null}
       </header>
+      <div className="tl-filters" role="group" aria-label="Which tasks" data-testid="task-filters">
+        {TASK_FILTERS.map((f) => (
+          <ChipButton
+            key={f.value}
+            active={f.value === filter}
+            aria-pressed={f.value === filter}
+            onClick={() => set({ view: f.value === "flight" ? null : f.value })}
+          >
+            {f.label}
+          </ChipButton>
+        ))}
+      </div>
       <TaskList
-        scope="all"
-        view={view}
+        key={`${scopeId ?? "all"}:${filter}`}
+        scope={scopeId ?? "all"}
+        view={viewOfFilter(filter)}
+        filter={filter}
         onPick={wide ? (row) => set({ task: row.id }) : undefined}
         selectedId={wide ? picked : null}
-        empty={<EmptyState title={view === "flight" ? "Nothing in flight" : "No open tasks"} />}
+        empty={<EmptyState title={EMPTY[filter]} />}
       />
       {/* One suggestion per channel (task threads H3); the view's own primary stays Add a task. */}
-      {view === "flight" ? <Suggestions scope="all" quiet /> : null}
-      <AddTask />
+      {filter === "flight" && !scopeId ? <Suggestions scope="all" quiet /> : null}
+      {filter === "done" ? null : <AddTask channelId={scopeId ?? undefined} />}
     </div>
   );
   const split = wide && !!picked;

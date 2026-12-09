@@ -23,6 +23,7 @@ import {
   useToast,
 } from "@/components/ui";
 import { api } from "@/lib/client/api";
+import { filterGroups, type TaskFilter } from "@/lib/task-filter";
 import { rollupLine, rowAnswers, type TaskListResponse, type TaskMoment, type TaskRow, type TaskView } from "@/lib/task-list";
 import { PLAN_WORD, TASK_MARK, TASK_WORD, planState, shortAge, shortWhen, taskDetail, type TaskState } from "@/lib/task-state";
 import type { WorkStatus } from "@/lib/work";
@@ -235,6 +236,8 @@ type RowHooks = {
   /** The host answers questions in its own place (the bot panel opens the decision's card): "Answer" and the D-n chip go here. */
   onAnswer?: (ref: string) => void;
   selectedId?: string | null;
+  /** A filtered list: projects open, so what matched inside them shows. */
+  expand?: boolean;
   /** The review queue: rows can be ticked. */
   select?: { ids: readonly string[]; toggle: (id: string) => void };
   onChanged: () => void;
@@ -244,7 +247,7 @@ export function TaskRowView({ row, depth = 0, ...hooks }: { row: TaskRow; depth?
   const now = useNow();
   const nav = useAreasNav();
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!hooks.expand && row.project);
   const [confirmStop, setConfirmStop] = useState(false);
   const stop = useMutation({
     mutationFn: () => api.post(`/api/work/items/${encodeURIComponent(row.id)}/stop`),
@@ -297,7 +300,7 @@ export function TaskRowView({ row, depth = 0, ...hooks }: { row: TaskRow; depth?
         title={row.title}
         status={
           <>
-            {row.project ? <span className="tl-kind">Project</span> : <TaskStateWord state={row.state} />}
+            {row.project ? <span className="tl-kind">{row.area ? "Area" : "Project"}</span> : <TaskStateWord state={row.state} />}
             {detail.map((part) => (
               <span key={part} className="tl-detail" data-dynamic>
                 {" "}
@@ -308,6 +311,12 @@ export function TaskRowView({ row, depth = 0, ...hooks }: { row: TaskRow; depth?
               <span className="tl-detail" data-assignee={row.assignee ?? undefined}>
                 {" "}
                 · {who}
+              </span>
+            ) : null}
+            {!row.project && row.sessions > 1 ? (
+              <span className="tl-detail" data-testid="row-sessions">
+                {" "}
+                · {row.sessions} sessions
               </span>
             ) : null}
             {tags.map((tag) => (
@@ -467,20 +476,23 @@ export type TaskListProps = {
   limit?: number;
   /** Top-level rows this surface already draws elsewhere (a thing is drawn once per screen). */
   exclude?: readonly string[];
+  /** The Tasks page's filter (lib/task-filter.ts): cuts the tree to what matches and opens its projects. */
+  filter?: TaskFilter;
 };
 
-export function TaskList({ scope, view, reviewHref, bare, lead, empty, onPick, open, onAnswer, selectedId, select, limit, exclude }: TaskListProps) {
+export function TaskList({ scope, view, reviewHref, bare, lead, empty, onPick, open, onAnswer, selectedId, select, limit, exclude, filter }: TaskListProps) {
   const q = useTaskList(scope, view);
   const qc = useQueryClient();
   const flow = useDecisionFlowController();
   const now = useNow();
   const [all, setAll] = useState<string[]>([]);
   const onChanged = () => void qc.invalidateQueries({ queryKey: ["work"] });
-  const groups = (q.data?.groups ?? [])
+  const narrowed = filter === "needs" || filter === "working" || filter === "stuck";
+  const groups = (filter ? filterGroups(q.data?.groups ?? [], filter) : (q.data?.groups ?? []))
     .map((g) => (exclude?.length ? { ...g, rows: g.rows.filter((r) => !exclude.includes(r.id)) } : g))
     .filter((g) => g.rows.length);
   const data = q.data;
-  const hooks: RowHooks = { flow, onPick, open, onAnswer, selectedId, select, onChanged };
+  const hooks: RowHooks = { flow, onPick, open, onAnswer, selectedId, select, onChanged, expand: narrowed };
   return (
     <div className="tl" data-testid="task-list" data-view={view} data-stale={q.error && data ? "" : undefined}>
       {q.error && !data ? <ErrorNote error={q.error} retry={() => void q.refetch()} /> : null}

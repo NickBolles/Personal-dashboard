@@ -20,6 +20,7 @@ export function taskFixture(now: number) {
     question: null,
     pr: null,
     chat: null,
+    sessions: 0,
     can: { steer: false, stop: false, retry: false, checkIn: false },
     ...over,
   });
@@ -154,6 +155,20 @@ export function taskFixture(now: number) {
         { id: "proj_shelf", title: "Garage shelving", needs: 0, rows: [wall] },
       ],
       review: { count: 2, projects: 2, oldestAt: ago(9 * 24 * 60) },
+      done: null,
+    },
+    done: {
+      ...base,
+      view: "done",
+      groups: [
+        {
+          id: "area_home",
+          title: "Home",
+          needs: 0,
+          rows: [row({ id: "task_recipes", title: "Recipe box dedupe", state: "done", areaId: "area_home", parentId: "area_home", path: "Home", who: null })],
+        },
+      ],
+      review: null,
       done: null,
     },
   };
