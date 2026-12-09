@@ -150,6 +150,33 @@ describe("All", () => {
     expect(list.open).toBe(7);
   });
 
+  it("an area nested inside an area opens in place like a project, so nothing under it drops out", () => {
+    const t = seed();
+    const garage = make("Garage", t.home.id, "area");
+    const bench = make("Workbench", garage.id, "project");
+    make("Sand the top", bench.id);
+    make("Hang the pegboard", garage.id);
+    const list = taskList(owner, { scope: "all", view: "all" });
+    const home = list.groups.find((g) => g.title === "Home")!;
+    const sub = home.rows.find((r) => r.id === garage.id)!;
+    expect(sub).toMatchObject({ project: true, area: true });
+    expect(sub.rollup).toMatchObject({ total: 2 });
+    expect(titles(sub.children!).sort()).toEqual(["Hang the pegboard", "Workbench"]);
+    // Picked as the scope, the nested area lists what is inside it.
+    expect(titles(taskList(owner, { scope: garage.id, view: "all" }).groups[0]!.rows).sort()).toEqual(["Hang the pegboard", "Workbench"]);
+  });
+
+  it("Done lists what closed in the last 30 days, newest first, by channel", () => {
+    const t = seed();
+    store.updateItem(owner, t.sale.id, { status: "settled", reason: "Ran it" }, cid);
+    const list = taskList(owner, { scope: "all", view: "done" });
+    expect(list.view).toBe("done");
+    const portfolio = list.groups.find((g) => g.title === "Portfolio")!;
+    expect(titles(portfolio.rows)).toContain("Holiday sale checklist");
+    expect(portfolio.rows.every((r) => r.state === "done" && !r.project)).toBe(true);
+    expect(list.groups.find((g) => g.title === "Home")).toBeUndefined();
+  });
+
   it("a project's Tasks section is the same read, scoped to the project", () => {
     const t = seed();
     // Rows carry their tags and assignee: the project's list filters by both.

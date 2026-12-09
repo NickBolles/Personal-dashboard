@@ -59,6 +59,7 @@ const taskRow = (id: string, title: string, state: TaskRow["state"], over: Parti
   question: null,
   pr: null,
   chat: null,
+  sessions: 0,
   can: {
     steer: state === "working" || state === "stalled",
     stop: state === "working",

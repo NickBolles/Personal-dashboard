@@ -347,3 +347,24 @@
     animation: none;
   }
 }
+/* The Tasks filters: one scrolling row of chips, never wrapping under the list. */
+.tl-filters {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.tl-filters::-webkit-scrollbar {
+  display: none;
+}
+.tl-filters .k-pick-btn {
+  flex: none;
+  min-height: 44px;
+}
+@media (min-width: 640px) {
+  .tl-filters .k-pick-btn {
+    min-height: 40px;
+  }
+}
