@@ -34,7 +34,18 @@ import { TaskChat, draftFromUrl, type TaskDraft } from "@/components/work/TaskCh
 import { TaskIdentity } from "@/components/work/TaskIdentity";
 import { ProjectTasks } from "@/components/tasks/ProjectTasks";
 import { TaskHeaderActions, TaskStatePill, TaskTimelineSection } from "@/components/tasks/TaskList";
-import { ChatMadeRows, TaskDecisions, TaskStatusBar, useChatMade, useTaskDecisions, type ChatMade, type TaskStatus } from "@/components/work/TaskOverview";
+import {
+  ChatMadeRows,
+  TaskDecisions,
+  TaskDoing,
+  TaskReportCard,
+  TaskStatusBar,
+  useChatMade,
+  useTaskDecisions,
+  type ChatMade,
+  type TaskStatus,
+} from "@/components/work/TaskOverview";
+import { nextTone, taskReport } from "@/lib/task-overview";
 import { canHaveChat, taskChats } from "@/lib/task-chat";
 import { ItemRows, RollupGroups } from "@/components/work/Rollup";
 import "@/components/work/item-page.css";
@@ -80,7 +91,7 @@ import { GraphTab } from "@/components/areas/GraphTab";
 import { PortfolioTab } from "@/components/areas/PortfolioTab";
 import { areasHref, parseTab, type AreaTab } from "@/lib/areas-view";
 import { CaptureDialog } from "@/components/work/inbox";
-import { ActionSheet, useAiMenuItems, useSummaryMenuItem } from "@/components/work/ai/AiActions";
+import { ActionSheet, ReportViewer, useAiMenuItems, useSummaryMenuItem } from "@/components/work/ai/AiActions";
 import { deployOf } from "@/lib/agent-runs";
 import { agentChipLabel } from "@/lib/agents";
 import type { AiActionKind } from "@/lib/ai";
@@ -893,6 +904,9 @@ function ItemDetail({
   // Runs, jobs and reports on the item (and, for a project, under it): the Work list, the Now slot, the roll-up.
   const work = useItemWork(id, !!q.data, q.data?.item.primarySessionId ?? null);
   const taskDecisions = useTaskDecisions(id, !!q.data && !isContainer(q.data.item));
+  // The latest report on the task, inline under Next (an AI report also opens in full).
+  const latestReport = useMemo(() => taskReport(work.rows), [work.rows]);
+  const [openReport, setOpenReport] = useState<string | null>(null);
   // What the task's chat made or linked, beside the links the task lists itself (TaskOverview.tsx).
   const ownUrls = useMemo(() => new Set((q.data?.links ?? []).flatMap((l) => (l.url ? [l.url] : []))), [q.data?.links]);
   const chatMade = useChatMade(chatTab ? (q.data?.item.primarySessionId ?? null) : null, ownUrls, !!q.data);
@@ -969,6 +983,8 @@ function ItemDetail({
     ? itemNow({ itemId: item.id, escalation: escalated, action, rows: work.rows, decisions: work.decisions })
     : { kind: "action", action };
   const needsOwner = now.kind !== "action";
+  // The Next card's tint: what the task needs first (lib/task-overview.ts).
+  const tone = leaf ? nextTone({ needsOwner, trouble: !!escalation && escalation.kind !== "decision", rows: work.rows, closed: isClosed(item.status) }) : null;
   /** The state action the page shows as its primary; null while something needs the owner (it is in ⋯ then). */
   const shown = container || now.kind !== "action" ? null : now.action;
   // Links come oldest first: prefer the newest open PR (implementation role first), else the newest PR.
@@ -1227,7 +1243,14 @@ function ItemDetail({
       {/* Next: ONE section. What needs you is the next step (the decision, or a chip that jumps to what waits on
             you), with the written next action under it as a quiet line. When nothing needs you: the next action,
             then the page's one primary action for this state. */}
-      <div className="ip-nextsec" role="group" aria-labelledby="ip-next-h" data-testid="item-next" data-needs={needsOwner || undefined}>
+      <div
+        className="ip-nextsec"
+        role="group"
+        aria-labelledby="ip-next-h"
+        data-testid="item-next"
+        data-needs={needsOwner || undefined}
+        data-tone={tone ?? undefined}
+      >
         {needsOwner || !showNext ? (
           <h3 id="ip-next-h" className={needsOwner ? "ip-label ip-next-head" : "sr-only"}>
             Next
@@ -1326,8 +1349,9 @@ function ItemDetail({
       </section>
     ) : null;
   /**
-   * A task's Overview, top to bottom: its fields; Next (what needs you, then the written next step); the timeline;
-   * agents and sub-tasks; decisions; what was made or linked; Done when; the plan; and one Log line.
+   * A task's Overview, top to bottom (the prototype's order): its fields; Next, tinted by what the task needs; the
+   * latest report, folded; what Atlas is doing; decisions; the timeline; sessions; agents and sub-tasks; what was
+   * made or linked; Done when; the plan; and one Log line. The status bar under it is the way into the chat.
    */
   const overview = leaf ? (
     <div className="wk-with-rail min-w-0" data-rail={wide && !chatTab ? "on" : undefined}>
@@ -1336,6 +1360,9 @@ function ItemDetail({
           {headFields}
         </div>
         <div className="wk-panel ip-body px-3 py-3 sm:px-5 lg:px-6 lg:py-4">
+          <TaskReportCard report={latestReport} onOpen={setOpenReport} />
+          <TaskDoing taskId={item.id} />
+          <TaskDecisions itemId={item.id} decisions={taskDecisions.data ?? []} />
           {/* One timeline: the list a task's row opens in place. The chat is a tab of this page; side by side it is already on screen. */}
           <TaskTimelineSection taskId={item.id} onOpenChat={chatTab && !split ? () => setTab("chat") : undefined} />
           <TaskSessions taskId={item.id} />
@@ -1354,16 +1381,16 @@ function ItemDetail({
               ) : undefined
             }
           />
-          <TaskDecisions itemId={item.id} decisions={taskDecisions.data ?? []} />
           <MadeAndLinked d={d} made={chatMade} artifacts={taskArtifacts.data ?? []} hideChats={chatTab} canChat={canChat} />
           <DoneWhen d={d} onReopen={() => setDialog("reopen")} focusRecord={initialAction === "validate"} recording={item.status === "awaiting_validation"} />
           {plan}
           <LogLine d={d} defaultOpen={logOpen} onSelect={onSelect} />
           {chatTab && wide ? <ItemRail d={d} onSelect={onSelect} inline /> : null}
         </div>
-        {chatTab && !split ? <TaskStatusBar status={status} onOpen={() => setTab("chat")} /> : null}
+        {chatTab && !split ? <TaskStatusBar status={status} onOpen={() => setTab("chat")} idle="Chat about this task" /> : null}
       </div>
       {wide && !chatTab ? <ItemRail d={d} onSelect={onSelect} /> : null}
+      {openReport ? <ReportViewer reportId={openReport} itemId={item.id} areaId={d.area?.id ?? null} onClose={() => setOpenReport(null)} onOp={onOp} /> : null}
     </div>
   ) : null;
   /** An area's page, and a project's Overview pane: what is inside it, then what it carries itself. */
@@ -1497,7 +1524,9 @@ function ItemDetail({
                     content: container ? (
                       <>
                         {containerBody}
-                        {!split ? <TaskStatusBar status={status} onOpen={() => setTab("chat")} /> : null}
+                        {!split ? (
+                          <TaskStatusBar status={status} onOpen={() => setTab("chat")} idle={`Chat about this ${item.kind === "area" ? "area" : "project"}`} />
+                        ) : null}
                       </>
                     ) : (
                       overview

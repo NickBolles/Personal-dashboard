@@ -5,11 +5,17 @@
  * the decisions on the task (open and made), and what its chat made or linked. The chat's own "In this chat" sheet
  * reads the same data under the same query keys, so the two never disagree.
  */
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronIcon } from "@/components/icons";
-import { Button, Pill, RefPill, StateDot, StateWord, useNow } from "@/components/ui";
+import { Button, KSpinner, Pill, RefPill, StateDot, StateWord, useNow } from "@/components/ui";
+import { useTaskSessions } from "@/components/sessions/TaskSessions";
+import { SafeMarkdown } from "@/components/work/ai/SafeMarkdown";
 import { api } from "@/lib/client/api";
+import type { RunEvent } from "@/lib/cw-runs";
+import { runtimeLabel } from "@/lib/sessions";
+import { doingSession, doingSteps, type TaskReport } from "@/lib/task-overview";
 import type { ChatFileView } from "@/lib/chat-files";
 import type { Decision } from "@/lib/cw-decisions";
 import { ageLabel } from "@/lib/coordinator/needs";
@@ -25,8 +31,19 @@ export type TaskStatus = { state: WorkState; text: string };
  * The status bar at the bottom of a task's Overview: one line for what is happening on the task. A tap opens Chat,
  * where the same line sits above the composer. Nothing is drawn while nothing is happening.
  */
-export function TaskStatusBar({ status, onOpen }: { status: TaskStatus | null; onOpen: () => void }) {
-  if (!status) return null;
+export function TaskStatusBar({ status, onOpen, idle }: { status: TaskStatus | null; onOpen: () => void; idle?: string }) {
+  if (!status) {
+    // Nothing is happening: the bar still offers the way into the task's chat (the prototype's peek card).
+    if (!idle) return null;
+    return (
+      <div className="task-status" data-testid="task-status" data-idle>
+        <Button variant="ghost" className="task-status-line" onClick={onOpen} data-density-skip>
+          <span className="task-status-text">{idle}</span>
+          <ChevronIcon className="task-status-chev h-3.5 w-3.5" />
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className="task-status" data-testid="task-status">
       <Button variant="ghost" className="task-status-line" onClick={onOpen} aria-label={`${status.text}. Open chat`} data-density-skip>
@@ -153,5 +170,110 @@ export function ChatMadeRows({ made }: { made: readonly ChatMade[] }) {
         </li>
       ))}
     </>
+  );
+}
+
+/** The report card's body is cut at this height (px) with a fade, until "Show all". */
+const FOLD_PX = 176;
+
+/** A block cut to a few lines with a fade, and "Show all" / "Show less" when there is more. */
+function Fold({ id, children }: { id: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setLong(el.scrollHeight > FOLD_PX + 4);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <>
+      <div ref={ref} id={id} className="ip-fold" data-cut={long && !open ? "" : undefined}>
+        {children}
+      </div>
+      {long ? (
+        <Button variant="ghost" size="sm" className="ip-more" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
+          {open ? "Show less" : "Show all"}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * The latest report on the task, inline under Next: its title, who said it and when, and the body folded to a few
+ * lines. An AI report also opens in full (its actions are there).
+ */
+export function TaskReportCard({ report, onOpen }: { report: TaskReport | null; onOpen?: (reportId: string) => void }) {
+  const now = useNow();
+  if (!report) return null;
+  const tone =
+    report.state === "needs" ? "needs" : report.state === "done" ? "done" : report.state === "failed" || report.state === "stalled" ? "failed" : "work";
+  return (
+    <section className="ip-sec ip-report" aria-labelledby="ip-report-h" data-testid="task-report" data-tone={tone}>
+      <div className="ip-report-head">
+        <h3 id="ip-report-h" className="ip-report-t">
+          {report.title}
+        </h3>
+        <span className="ip-report-meta" data-dynamic>
+          {[report.ref ?? "Report", report.at ? ageLabel(report.at, now) : null].filter(Boolean).join(" · ")}
+        </span>
+      </div>
+      <Fold id={`ip-report-${report.key.replace(/[^\w-]/g, "-")}`}>
+        <SafeMarkdown text={report.body} className="ai-md ip-report-body" />
+      </Fold>
+      {report.reportId && onOpen ? (
+        <Button variant="ghost" size="sm" className="ip-link" onClick={() => onOpen(report.reportId!)}>
+          Open the full report
+        </Button>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * What Atlas is doing: the live session's steps, oldest first, the latest one spinning while it runs. Drawn only
+ * while a session on the task is live and has reported more than one step.
+ */
+export function TaskDoing({ taskId }: { taskId: string }) {
+  const sessions = useTaskSessions(taskId);
+  const live = doingSession(sessions.data ?? []);
+  const events = useQuery({
+    queryKey: ["work", "coordinator", "run-events", live?.ref],
+    queryFn: ({ signal }) => api.get<{ events: RunEvent[] }>(`/api/coordinator/runs/${encodeURIComponent(live!.ref!)}/events?limit=50`, signal),
+    enabled: !!live?.ref,
+    refetchInterval: live?.state === "running" ? 15_000 : false,
+  });
+  if (!live) return null;
+  const steps = doingSteps(events.data?.events ?? [], live);
+  if (!steps.length) return null;
+  return (
+    <section className="ip-sec" aria-labelledby="ip-doing-h" data-testid="task-doing">
+      <h3 id="ip-doing-h" className="ip-label ip-doing-h">
+        What Atlas is doing <span className="ip-count">· {runtimeLabel(live)}</span>
+      </h3>
+      <ol className="ip-steps" aria-label="Steps so far, oldest first">
+        {steps.map((step) => (
+          <li key={step.id} className="ip-step" data-mark={step.mark}>
+            <span className="ip-step-mark" aria-hidden>
+              {step.mark === "done" ? <StateDot state="done" /> : step.mark === "now" ? <KSpinner /> : <span className="ip-step-ring" />}
+            </span>
+            <span className="ip-step-t">
+              {step.text}
+              {step.mark === "now" ? (
+                <span className="sr-only"> (in progress)</span>
+              ) : step.mark === "waiting" ? (
+                <span className="sr-only"> (waiting)</span>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
