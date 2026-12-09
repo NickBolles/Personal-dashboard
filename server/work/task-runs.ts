@@ -170,7 +170,7 @@ export type StartedTask = {
 /**
  * Start (or hand off) a task: its chat is opened with the brief, on the agent that works on it, and the run is
  * registered there. With `toProfile` the task is first assigned to that agent; if its chat is with another agent,
- * a new chat on `toProfile` becomes the task's primary chat (the old one stays under Other chats).
+ * a new chat on `toProfile` becomes the task's primary chat (the old one stays among the task's chats).
  * Undoable by the owner: the run is stopped and what the hand-off changed is put back.
  */
 export async function startTask(

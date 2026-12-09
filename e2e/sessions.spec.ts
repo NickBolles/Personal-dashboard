@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { appPost, expectNoHorizontalOverflow } from "./helpers";
+import { appPost, expectNoHorizontalOverflow, openTaskPane } from "./helpers";
 
 /**
  * Sessions (objects plan): runs an agent registers over Atlas MCP show in the Sessions sheet, grouped by what they
@@ -93,7 +93,9 @@ async function seed(page: Page, nonce: string, pr: number) {
   return { itemId, waits, runs, done };
 }
 
-test("Sessions sheet groups an area's sessions; a row opens its view, where Steer fills Atlas's composer", async ({ page }, info) => {
+test("Sessions sheet groups an area's sessions; a row opens its task's chat with it picked, and its view's Steer fills Atlas's composer", async ({
+  page,
+}, info) => {
   const nonce = `${Date.now().toString(36)}${info.retry}${info.project.name.replace(/\W/g, "")}`;
   await withAtlas(page, nonce);
   const { itemId, waits, runs, done } = await seed(page, nonce, (Date.now() % 900_000) + 1000 + info.retry);
@@ -115,10 +117,18 @@ test("Sessions sheet groups an area's sessions; a row opens its view, where Stee
   await expect(row(runs.ref)).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
-  // A row opens the session view; the sheet steps away.
+  // A row opens its task's chat in place, with that session picked; the sheet steps away.
   await row(runs.ref).getByRole("link").first().click();
-  await expect(page).toHaveURL(new RegExp(`/sessions/${runs.ref}$`));
+  await expect(page).toHaveURL(new RegExp(`/areas\\?item=${itemId}&tab=chat&session=${runs.ref}$`));
   await expect(sheet).toHaveCount(0);
+  const chat = await openTaskPane(page, "Chat");
+  await expect(chat.getByTestId("task-sessions-rail").locator(`[data-thread="run:${runs.ref}"]`)).toHaveAttribute("aria-pressed", "true");
+  await expect(chat.getByTestId("task-run-thread")).toContainText(`Mitre the frame ${nonce}`);
+  await expect(chat.getByTestId("task-thread-head")).toContainText("Running");
+  await expectNoHorizontalOverflow(page);
+  // Details opens the session view.
+  await chat.getByTestId("task-thread-head").getByRole("link", { name: "Details" }).click();
+  await expect(page).toHaveURL(new RegExp(`/sessions/${runs.ref}$`));
   const head = page.getByTestId("session-head");
   await expect(head).toContainText(`Mitre the frame ${nonce}`);
   await expect(head).toContainText("Running");
@@ -173,7 +183,11 @@ test("A task page lists its sessions, needs-you first, and what was made for it;
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toHaveAttribute("data-session", waits.ref);
   await expect(sessions.locator(`[data-session="${runs.ref}"]`)).toContainText("Cutting the second corner");
-  await expect(sessions.locator(`[data-session="${done.ref}"]`).getByRole("link").first()).toHaveAttribute("href", `/sessions/${done.ref}`);
+  // Each opens in the task's chat with it picked.
+  await expect(sessions.locator(`[data-session="${done.ref}"]`).getByRole("link").first()).toHaveAttribute(
+    "href",
+    `/areas?item=${itemId}&tab=chat&session=${done.ref}`,
+  );
 
   // The PR the finished run opened is on the task's Made and linked, opening its page on Make.
   const made = page.getByTestId("work-links").getByTestId("artifact-row");

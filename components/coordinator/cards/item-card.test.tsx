@@ -122,7 +122,8 @@ it("what needs the owner leads, and its chips jump to the decision and the run",
   expect(prs.getByText("Open")).toBeTruthy();
   fireEvent.click(head());
   expect(card().getByText("Banner drafted: Two variants.")).toBeTruthy();
-  expect(card().getByRole("link", { name: "Agent conversation" }).getAttribute("href")).toBe("/chat/sess%201");
+  // A task's agent chat opens in the task's chat with that session picked.
+  expect(card().getByRole("link", { name: "Open in the task chat" }).getAttribute("href")).toBe("/areas?item=b&tab=chat&session=sess%201");
 });
 
 it("a project gathers what is under it", () => {
@@ -186,7 +187,7 @@ it("right-click or long-press opens a menu with everything the card can do", () 
     "Ask in chat",
     "Review D-14 · Use last year's dates?",
     "Go to R-3 · Smoke tests",
-    "Agent conversation",
+    "Open in the task chat",
     "Open details",
     "Copy link",
   ]);

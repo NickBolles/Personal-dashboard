@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * A task's Chat tab: the first message creates the task's chat, its other chats can be made primary, and the
- * primary chat is the shared thread.
+ * A task's Chat pane: its sessions across the top (main chat, other chats, runs elsewhere), the picked one under
+ * them, + New for another chat, and while there is no chat yet, a composer whose first message creates it.
  */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,7 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/client/api";
 import { takeFirstRun } from "@/lib/client/first-run";
 import type { WorkDetail, WorkItem, WorkLink } from "@/lib/work";
-import { OtherChats, TaskChat, startedElsewhere } from "./TaskChat";
+import type { Session } from "@/lib/sessions";
+import { TaskChat } from "./TaskChat";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/areas" }));
 vi.mock("@/lib/client/idb", () => ({
@@ -21,12 +22,18 @@ vi.mock("@/lib/client/idb", () => ({
 }));
 // The thread itself has its own tests: here it only has to be the one that is mounted for the primary chat.
 vi.mock("@/components/chat/ChatThread", () => ({
-  ChatThread: (p: { sessionId: string; frame: string; scroll: string; lead: ReactNode; prefill?: { text: string } }) => (
+  ChatThread: (p: { sessionId: string; frame: string; scroll: string; lead: ReactNode; tail: ReactNode; prefill?: { text: string } }) => (
     <div data-testid="thread" data-session={p.sessionId} data-frame={p.frame} data-scroll={p.scroll} data-prefill={p.prefill?.text ?? ""}>
       {p.lead}
+      {p.tail}
     </div>
   ),
 }));
+// A run's own card has its own tests.
+vi.mock("@/components/sessions/SessionRunCard", () => ({
+  SessionRunCard: (p: { session: { ref: string } }) => <div data-testid="run-card">{p.session.ref}</div>,
+}));
+vi.mock("@/components/decisions/DecisionBlock", () => ({ ItemDecisions: () => null }));
 
 const at = "2026-11-20T10:00:00.000Z";
 const item = (over: Partial<WorkItem> = {}): WorkItem => ({
@@ -94,13 +101,41 @@ const detail = (over: Partial<WorkDetail> = {}): WorkDetail => ({
   ...over,
 });
 
+const run = (over: Partial<Session> = {}): Session => ({
+  id: "R-9",
+  source: "run",
+  ref: "R-9",
+  title: "Compare desk frames",
+  task: { id: "t1", title: "Standing desk" },
+  area: null,
+  unfiled: false,
+  runtime: "Claude Duet",
+  where: null,
+  state: "running",
+  outcome: null,
+  stalled: false,
+  step: "Reading reviews",
+  decisionRef: null,
+  startedAt: at,
+  updatedAt: at,
+  endedAt: null,
+  parentRef: null,
+  links: { task: "/areas?item=t1", chat: null, pr: null },
+  ...over,
+});
+
 let client: QueryClient;
+let sessions: Session[] = [];
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } });
+  sessions = [];
+  window.history.replaceState(null, "", "/areas?item=t1&tab=chat");
   vi.spyOn(api, "get").mockImplementation(async (path) => {
     if (path.startsWith("/api/agents/resolve")) return { requested: "homechief", profile: "homechief", routed: true, reason: "routed" };
+    if (path === "/api/sessions?task=t1") return { sessions };
+    if (path === "/api/assistant") return { backends: [{ id: "hermes", available: true }], defaultBackend: "hermes" };
     throw new Error(`Unexpected GET ${path}`);
   });
 });
@@ -111,15 +146,24 @@ afterEach(() => {
 });
 
 describe("a task with no chat yet", () => {
-  it("shows an existing source conversation without inventing a dedicated task chat", () => {
+  it("lists a run that works from another chat beside the composer, without inventing a dedicated task chat", async () => {
+    sessions = [run({ links: { task: null, chat: "/chat/api_1794613321_2fcac4e5", pr: null } })];
     const post = vi.spyOn(api, "post");
-    render(<TaskChat d={detail()} scroll="element" runSessions={["api_1794613321_2fcac4e5"]} onOp={() => undefined} />, { wrapper });
+    render(<TaskChat d={detail()} scroll="element" onOp={() => undefined} />, { wrapper });
 
     expect(screen.getByText("No dedicated chat on this task yet.")).toBeTruthy();
-    const sources = screen.getByTestId("task-other-chats");
-    fireEvent.click(within(sources).getByRole("button", { name: /^Source conversations/ }));
-    expect(within(sources).getByRole("link", { name: "Source conversation" }).getAttribute("href")).toBe("/chat/api_1794613321_2fcac4e5");
-    expect(within(sources).getByText("also used for other work")).toBeTruthy();
+    const rail = await screen.findByTestId("task-sessions-rail");
+    const chip = await within(rail).findByRole("button", { name: /Claude Duet · Compare desk frames/ });
+    // The composer that makes the task's chat is what shows first.
+    expect(within(rail).getByTestId("task-new-chat").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(chip);
+    expect(screen.getByTestId("task-run-thread")).toBeTruthy();
+    expect(screen.getByTestId("run-card").textContent).toBe("R-9");
+    expect(screen.getByRole("link", { name: "Open the chat it runs in" }).getAttribute("href")).toBe("/chat/api_1794613321_2fcac4e5");
+    expect(screen.getByTestId("task-thread-head").textContent).toContain("Reading reviews");
+    expect(screen.getByRole("link", { name: "Details" }).getAttribute("href")).toBe("/sessions/R-9");
+    // The pick is kept in the address (replaced, not pushed).
+    expect(window.location.search).toBe("?item=t1&tab=chat&session=R-9");
     expect(post).not.toHaveBeenCalled();
     expect(screen.queryByTestId("thread")).toBeNull();
   });
@@ -208,66 +252,90 @@ describe("a task with no chat yet", () => {
 });
 
 describe("a task with a chat", () => {
-  it("mounts the shared thread on the primary chat, embedded, with its other chats at the top", () => {
-    const d = detail({
+  const withChats = () =>
+    detail({
       item: item({ primarySessionId: "s-main" }),
       children: [conv("s-main", "Desk chat"), conv("s-old", "First look")],
       links: [chatLink("s-linked", "Loose notes")],
     });
-    render(<TaskChat d={d} scroll="element" runSessions={["s-main", "s-coordinator", null]} prefill={{ text: "draft", at: 2 }} onOp={() => undefined} />, {
-      wrapper,
-    });
+
+  it("lists its sessions, main first, and mounts the shared thread on the main chat", async () => {
+    sessions = [run({ id: "chat-r1", source: "chat", ref: null, runtime: "Hermes", links: { task: null, chat: "/chat/s-main", pr: null } }), run()];
+    render(<TaskChat d={withChats()} scroll="element" prefill={{ text: "draft", at: 2 }} onOp={() => undefined} />, { wrapper });
     const thread = screen.getByTestId("thread");
     expect(thread.getAttribute("data-session")).toBe("s-main");
     expect(thread.getAttribute("data-frame")).toBe("embedded");
     expect(thread.getAttribute("data-scroll")).toBe("element");
     expect(thread.getAttribute("data-prefill")).toBe("draft");
     expect(screen.queryByTestId("task-no-chat")).toBeNull();
-    // Other chats: the two that are the task's own, and the coordinator's chat a run happened in (a link only).
-    const others = within(thread).getByTestId("task-other-chats");
-    fireEvent.click(within(others).getByRole("button", { name: /^Other chats/ }));
-    expect(within(others).getByRole("link", { name: "First look" }).getAttribute("href")).toBe("/chat/s-old");
-    expect(within(others).getByRole("link", { name: "Loose notes" }).getAttribute("href")).toBe("/chat/s-linked");
-    expect(within(others).getByRole("link", { name: "Source conversation" }).getAttribute("href")).toBe("/chat/s-coordinator");
-    expect(within(others).getAllByRole("button", { name: "Make primary" })).toHaveLength(2);
-    expect(within(others).queryByText("Desk chat")).toBeNull();
+    const rail = screen.getByTestId("task-sessions-rail");
+    await waitFor(() => expect(within(rail).getAllByRole("button")).toHaveLength(5));
+    const chips = within(rail)
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+    // Main first, then what runs, then the other chats, then + New.
+    expect(chips).toEqual(["Hermes · main", "Claude Duet · Compare desk frames", "Hermes · First look", "Hermes · Loose notes", "+ New"]);
+    expect(within(rail).getByRole("button", { name: "Hermes · main" }).getAttribute("aria-pressed")).toBe("true");
+    // The main chat is busy: the line says so, and the replies fit a session that is working.
+    expect(screen.getByTestId("task-thread-head").textContent).toContain("Running");
+    fireEvent.click(within(screen.getByTestId("task-quick-replies")).getByRole("button", { name: "How's it going?" }));
+    expect(screen.getByTestId("thread").getAttribute("data-prefill")).toBe("How's it going?");
   });
 
-  it("Make primary asks first, then swaps and hands back the undo", async () => {
+  it("opens another chat in place, and Make main asks first, then swaps and hands back the undo", async () => {
     const onOp = vi.fn();
     const op = { id: "op1", kind: "primary_chat", label: "Primary chat changed" };
     const post = vi.spyOn(api, "post").mockResolvedValue({ item: item({ primarySessionId: "s-old" }), op });
-    render(
-      <OtherChats
-        item={{ id: "t1", title: "Standing desk" }}
-        others={[{ sessionId: "s-old", title: "First look", primary: false, source: "filed", at }]}
-        startedIn={[]}
-        onOp={onOp}
-      />,
-      { wrapper },
-    );
-    fireEvent.click(screen.getByRole("button", { name: /^Other chats/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Make primary" }));
+    render(<TaskChat d={withChats()} scroll="window" onOp={onOp} />, { wrapper });
+    fireEvent.click(within(screen.getByTestId("task-sessions-rail")).getByRole("button", { name: "Hermes · First look" }));
+    expect(screen.getByTestId("thread").getAttribute("data-session")).toBe("s-old");
+    expect(window.location.search).toBe("?item=t1&tab=chat&session=s-old");
+    fireEvent.click(screen.getByRole("button", { name: "Make main" }));
     // Nothing changes until it is confirmed.
     expect(post).not.toHaveBeenCalled();
-    const dialog = screen.getByRole("dialog", { name: "Make this the primary chat?" });
+    const dialog = screen.getByRole("dialog", { name: "Make this the main chat?" });
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole("button", { name: "Make primary" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "Make main" }));
     });
     await waitFor(() => expect(post).toHaveBeenCalledWith("/api/work/items/t1/chat/primary", { sessionId: "s-old" }));
     await waitFor(() => expect(onOp).toHaveBeenCalledWith(op));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("draws nothing when the task has no other chats", () => {
-    const { container } = render(<OtherChats item={{ id: "t1", title: "T" }} others={[]} startedIn={[]} onOp={() => undefined} />, { wrapper });
-    expect(container.textContent).toBe("");
+  it("opens the session the address names, from a session link anywhere in Atlas", async () => {
+    sessions = [run({ state: "needs_input", step: "Which frame?" })];
+    window.history.replaceState(null, "", "/areas?item=t1&tab=chat&session=R-9");
+    render(<TaskChat d={withChats()} scroll="element" onOp={() => undefined} />, { wrapper });
+    expect(await screen.findByTestId("task-run-thread")).toBeTruthy();
+    expect(screen.queryByTestId("thread")).toBeNull();
+    expect(screen.getByTestId("task-thread-head").textContent).toContain("Which frame?");
+    // Back or Forward to an address without a session: the main chat.
+    act(() => {
+      window.history.replaceState(null, "", "/areas?item=t1&tab=chat");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(screen.getByTestId("thread").getAttribute("data-session")).toBe("s-main");
   });
-});
 
-describe("chats that agent runs happened in", () => {
-  it("lists each session once and leaves out the task's own chats", () => {
-    const d = detail({ item: item({ primarySessionId: "s-main" }), children: [conv("s-old", "First look")] });
-    expect(startedElsewhere(d, ["s-main", "s-old", "s-cos", "s-cos", null, undefined])).toEqual(["s-cos"]);
+  it("+ New starts another chat filed under the task; the main chat stays main", async () => {
+    const post = vi.spyOn(api, "post").mockImplementation(async (path) => {
+      if (path === "/api/hermes/sessions") return { id: "s-fresh" };
+      if (path === "/api/hermes/sessions/s-fresh/runs") return { runId: "run-9", status: "running" };
+      throw new Error(`Unexpected POST ${path}`);
+    });
+    render(<TaskChat d={withChats()} scroll="element" onOp={() => undefined} />, { wrapper });
+    fireEvent.click(screen.getByTestId("task-new-chat"));
+    expect(screen.getByText("A new chat on this task. The main chat stays as it is.")).toBeTruthy();
+    expect(post).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.change(screen.getByTestId("task-new-input"), { target: { value: "Check delivery dates\nfor all three" } });
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("task-new-send"));
+    });
+    await waitFor(() => expect(post).toHaveBeenCalledWith("/api/hermes/sessions", { title: "Check delivery dates", areaId: "t1" }));
+    await waitFor(() => expect(screen.getByTestId("thread").getAttribute("data-session")).toBe("s-fresh"));
+    expect(takeFirstRun("s-fresh")?.input).toBe("Check delivery dates\nfor all three");
+    expect(window.location.search).toBe("?item=t1&tab=chat&session=s-fresh");
   });
 });
