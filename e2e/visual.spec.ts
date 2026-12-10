@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { batchReply, openChat as openBatchChat, stubCoordinator as stubBatchCoordinator } from "./fixtures/decision-batch";
 import { ensureWorkflowActive, expectNoHorizontalOverflow, mock, openChatContext, openChatPanel, setHa, startConversation } from "./helpers";
 import teaching from "../lib/workflows/fixtures/teaching-notes.json";
-import { homePulseVisual, homeVisual } from "./fixtures/home";
+import { homeBriefVisual, homePulseVisual, homeVisual } from "./fixtures/home";
 import {
   alertsVisual,
   areaDetailVisual,
@@ -226,6 +226,7 @@ for (const [name, path] of [
       await page.clock.setFixedTime(new Date(homeVisual.generatedAt));
       await page.route(/\/api\/home(?:\?.*)?$/, (route) => route.fulfill({ json: homeVisual }));
       await page.route(/\/api\/home\/pulse(?:\?.*)?$/, (route) => route.fulfill({ json: homePulseVisual }));
+      await page.route(/\/api\/brief(?:\?.*)?$/, (route) => route.fulfill({ json: homeBriefVisual }));
     }
     if (name === "chat" || name === "alerts") {
       await page.clock.setFixedTime(new Date(visualNow));
@@ -252,6 +253,8 @@ for (const [name, path] of [
     }
     if (name === "home") {
       await expect(page.locator("section[aria-labelledby=now-h] article h3")).toHaveText(homeVisual.now.map((a) => a.title));
+      await expect(page.getByTestId("home-brief")).toContainText(`Start with ${homeVisual.now[0].title}`);
+      await expect(page.getByTestId("home-brief").locator(".brief-entry-dots i")).toHaveCount(4);
       await expect(page.getByText("Last updated", { exact: false })).toHaveCount(0);
     }
     await page.waitForTimeout(800);
