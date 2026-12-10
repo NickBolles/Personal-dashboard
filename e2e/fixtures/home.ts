@@ -1,3 +1,4 @@
+import { DEFAULT_BRIEF_SETTINGS, type BriefPickView, type BriefView } from "../../lib/brief";
 import type { HomePayload } from "../../lib/contracts";
 import type { HomePulse } from "../../lib/pulse";
 
@@ -338,6 +339,45 @@ export const homeVisual: HomePayload = {
     },
   },
   assists: [],
+};
+
+/** The list's brief card reads independently of /api/home. Never use the worker's
+ * persisted brief/preferences here: other specs change its first pick and height.
+ * Share the Home identities and clock, keeping the existing four-pick contract.
+ */
+const briefPicks: BriefPickView[] = [...homeVisual.now, homeVisual.later.laterToday[0]].map((action) => ({
+  actionId: action.id,
+  title: action.title,
+  why: action.why?.join(". ") ?? "",
+  source: action.source,
+  sourceId: action.sourceId,
+  state: "open",
+  action,
+}));
+export const homeBriefVisual: BriefView = {
+  date: "2026-10-11",
+  timezone: "America/Chicago",
+  brief: {
+    id: null,
+    source: "rules",
+    builtAt: homeVisual.generatedAt,
+    model: null,
+    headline: "3 things need you first",
+    lead: "Ordered by your Home priorities.",
+    first: briefPicks[0],
+    then: briefPicks.slice(1),
+    alerts: [],
+    blocks: [],
+    basedOn: ["Home priorities"],
+  },
+  deck: [],
+  improve: { available: false, areaId: null, areas: [], open: [] },
+  build: { state: "idle", buildsToday: 0, buildsLeft: 4 },
+  ai: { on: false, available: false },
+  settings: DEFAULT_BRIEF_SETTINGS,
+  feedback: [],
+  proposals: [],
+  notes: { active: 0 },
 };
 
 /** Fixed Today counts + 14-day trend for the Home visual (real counts depend on other specs' data). */

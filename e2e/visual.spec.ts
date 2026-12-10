@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { batchReply, openChat as openBatchChat, stubCoordinator as stubBatchCoordinator } from "./fixtures/decision-batch";
 import { ensureWorkflowActive, expectNoHorizontalOverflow, mock, openChatContext, openChatPanel, setHa, startConversation } from "./helpers";
 import teaching from "../lib/workflows/fixtures/teaching-notes.json";
-import { homePulseVisual, homeVisual } from "./fixtures/home";
+import { homeBriefVisual, homePulseVisual, homeVisual } from "./fixtures/home";
 import {
   alertsVisual,
   areaDetailVisual,
@@ -226,6 +226,7 @@ for (const [name, path] of [
       await page.clock.setFixedTime(new Date(homeVisual.generatedAt));
       await page.route(/\/api\/home(?:\?.*)?$/, (route) => route.fulfill({ json: homeVisual }));
       await page.route(/\/api\/home\/pulse(?:\?.*)?$/, (route) => route.fulfill({ json: homePulseVisual }));
+      await page.route(/\/api\/brief(?:\?.*)?$/, (route) => route.fulfill({ json: homeBriefVisual }));
     }
     if (name === "chat" || name === "alerts") {
       await page.clock.setFixedTime(new Date(visualNow));
@@ -252,6 +253,8 @@ for (const [name, path] of [
     }
     if (name === "home") {
       await expect(page.locator("section[aria-labelledby=now-h] article h3")).toHaveText(homeVisual.now.map((a) => a.title));
+      await expect(page.getByTestId("home-brief")).toContainText(`Start with ${homeVisual.now[0].title}`);
+      await expect(page.getByTestId("home-brief").locator(".brief-entry-dots i")).toHaveCount(4);
       await expect(page.getByText("Last updated", { exact: false })).toHaveCount(0);
     }
     await page.waitForTimeout(800);
@@ -283,10 +286,14 @@ test("visual: home suggestions and the backlog", async ({ page, request }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   // Cards above (chores, freshness) change with the real clock and leave the section on a fractional
   // offset, which rounds the shot to 214 or 215px. Snap its top and height to whole pixels.
+  await page.evaluate(() => document.fonts.ready);
+  await assists.scrollIntoViewIfNeeded();
   await assists.evaluate((el) => {
     const e = el as HTMLElement;
     const top = e.getBoundingClientRect().top;
-    e.style.marginTop = `${(parseFloat(getComputedStyle(e).marginTop) || 0) + Math.ceil(top) - top}px`;
+    // A subpixel margin collapses with the previous section's larger bottom
+    // margin, so it never actually aligns this box. Translation cannot collapse.
+    e.style.transform = `translateY(${Math.ceil(top) - top}px)`;
     e.style.height = `${Math.ceil(e.getBoundingClientRect().height)}px`;
   });
   // Seeded counts and relative dates are deterministic here; keep the grounding
