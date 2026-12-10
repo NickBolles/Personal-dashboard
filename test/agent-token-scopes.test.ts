@@ -8,7 +8,7 @@ import { __resetAgentRate, agentFromToken, mintAgentToken, revokeAgentToken, upd
 import { withVia } from "@/server/work/actor";
 import * as mcpRoute from "@/app/api/mcp/route";
 import * as tokenRoute from "@/app/api/settings/agents/tokens/[id]/route";
-import { RISKY_AGENT_SCOPES, groupByProfile, normaliseScopes, scopeDiff, type AgentTokenView } from "@/lib/agent-access";
+import { RISKY_AGENT_SCOPES, RISKY_AGENT_SCOPE_PILLS, groupByProfile, normaliseScopes, scopeDiff, type AgentTokenView } from "@/lib/agent-access";
 
 const cid = "test";
 let owner: CurrentUser;
@@ -48,6 +48,8 @@ describe("scope helpers", () => {
     expect(scopeDiff(["work.read"], ["work.read"])).toEqual({ added: [], removed: [] });
     expect(RISKY_AGENT_SCOPES["tasks.run"]).toBeTruthy();
     expect(RISKY_AGENT_SCOPES["work.read"]).toBeUndefined();
+    // Every risky scope gets its own pill, so the pickers never mislabel one (e.g. approvals as "Spends budget").
+    expect(Object.keys(RISKY_AGENT_SCOPE_PILLS).sort()).toEqual(Object.keys(RISKY_AGENT_SCOPES).sort());
   });
 
   it("groups tokens by profile, active first then newest", () => {

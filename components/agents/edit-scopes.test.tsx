@@ -26,6 +26,7 @@ it("flags risky scopes, needs a change, confirms the diff, then saves the normal
   expect(box(/Read work/).checked).toBe(true);
   expect(box(/Start and steer tasks/).checked).toBe(false);
   expect(screen.getByText("Spends budget")).toBeTruthy();
+  expect(screen.getByText("Approves commands")).toBeTruthy();
   expect(button("Review change").disabled).toBe(true);
 
   fireEvent.click(box(/Start and steer tasks/));

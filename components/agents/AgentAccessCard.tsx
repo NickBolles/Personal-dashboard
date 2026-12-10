@@ -23,6 +23,7 @@ import {
   AGENT_SCOPE_LABELS,
   DEFAULT_AGENT_SCOPES,
   RISKY_AGENT_SCOPES,
+  RISKY_AGENT_SCOPE_PILLS,
   groupByProfile,
   normaliseScopes,
   type AgentScope,
@@ -227,7 +228,7 @@ export function AgentAccessCard() {
                       {RISKY_AGENT_SCOPES[s] ? (
                         <>
                           {" "}
-                          <Pill tone="wn">Spends budget</Pill>
+                          <Pill tone="wn">{RISKY_AGENT_SCOPE_PILLS[s] ?? "High risk"}</Pill>
                         </>
                       ) : null}
                       <span className="block text-sm text-muted">{AGENT_SCOPE_LABELS[s].hint}</span>

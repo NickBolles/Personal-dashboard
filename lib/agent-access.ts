@@ -14,10 +14,20 @@ export const AGENT_SCOPES = [
   "tasks.run",
   "todos.read",
   "todos.write",
+  "approvals.read",
+  "approvals.respond",
 ] as const;
 export type AgentScope = (typeof AGENT_SCOPES)[number];
 
 export const AGENT_SCOPE_LABELS: Record<AgentScope, { label: string; hint: string }> = {
+  "approvals.respond": {
+    label: "Delegate command approval authority (high risk)",
+    hint: "Allows approve-once or deny for reviewed requests. The token delegates authority; it is not proof of a human click. No session or always grants.",
+  },
+  "approvals.read": {
+    label: "Read pending approvals",
+    hint: "Inspect cached metadata and live bounded approval details; no approval or execution authority",
+  },
   "work.read": { label: "Read work", hint: "Areas, projects and items (never AI-excluded areas or credentials)" },
   "work.write": { label: "Write work", hint: "Create items, update status / next action / fields, add notes and links (undoable)" },
   "decisions.write": { label: "Ask you", hint: "Raise a Needs-you decision; destructive changes become a proposal for you" },
@@ -43,6 +53,13 @@ export const AGENT_SCOPE_LABELS: Record<AgentScope, { label: string; hint: strin
  */
 export const RISKY_AGENT_SCOPES: Partial<Record<AgentScope, string>> = {
   "tasks.run": "Starts and steers Hermes runs, which spend model budget",
+  "approvals.respond": "Delegates command approval authority, not cryptographic proof of a human click",
+};
+
+/** Short pill shown beside each risky scope in the scope pickers; one per RISKY_AGENT_SCOPES key. */
+export const RISKY_AGENT_SCOPE_PILLS: Partial<Record<AgentScope, string>> = {
+  "tasks.run": "Spends budget",
+  "approvals.respond": "Approves commands",
 };
 
 /** Normalise a scope list: known scopes only, no repeats, in AGENT_SCOPES order. */
