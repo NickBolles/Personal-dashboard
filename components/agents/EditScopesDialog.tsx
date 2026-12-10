@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import { Banner, Button, Checkbox, Dialog, Pill } from "@/components/ui";
-import { AGENT_SCOPES, AGENT_SCOPE_LABELS, RISKY_AGENT_SCOPES, RISKY_AGENT_SCOPE_PILLS, normaliseScopes, scopeDiff, type AgentScope, type AgentTokenView } from "@/lib/agent-access";
+import {
+  AGENT_SCOPES,
+  AGENT_SCOPE_LABELS,
+  RISKY_AGENT_SCOPES,
+  RISKY_AGENT_SCOPE_PILLS,
+  normaliseScopes,
+  scopeDiff,
+  type AgentScope,
+  type AgentTokenView,
+} from "@/lib/agent-access";
 
 /**
  * Settings → Agents → Agent access → ⋯ → Edit scopes. Two steps: pick scopes (risky ones flagged), then confirm
