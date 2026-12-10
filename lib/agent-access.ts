@@ -12,6 +12,8 @@ export const AGENT_SCOPES = [
   "runs.write",
   "conversations.file",
   "tasks.run",
+  "todos.read",
+  "todos.write",
   "approvals.read",
   "approvals.respond",
 ] as const;
@@ -34,6 +36,14 @@ export const AGENT_SCOPE_LABELS: Record<AgentScope, { label: string; hint: strin
   "tasks.run": {
     label: "Start and steer tasks",
     hint: "Open a task's chat with a brief, steer it when you asked for that, hand it to another agent (undoable, daily cap)",
+  },
+  "todos.read": {
+    label: "Read household to-dos",
+    hint: "Search Skylight chores and lists, Home Assistant to-do lists (incl. Google Tasks via Home Assistant) and Atlas to-dos",
+  },
+  "todos.write": {
+    label: "Change household to-dos",
+    hint: "Add, edit, check off and reopen those to-dos (each change audited and undoable; nothing is deleted)",
   },
 };
 
@@ -59,7 +69,10 @@ export function scopeDiff(before: readonly string[], after: readonly string[]): 
   return { added: AGENT_SCOPES.filter((s) => a.has(s) && !b.has(s)), removed: AGENT_SCOPES.filter((s) => b.has(s) && !a.has(s)) };
 }
 
-/** Defaults offered when minting (everything but filing conversations and starting tasks: those are opted into). */
+/**
+ * Defaults offered when minting (work only). Filing conversations, starting tasks and household to-dos are opted
+ * into per token (Edit scopes…). Existing tokens keep exactly the scopes they were minted with.
+ */
 export const DEFAULT_AGENT_SCOPES: AgentScope[] = ["work.read", "work.write", "decisions.write", "runs.write"];
 
 export const AGENT_TOKEN_PREFIX = "jva_";

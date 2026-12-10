@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AtlasMark } from "@/components/brand/AtlasMark";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -346,7 +347,7 @@ export function AppShell({ children, userName }: { children: ReactNode; userName
               aria-label="Atlas home"
               className="mr-1 flex min-h-11 min-w-11 items-center justify-center gap-2 px-1.5 text-[0.9375rem] font-bold tracking-[-0.01em] lg:hidden"
             >
-              <span aria-hidden="true" className="brand-mark" />
+              <AtlasMark className="brand-mark" tone="tide" alive />
               <span className="hidden xl:inline">Atlas</span>
             </Link>
             {/* At large text the row can outgrow a tablet: it scrolls within itself rather than widening the page (the padding keeps focus rings unclipped). */}

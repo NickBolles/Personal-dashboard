@@ -37,6 +37,10 @@ describe("filedChatContext", () => {
 
     mintAgentToken(owner, { name: "Dev", profile: "devchief", scopes: ["work.read"] }, cid);
     expect(filedChatContext(owner, "api_settle", "devchief")).toContain("jarvis_request_change");
+    expect(filedChatContext(owner, "api_settle", "devchief")).not.toContain("jarvis_tasks_search");
+    // A profile with household to-do tools is told where tasks live (instead of hunting for the Skylight API).
+    mintAgentToken(owner, { name: "Dev todos", profile: "devchief", scopes: ["todos.read"] }, cid);
+    expect(filedChatContext(owner, "api_settle", "devchief")).toContain("jarvis_tasks_search");
   });
 
   it("returns nothing for unfiled chats and AI-excluded areas; Finance areas get context (#243)", () => {

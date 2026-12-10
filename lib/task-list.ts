@@ -18,7 +18,7 @@ import { primarySessionOf } from "@/lib/task-chat";
 import { isInFlight, taskState, TASK_RANK, type TaskRunFact, type TaskStatus } from "@/lib/task-state";
 import { isClosed, type WorkItem } from "@/lib/work";
 
-export const TASK_VIEWS = ["flight", "all", "review"] as const;
+export const TASK_VIEWS = ["flight", "all", "review", "done"] as const;
 export type TaskView = (typeof TASK_VIEWS)[number];
 
 /** One thing that happened on a task: its type, what was said, when. Newest first wherever it is listed. */
@@ -38,6 +38,8 @@ export type TaskRow = TaskStatus & {
   parentId: string | null;
   /** A task with tasks inside. */
   project: boolean;
+  /** A nested area (an area inside an area): shown and opened like a project. */
+  area?: boolean;
   /** Who has it: the agent working on it, else its assignee or the channel's coordinator. */
   who: string | null;
   /** Its own assignee ("agent:<profile>" | "person:<id>"), when it has one, and its tags: lists filter by both. */
@@ -51,6 +53,8 @@ export type TaskRow = TaskStatus & {
   pr: TaskPr | null;
   /** The task's chat (its primary), when it has one. */
   chat: string | null;
+  /** Agent sessions running or waiting on it now. */
+  sessions: number;
   can: { steer: boolean; stop: boolean; retry: boolean; checkIn: boolean };
   /** Projects: what is inside. */
   rollup?: TaskRollup;
@@ -107,6 +111,9 @@ export type TaskSource = {
   /** A display name for an agent profile ("devchief" -> "Dev coordinator"); the profile itself when unknown. */
   name?: (profile: string) => string;
 };
+
+/** The Done view reaches back this many days. */
+export const DONE_DAYS = 30;
 
 /** A task is work: not a channel, not a filed conversation. */
 export const isTask = (i: Pick<WorkItem, "kind" | "parentId">) => i.parentId !== null && i.kind !== "area" && i.kind !== "conversation";
@@ -216,7 +223,9 @@ export function buildTaskList(src: TaskSource, opts: { scope: string; view: Task
   const now = opts.now ?? Date.now();
   const byId = new Map(src.items.map((i) => [i.id, i]));
   const kids = new Map<string, WorkItem[]>();
-  for (const i of src.items) if (i.parentId && isTask(i)) kids.set(i.parentId, [...(kids.get(i.parentId) ?? []), i]);
+  // What sits inside what: tasks, projects and the areas nested inside an area (a nested area opens in place like
+  // a project, so nothing under it falls out of the tree).
+  for (const i of src.items) if (i.parentId && (isTask(i) || i.kind === "area")) kids.set(i.parentId, [...(kids.get(i.parentId) ?? []), i]);
   const runsBy = new Map<string, CoordinatorRunRow[]>();
   for (const r of src.runs) runsBy.set(r.itemId, [...(runsBy.get(r.itemId) ?? []), r]);
   const asksBy = new Map<string, Decision[]>();
@@ -280,7 +289,8 @@ export function buildTaskList(src: TaskSource, opts: { scope: string; view: Task
       path: pathOf(item),
       areaId: areaOf(item.id)?.id ?? null,
       parentId: item.parentId,
-      project: item.kind === "project" || children.length > 0,
+      project: item.kind === "project" || item.kind === "area" || children.length > 0,
+      ...(item.kind === "area" ? { area: true } : {}),
       who: agentWork && deciding ? name(deciding.profile) : assigned,
       assignee: item.assignee ?? null,
       tags: item.tags ?? [],
@@ -294,6 +304,7 @@ export function buildTaskList(src: TaskSource, opts: { scope: string; view: Task
       question: asks[0] ? viewOfDecision({ ...asks[0], itemTitle: item.title }) : null,
       pr: pr ? { label: /^\d+$/.test(pr.ref) ? `PR ${pr.ref}` : pr.ref.replace(/^.*#(\d+)$/, "PR $1"), url: pr.url, state: pr.state, checks: pr.checks } : null,
       chat,
+      sessions: open.filter((r) => !r.parentRunId).length,
       can: {
         steer: status.state === "working" || status.state === "stalled" || (status.state === "needs" && !asks.length),
         stop: open.length > 0 || (status.state === "working" && !!chat),
@@ -323,7 +334,7 @@ export function buildTaskList(src: TaskSource, opts: { scope: string; view: Task
     const r = emptyRollup();
     for (const i of descendants(id)) {
       // What is inside a project is its tasks; a nested project counts through its own tasks.
-      if (i.kind === "project" || (kids.get(i.id) ?? []).length) continue;
+      if (i.kind === "project" || i.kind === "area" || (kids.get(i.id) ?? []).length) continue;
       r.total++;
       const state = rowOf(i).state;
       if (state === "done") r.done++;
@@ -374,6 +385,14 @@ export function buildTaskList(src: TaskSource, opts: { scope: string; view: Task
         ),
       )
       .sort((a, b) => (a.rows[0]?.since ?? "").localeCompare(b.rows[0]?.since ?? ""));
+  } else if (opts.view === "done") {
+    // Done: what closed in the last DONE_DAYS days, newest first, by channel (or the one project).
+    const cutoff = now - DONE_DAYS * 86_400_000;
+    const closedRows = rows.filter((r) => r.state === "done" && !r.project && (!r.since || Date.parse(r.since) >= cutoff)).sort(recent);
+    const inProject = scopeItem && scopeItem.parentId !== null;
+    groups = (scopeItem ? [scopeItem] : areas)
+      .map((c) => group(c.id, c.title, inProject ? closedRows : closedRows.filter((r) => r.areaId === c.id)))
+      .filter((g) => g.rows.length);
   } else if (scopeItem && scopeItem.parentId !== null) {
     // Inside a project: its own rows, sub-projects opening in place.
     const direct = (kids.get(scopeItem.id) ?? []).filter((c) => !isClosed(c.status));

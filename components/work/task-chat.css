@@ -3,36 +3,130 @@
  * Unlayered like item-page.css: it lays these out around the shared thread and the library pieces.
  */
 
-/* ---- "Other chats": one quiet row at the top of the thread that opens in place ---- */
-.tc-others {
-  border-bottom: 1px solid var(--bd);
-}
-.tc-list {
+/* ---- the task's sessions across the top, the picked one's line under them ---- */
+.tc-wrap {
   display: flex;
   min-width: 0;
   flex-direction: column;
 }
-.tc-row {
+.tc-wrap[data-scroll="element"] {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.tc-top {
   display: flex;
   min-width: 0;
-  min-height: 44px;
-  flex-wrap: wrap;
+  flex: none;
+  flex-direction: column;
+  border-bottom: 1px solid var(--bd);
+  background: var(--s1);
+}
+.tc-rail,
+.tc-quick {
+  display: flex;
+  min-width: 0;
   align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tc-rail {
+  padding: 6px 12px;
+}
+.tc-rail::-webkit-scrollbar,
+.tc-quick::-webkit-scrollbar {
+  display: none;
+}
+.tc-chip {
+  flex: none;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  font: 500 13px/1.2 var(--sans);
+  white-space: nowrap;
+}
+.tc-chip-text {
+  min-width: 0;
+}
+.tc-chip-new {
+  color: var(--ac);
+}
+.tc-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 6px 12px;
+}
+.tc-head-main {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
   gap: 2px 10px;
   font: 400 13px/1.4 var(--sans);
 }
-.tc-link {
-  flex: 1 1 10rem;
-  min-width: 0;
-  color: var(--ac);
-  overflow-wrap: anywhere;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.tc-head-who {
+  color: var(--t1);
+  font-weight: 600;
 }
-.tc-note {
-  flex: none;
+.tc-head-main-tag {
   color: var(--t2);
-  font-size: 12px;
+  font-weight: 400;
+}
+.tc-head-state {
+  color: var(--t2);
+}
+.tc-head-step {
+  flex-basis: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--t2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tc-head-acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+/* Replies that fit what the session is doing, right above the composer. */
+.tc-quick {
+  margin-top: 8px;
+}
+/* A run with no chat of the task's own: its card under the line. */
+.tc-run {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+.tc-wrap[data-scroll="element"] .tc-run {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+.tc-run-title {
+  color: var(--t1);
+  font: 600 15px/1.35 var(--sans);
+  overflow-wrap: anywhere;
+}
+.tc-run-note {
+  padding: 12px;
+  color: var(--t2);
+  font: 400 13px/1.4 var(--sans);
+}
+.tc-run-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+@media (min-width: 640px) {
+  .tc-chip {
+    min-height: 40px;
+  }
 }
 
 /* ---- a task with no chat yet ---- */

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/client/api";
 import { ROLE_LABELS, type Role } from "@/lib/modules";
 import { Button, Field, Input } from "@/components/ui";
+import { BrandLockup } from "@/components/brand/BrandLockup";
 
 type Who = { name: string; username: string; role: Role };
 
@@ -55,7 +56,7 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
         }}
       >
         <div>
-          <p className="text-sm font-medium text-accent">Atlas</p>
+          <BrandLockup />
           <h1 className="text-2xl font-semibold">{who ? `Welcome, ${who.name}` : "Join your household"}</h1>
           {who ? (
             <p className="mt-1 text-sm text-muted">

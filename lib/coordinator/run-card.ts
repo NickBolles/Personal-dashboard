@@ -71,6 +71,8 @@ const CHIP: Record<RunEventType, { label: string; tone: CardTone }> = {
   failed: { label: "Failed", tone: "bad" },
   interrupted: { label: "Interrupted", tone: "wn" },
   resumed: { label: "Resumed", tone: "ai" },
+  question: { label: "Question", tone: "wn" },
+  answer: { label: "Answered", tone: "ai" },
 };
 const OUTCOME: Record<string, "ok" | "bad" | "ai" | "wn"> = {
   ok: "ok",

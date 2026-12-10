@@ -151,7 +151,7 @@ it("only the run that most needs the owner arrives open; every other row opens f
   expect(open()).toEqual({ "R-2": "false", "R-5": "false", "R-3": "true", "R-4": "false", "R-1": "false" });
   // The title is not the toggle: it is a link to the item the run is for, and carries no expanded state.
   expect(body("R-3").tagName).toBe("A");
-  expect(body("R-3").getAttribute("href")).toBe("/areas?item=item");
+  expect(body("R-3").getAttribute("href")).toBe("/areas?item=item&tab=chat&session=R-3");
   expect(body("R-3").textContent).toBe("Work 3");
   expect(body("R-3").hasAttribute("aria-expanded")).toBe(false);
   fireEvent.click(body("R-3"));
@@ -398,7 +398,7 @@ it("a row is three lines: its R-n and state, its title as a link to the item, an
   expect(first.querySelector("a, button")).toBeNull();
   // Line two is the title: a link to the item the run is for, not a toggle.
   expect(row("R-1").getByRole("link", { name: "Work 1" })).toBe(body("R-1"));
-  expect(body("R-1").getAttribute("href")).toBe("/areas?item=item");
+  expect(body("R-1").getAttribute("href")).toBe("/areas?item=item&tab=chat&session=R-1");
   // Line three is left out when there is nothing to add: a summary that only repeats the title is not shown.
   expect(peek("R-1")).toBeNull();
   // Working: Steer and Stop, right on the closed row, then Details. There is no "⋯" button and no text field.
@@ -438,7 +438,7 @@ it("actions by state: interrupted resumes, done only has Details, waiting withou
   // A finished run is the same three-line row as any other, not a one-line form: state, title, how it ended.
   expect(article("R-2").querySelector("[data-tight]")).toBeNull();
   expect(line("R-2")).toBe("Done · just now");
-  expect(body("R-2").getAttribute("href")).toBe("/areas?item=item");
+  expect(body("R-2").getAttribute("href")).toBe("/areas?item=item&tab=chat&session=R-2");
   expect(peek("R-2")).toBe("Shipped the ledger import");
   expect(expanded("R-2")).toBe("false");
   fireEvent.click(details("R-2"));
@@ -585,7 +585,7 @@ it("right-click or long-press opens a menu with every action for that run's stat
   // working: steer, ask, log, item, copy, stop. The menu is headed by the run and its state.
   let m = items("R-1");
   expect(m.menu.querySelector(".k-menu-h")?.textContent).toBe("R-1 · Working");
-  expect(m.labels).toEqual(["Steer…", "Ask in chat", "Open log", "Open task", "Copy R-1", "Stop…"]);
+  expect(m.labels).toEqual(["Steer…", "Ask in chat", "Open log", "Open in the task chat", "Open task overview", "Copy R-1", "Stop…"]);
   fireEvent.click(within(m.menu).getByRole("menuitem", { name: "Steer…" }));
   // it handed the run to the composer; no field opened in the row
   expect(onCompose).toHaveBeenLastCalledWith({ kind: "steer", ref: "R-1", title: "Work 1" });
@@ -598,13 +598,22 @@ it("right-click or long-press opens a menu with every action for that run's stat
   fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
   // failed: retry, its pull request, no steer and no stop
   m = items("R-2");
-  expect(m.labels).toEqual(["Retry", "Ask in chat", "Open log", "Open task", "Open pull request", "Copy R-2"]);
+  expect(m.labels).toEqual(["Retry", "Ask in chat", "Open log", "Open in the task chat", "Open task overview", "Open pull request", "Copy R-2"]);
   fireEvent.click(within(m.menu).getByRole("menuitem", { name: "Retry" }));
   expect(onCompose).toHaveBeenLastCalledWith({ kind: "retry", ref: "R-2", title: "Work 2", verb: "Retry" });
   // waiting: Reply leads; resuming without an answer is still possible, and says what it is
   m = items("R-3");
   expect(m.menu.querySelector(".k-menu-h")?.textContent).toBe("R-3 · Needs you");
-  expect(m.labels).toEqual(["Reply…", "Resume without replying", "Ask in chat", "Close log", "Open task", "Copy R-3", "Stop…"]);
+  expect(m.labels).toEqual([
+    "Reply…",
+    "Resume without replying",
+    "Ask in chat",
+    "Close log",
+    "Open in the task chat",
+    "Open task overview",
+    "Copy R-3",
+    "Stop…",
+  ]);
   fireEvent.click(within(m.menu).getByRole("menuitem", { name: "Resume without replying" }));
   expect(onCompose).toHaveBeenLastCalledWith({ kind: "retry", ref: "R-3", title: "Work 3", verb: "Resume" });
   m = items("R-3");

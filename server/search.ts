@@ -5,6 +5,7 @@ import { isConfigured } from "@/integrations/store";
 import { listDevices } from "@/integrations/home-assistant/devices";
 import { listPeople } from "@/server/people";
 import type { CurrentUser } from "@/server/auth";
+import type { NextAction } from "@/lib/contracts";
 import { matchScore, type SearchResponse, type SearchResult } from "@/lib/search";
 import { MODULES, ROLE_LABELS } from "@/lib/modules";
 import { listAccounts as financeAccounts } from "@/server/finance/accounts";
@@ -247,6 +248,26 @@ const providers: SearchProvider[] = [
           }))
       );
     },
+  },
+  {
+    // Skylight list items (groceries, projects…) aren't Home cards, so the Home provider never finds them.
+    // Cached snapshot only (no Skylight call per keystroke); titles only, so "skylight" still finds the page.
+    id: "skylight-lists",
+    label: "Skylight lists",
+    visible: (u) => can(u, "skylight.view"),
+    search: (q, user) =>
+      (((scopeResult(user, cachedSource("skylight"))?.data?.extra as { listItems?: NextAction[] } | undefined)?.listItems ?? []) as NextAction[])
+        .filter((a) => a.status === "open" && a.skylight?.kind === "list_item")
+        .map((a) => ({
+          id: `task:skylight:${a.sourceId}`,
+          kind: "action" as const,
+          module: "skylight",
+          group: "Lists",
+          title: a.title,
+          subtitle: a.sourceLabel,
+          href: "/todos",
+          _s: matchScore(q, a.title),
+        })),
   },
   {
     id: "people",

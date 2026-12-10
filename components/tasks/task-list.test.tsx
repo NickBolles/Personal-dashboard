@@ -257,18 +257,64 @@ describe("the lists", () => {
 });
 
 describe("In flight page", () => {
-  it("has one heading and keeps the view in the URL", async () => {
+  it("has one heading and keeps the filter in the URL", async () => {
     render(<InFlightView />, { wrapper });
     await screen.findByText("Compare standing desk frames");
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["In flight"]);
-    fireEvent.click(screen.getByRole("radio", { name: "All" }));
+    const filters = screen.getByRole("group", { name: "Which tasks" });
+    expect(
+      within(filters)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["In flight", "Needs you", "Working", "Stuck", "Open", "Done"]);
+    expect(within(filters).getByRole("button", { name: "In flight" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(within(filters).getByRole("button", { name: "Open" }));
     expect(nav.replace).toHaveBeenLastCalledWith("/resume?view=all", { scroll: false });
     cleanup();
     nav.search = "view=all&x=1";
     render(<InFlightView />, { wrapper });
     await screen.findByText("Storefront");
-    fireEvent.click(screen.getByRole("radio", { name: "In flight" }));
+    fireEvent.click(screen.getByRole("button", { name: "In flight" }));
     expect(nav.replace).toHaveBeenLastCalledWith("/resume?x=1", { scroll: false });
+  });
+
+  it("Needs you keeps only what waits on you and opens the projects that hold it", async () => {
+    nav.search = "view=needs";
+    render(<InFlightView />, { wrapper });
+    await screen.findByText("Compare standing desk frames");
+    expect(vi.mocked(api.get).mock.calls.some(([p]) => p === "/api/work/tasks?scope=all&view=all")).toBe(true);
+    const leaves = screen.getAllByTestId("task-row").filter((el) => !el.querySelector('[data-testid="task-row"]'));
+    expect(leaves.length).toBeGreaterThan(0);
+    for (const leaf of leaves) expect(leaf.textContent).toContain("Needs you");
+    expect(screen.queryByTestId("add-task")).toBeTruthy();
+  });
+
+  it("an area or project picked in the URL narrows the list and files new tasks there", async () => {
+    vi.mocked(api.get).mockImplementation(async (path: string) => {
+      if (path.startsWith("/api/work/tasks?")) return fixture.lists.flight;
+      if (path === "/api/work/items")
+        return {
+          items: [
+            { id: "area_home", parentId: null, title: "Home", kind: "area", archived: false },
+            { id: "proj_garage", parentId: "area_home", title: "Garage shelving", kind: "project", archived: false },
+          ],
+          linkedConversations: [],
+        };
+      throw new Error(`unexpected GET ${path}`);
+    });
+    nav.search = "in=proj_garage";
+    render(<InFlightView />, { wrapper });
+    await waitFor(() => expect(vi.mocked(api.get).mock.calls.some(([p]) => p === "/api/work/tasks?scope=proj_garage&view=flight")).toBe(true));
+    expect(screen.getByTestId("tasks-scope")).toBeTruthy();
+    // New tasks go straight into the picked project: no second area picker.
+    expect(screen.queryByTestId("add-task-channel")).toBeNull();
+  });
+
+  it("Done lists finished work and offers no Add", async () => {
+    nav.search = "view=done";
+    render(<InFlightView />, { wrapper });
+    await waitFor(() => expect(vi.mocked(api.get).mock.calls.some(([p]) => p === "/api/work/tasks?scope=all&view=done")).toBe(true));
+    expect(screen.queryByTestId("add-task")).toBeNull();
   });
 
   it("Add a task creates it in the chosen channel and starts its chat with what was typed", async () => {

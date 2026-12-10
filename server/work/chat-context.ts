@@ -9,6 +9,10 @@ import { STATUS_LABELS, isClosed, type WorkItem } from "@/lib/work";
 
 export const FILED_CONTEXT_LIMITS = { items: 40, chars: 6000 } as const;
 
+/** Filed chats whose profile has household to-do tools: say where tasks live, so the agent doesn't hunt for Skylight. */
+export const TODO_TOOLS_LINE =
+  "Household to-dos and chores (Skylight chores and lists, Home Assistant to-do lists incl. Google Tasks, Atlas to-dos) are in the jarvis_tasks_* tools: jarvis_tasks_search / jarvis_tasks_list_lists to find them, jarvis_tasks_create / _update / _complete to change them (each returns an undoId). Use them instead of the Skylight API or skill.";
+
 /** Every filed chat with tools: delegations get registered on the item they serve. */
 export function delegationRule(scopeId: string, sessionId: string) {
   return `If you dispatch sub-agents with delegate_task, register each one with jarvis_run_start (itemId = the item it serves, else ${scopeId}; delegationId = <delegation id>:<subagent id> — one per child, never the bare batch id; hermesSessionId = ${sessionId} unless you know the child's session) and close it with jarvis_run_update when its result arrives.`;
@@ -28,7 +32,7 @@ export function coordinatorBrief(areaTitle: string, scopeId: string, sessionId: 
       : "2. Dispatch: run independent pieces in parallel with delegate_task.",
     '3. Control: when the owner writes "Steer <subagent id>: <message>" or "Stop <subagent id>", call delegate_task with action steer or stop for that sub-agent and confirm in one line.',
     tools
-      ? "4. Record: create or update Atlas items for the work, link PRs and boards (jarvis_link), and raise a decision (jarvis_raise_decision) for anything only the owner can choose. Never settle, archive or move: use jarvis_request_change."
+      ? "4. Record: create or update Atlas items for the work, link PRs and boards (jarvis_link), and raise a decision (jarvis_raise_decision) for anything only the owner can choose. Never settle, archive or move: use jarvis_request_change. New work the owner asks for is filed as a task under the area or project they are looking at (the item in the [Viewing: …] line, or the project or area it sits in); when the line names no area or project, ask which one in one line before filing. Link every task you create or start in your reply as [title](href), with the href the tool returned, so the owner can open its chat in one tap."
       : "4. Record: list the exact item changes (item id + change) and decisions for the owner; never claim you changed anything.",
     "5. Reconcile: when results arrive, merge them into one answer.",
     ...(tools
@@ -84,7 +88,9 @@ export function filedChatContext(user: CurrentUser, sessionId: string, profile: 
     }
   }
   const profileName = profile ?? "default";
-  const tools = listAgentTokens(user.id).some((t) => !t.revokedAt && t.profile === profileName);
+  const tokens = listAgentTokens(user.id).filter((t) => !t.revokedAt && t.profile === profileName);
+  const tools = tokens.length > 0;
+  const todoTools = tokens.some((t) => t.scopes.includes("todos.read") || t.scopes.includes("todos.write"));
   // A conversation filed directly under an area is that area's coordinator thread (server/work/coordinator.ts).
   const coordinator = node?.kind === "conversation" && scope.id === area.id;
   const lines = [
@@ -93,6 +99,7 @@ export function filedChatContext(user: CurrentUser, sessionId: string, profile: 
       ? "You can read more and act with the Atlas tools (jarvis_get_item, jarvis_tree, jarvis_update_item …). Settling, archiving and moving are owner-only: use jarvis_request_change."
       : `You have no Atlas item tools in this conversation${snapshot ? ": use the snapshot below to answer" : ""}. To change items, list the exact changes (item id + change) for the owner to apply; never claim you changed anything. Settling is always the owner's call.`,
     ...(coordinator ? coordinatorBrief(area.title, scope.id, sessionId, tools) : tools ? [delegationRule(scope.id, sessionId)] : []),
+    ...(todoTools ? [TODO_TOOLS_LINE] : []),
     ...(snapshot
       ? [
           `Open items there (${open.length}${open.length > FILED_CONTEXT_LIMITS.items ? `, first ${FILED_CONTEXT_LIMITS.items}` : ""}):`,

@@ -14,6 +14,8 @@ import { SmartSettings } from "./SmartSettings";
 import { REASONING_EFFORTS } from "@/lib/ai";
 import { AppearanceCard } from "./AppearanceCard";
 import { settingsSections } from "./sections";
+import { BrandLockup } from "@/components/brand/BrandLockup";
+import { BRAND_EXPANSION, BRAND_INTRO, BRAND_TAGLINE } from "@/lib/brand";
 
 type Prefs = {
   displayName: string;
@@ -93,6 +95,15 @@ export function SettingsView() {
           </ul>
         </nav>
         <div className="min-w-0 space-y-4">
+          <Card>
+            <SectionHeader label="About Atlas" />
+            <div className="mt-2 space-y-2" data-testid="atlas-about">
+              <BrandLockup />
+              <p className="text-sm">{BRAND_TAGLINE}</p>
+              <p className="text-sm text-muted">{BRAND_INTRO}.</p>
+              <p className="text-xs text-muted">{BRAND_EXPANSION}</p>
+            </div>
+          </Card>
           <AppearanceCard />
           {form ? (
             <Card>

@@ -113,10 +113,10 @@ test("the activity line opens the timeline in place, newest first, each line wit
   await expect(row.getByRole("group", { name: /^Stop work on/ })).toHaveCount(0);
 });
 
-test("All holds every open task by channel then project; the choice is in the URL and survives a reload", async ({ page }) => {
+test("Open holds every open task by channel then project; the choice is in the URL and survives a reload", async ({ page }) => {
   await page.goto("/resume");
-  const pick = page.getByRole("radiogroup", { name: "Which tasks" });
-  await pick.getByRole("radio", { name: "All", exact: true }).click();
+  const pick = page.getByRole("group", { name: "Which tasks" });
+  await pick.getByRole("button", { name: "Open", exact: true }).click();
   await expect(page).toHaveURL(/\/resume\?view=all$/);
   const project = page.getByTestId("task-row").filter({ hasText: "Storefront" }).first();
   await expect(project).toContainText("Project · 3 of 10 done · 1 failed · 1 working · 1 to review");
@@ -125,8 +125,8 @@ test("All holds every open task by channel then project; the choice is in the UR
   await expect(project.getByTestId("task-row")).toHaveCount(4);
   await expect(project.getByTestId("task-row").filter({ hasText: "Holiday sale checklist" })).toContainText("Not started · captured 3d ago");
   await page.reload();
-  await expect(pick.getByRole("radio", { name: "All", exact: true })).toHaveAttribute("aria-checked", "true");
-  await pick.getByRole("radio", { name: "In flight", exact: true }).click();
+  await expect(pick.getByRole("button", { name: "Open", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await pick.getByRole("button", { name: "In flight", exact: true }).click();
   await expect(page).toHaveURL(/\/resume$/);
 });
 

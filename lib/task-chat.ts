@@ -1,7 +1,7 @@
 /**
  * A task's chats (task threads, step 1). A task is one object with ONE primary chat: its session id is stored on
  * the task (`WorkItem.primarySessionId`) and every reader that needs "the" chat of a task reads it through
- * `primarySessionOf`. Its other chats (filed under it or linked to it) are kept under "Other chats" and can be
+ * `primarySessionOf`. Its other chats (filed under it or linked to it) are listed among its sessions on its Chat pane and can be
  * promoted. Pure and client-safe; the writes are in server/work/primary-chat.ts.
  */
 import type { WorkItem, WorkKind, WorkLink } from "@/lib/work";
@@ -22,7 +22,7 @@ export type TaskChat = {
   primary: boolean;
   /** filed: a conversation filed under the task; linked: a chat link on it; recorded: only the stored pointer names it */
   source: "filed" | "linked" | "recorded";
-  /** when it was filed or linked (newest first under "Other chats") */
+  /** when it was filed or linked (newest first among its other chats) */
   at: string | null;
 };
 

@@ -183,6 +183,10 @@ describe("Atlas MCP", () => {
     expect(r.isError).toBe(false);
     const created = store.listItems(owner.id).find((i) => i.title === "Sharpen chisels")!;
     expect(created.createdVia).toBe("agent:chiefofstaff");
+    // A task comes back with its chat link, for the reply's task chip; a note has no chat, so no link.
+    expect(r.value.href).toBe(`/areas?item=${encodeURIComponent(created.id)}&tab=chat`);
+    const note = await call(token, "jarvis_create_item", { parentId: area.id, title: "Chisel angles", kind: "note" });
+    expect(note.value.href).toBeUndefined();
     const act = listActivity(owner, { item: created.id });
     const row = act.items.find((a) => a.type === "created")!;
     expect(row.via).toBe("chiefofstaff");

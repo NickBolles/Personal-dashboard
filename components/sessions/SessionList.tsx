@@ -3,6 +3,8 @@
 import { EmptyState, SectionHeader, StateWord, ThingRow, useNow } from "@/components/ui";
 import type { WorkState } from "@/lib/work-words";
 import { relativeTime } from "@/lib/time";
+import { useAreasNav } from "@/components/navigation/useAreasNav";
+import { sessionHref } from "@/lib/task-threads";
 import { SESSION_GROUP_LABEL, SESSION_STATE_LABEL, groupSessions, runtimeLabel, type Session, type SessionGroupKey } from "@/lib/sessions";
 import "./sessions.css";
 
@@ -14,8 +16,6 @@ export function thingStateOf(s: Pick<Session, "state" | "outcome" | "stalled">):
   if (s.state === "paused") return "stalled";
   return "done";
 }
-
-export const sessionHref = (s: Pick<Session, "id">) => `/sessions/${encodeURIComponent(s.id)}`;
 
 /** The plan's word for the state, with what is known beside it (failed, silent, how long). */
 export function sessionStateWords(s: Session, now: number): string {
@@ -30,6 +30,8 @@ export function sessionStateWords(s: Session, now: number): string {
 /** One session: its title and task, then its state, then runtime · where and the step it is on. */
 export function SessionRow({ session: s, onOpen }: { session: Session; onOpen?: () => void }) {
   const now = useNow(30_000);
+  const nav = useAreasNav();
+  const href = sessionHref(s);
   const state = thingStateOf(s);
   const where = [runtimeLabel(s), s.task && s.task.title !== s.title ? s.task.title : null, s.unfiled ? "Unfiled" : null].filter(Boolean).join(" · ");
   return (
@@ -51,8 +53,13 @@ export function SessionRow({ session: s, onOpen }: { session: Session; onOpen?: 
           {s.step ? <span className="ses-step">{s.step}</span> : null}
         </span>
       }
-      href={sessionHref(s)}
-      hitProps={onOpen ? { onClick: onOpen } : undefined}
+      href={href}
+      hitProps={{
+        onClick: (e) => {
+          onOpen?.();
+          nav(href, e);
+        },
+      }}
     />
   );
 }

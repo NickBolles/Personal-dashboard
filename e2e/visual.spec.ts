@@ -259,7 +259,12 @@ for (const [name, path] of [
     // Playwright also masks invisible matches. Hidden feedback paragraphs inside
     // closed disclosures can otherwise paint over unrelated card titles/badges.
     const masks = name === "home" ? MASK.map((m) => `${m}:visible`) : MASK;
-    await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: false, mask: masks.map((m) => page.locator(m)) });
+    const shoot = () => expect(page).toHaveScreenshot(`${name}.png`, { fullPage: false, mask: masks.map((m) => page.locator(m)) });
+    // Home's /api/home is stubbed, but the phone tray reads the worker's live coordinator state (what needs you,
+    // quick actions), which earlier tests on the same worker change. Keep it out of Home's shot so the baseline
+    // doesn't depend on test order; the tray has shots of its own.
+    if (name === "home") await withoutTray(page, shoot);
+    else await shoot();
   });
 }
 
@@ -2389,12 +2394,12 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(card.getByTestId("agent-token-row")).toHaveCount(2);
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     const t = await page.addStyleTag({ content: HIDE_OVERLAYS });
-    // At 320 the card is far taller than the viewport: an element shot that has to scroll draws the
-    // mask boxes ~15 px off their rows (deterministic after #212 + #213 merged). Grow the viewport so
-    // the whole card fits (320 only; 412/desktop baselines unchanged), then restore it for the Activity half.
+    // When the card is taller than the viewport (320 always; desktop since the household to-do scopes made it
+    // 875 px), an element shot that has to scroll draws the mask boxes ~15-30 px off their rows. Grow the
+    // viewport so the whole card fits, then restore it for the Activity half.
     const vp = page.viewportSize();
     const box = await card.boundingBox();
-    if (vp && vp.width <= 360 && box && box.height + 120 > vp.height) await page.setViewportSize({ width: vp.width, height: Math.ceil(box.height) + 240 });
+    if (vp && box && box.y + box.height + 40 > vp.height) await page.setViewportSize({ width: vp.width, height: Math.ceil(box.y + box.height) + 240 });
     await page.waitForTimeout(300);
     await withoutTray(page, () => expect(card).toHaveScreenshot(`agent-access-${scheme}.png`, { mask: MASK.map((m) => card.locator(m)) }));
     if (vp) await page.setViewportSize(vp);

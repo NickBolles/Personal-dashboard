@@ -8,6 +8,8 @@ import { __resetAgentRate, mintAgentToken } from "@/server/agent-access/tokens";
 import { createItem, updateItem } from "@/server/work/store";
 import { finishRegisteredRun, registerAgentRun } from "@/server/work/registered-runs";
 import {
+  canFileSession,
+  chatRunIdOf,
   groupSessions,
   inArea,
   needsYou,
@@ -113,6 +115,23 @@ describe("a run as a session", () => {
     expect(s.task).toBeNull();
     expect(s.unfiled).toBe(false);
     expect(s.links.pr).toBeNull();
+  });
+  it("counts as the task's once its conversation is filed under that task", () => {
+    const onArea = { item: { id: "a1", title: "Momentum", kind: "area", parentId: null } };
+    const loose = sessionOfRun(runInput(onArea));
+    expect(canFileSession(loose)).toBe(true);
+    const filed = sessionOfRun(runInput({ ...onArea, filedUnder: { id: "t9", title: "Pricing page" } }));
+    expect(filed).toMatchObject({ task: { id: "t9", title: "Pricing page" }, links: { task: "/areas?item=t9" } });
+    expect(canFileSession(filed)).toBe(false);
+    // With no conversation there is nothing to file.
+    expect(canFileSession(sessionOfRun(runInput({ ...onArea, hermesSessionId: null })))).toBe(false);
+  });
+});
+
+describe("session actions", () => {
+  it("a chat turn's Stop takes its run id; a run has none here", () => {
+    expect(chatRunIdOf({ id: "chat-run1", source: "chat" })).toBe("run1");
+    expect(chatRunIdOf({ id: "R-7", source: "run" })).toBeNull();
   });
 });
 
@@ -272,6 +291,28 @@ describe("sessions and artifacts API", () => {
     expect(sessions.map((s) => s.id).sort()).toEqual([run.ref, "chat-c2"].sort());
     expect(sessions.find((s) => s.id === run.ref)).toMatchObject({ state: "needs_input", step: "Waits for your approval", runtime: "Hermes" });
     expect(sessions.find((s) => s.id === "chat-c2")).toMatchObject({ unfiled: true, title: "Plan my week" });
+  });
+
+  it("a run on the area counts as a task's once its conversation is filed under that task", async () => {
+    const run = registerAgentRun(owner, "default", { itemId: areaId, title: "Look around", hermesSessionId: "hs_area" }, cid, null);
+    const list = async () => (await json<{ sessions: Session[] }>(await sessionsRoute.GET(req("/api/sessions"), ctx({})))).sessions;
+    expect((await list()).find((s) => s.id === run.ref)).toMatchObject({ task: null, chatSessionId: "hs_area" });
+    const at = new Date().toISOString();
+    getDb()
+      .insert(schema.workItems)
+      .values({
+        id: "wk_hs_area",
+        userId: owner.id,
+        parentId: taskId,
+        kind: "conversation",
+        title: "Look around",
+        sessionId: "hs_area",
+        status: "in_progress",
+        createdAt: at,
+        updatedAt: at,
+      })
+      .run();
+    expect((await list()).find((s) => s.id === run.ref)).toMatchObject({ task: { id: taskId, title: "Mixer comparison" } });
   });
 
   it("hides sessions of archived tasks", async () => {

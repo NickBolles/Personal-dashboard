@@ -1,0 +1,81 @@
+/* Switch area: areas and the projects nested in them (components/navigation/ScopeSheet.tsx). */
+.scope-body {
+  padding-bottom: 12px;
+}
+.scope-search {
+  display: flex;
+  margin: 0 0 8px;
+}
+.scope-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scope-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  padding-left: calc(var(--depth, 0) * 18px);
+  border-radius: 10px;
+}
+.scope-row[data-current] {
+  background: var(--acs);
+}
+.scope-twist,
+.scope-twist-gap {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.scope-twist svg {
+  transition: transform 120ms ease;
+}
+.scope-name {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 8px;
+  color: var(--t1);
+  font: 400 15px/1.3 var(--sans);
+  text-align: left;
+}
+.scope-row[data-current] .scope-name {
+  font-weight: 600;
+}
+.scope-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scope-needs {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--wns);
+  color: var(--wn);
+  font: 600 12px/20px var(--sans);
+  text-align: center;
+}
+.scope-empty {
+  padding: 12px 8px;
+  color: var(--t2);
+  font: 400 14px/1.4 var(--sans);
+}
+@media (min-width: 640px) {
+  .scope-twist,
+  .scope-twist-gap {
+    width: 40px;
+    height: 40px;
+  }
+  .scope-name {
+    min-height: 40px;
+  }
+}

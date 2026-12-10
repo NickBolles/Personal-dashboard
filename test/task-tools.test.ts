@@ -229,7 +229,7 @@ describe("the rules, one at a time", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ sessionId, idempotencyKey: `task:${started.runId}` });
     expect(sent[0]!.input.startsWith("Go\n\n---\n")).toBe(true);
-    expect(sent[0]!.input).toContain(briefFooter({ id: task.id, title: "Audit preview deployments" }, started.ref));
+    expect(sent[0]!.input).toContain(briefFooter({ id: task.id, title: "Audit preview deployments" }, started.ref, "chiefofstaff"));
     expect(runsOf(task.id).find((r) => r.id === started.runId)?.title).toBe("Second pass");
   });
 
@@ -281,7 +281,7 @@ describe("the rules, one at a time", () => {
     expect(row(task.id)).toMatchObject({ assignee: "agent:devchief", primarySessionId: handed.sessionId });
     expect(runsOf(task.id).find((r) => r.id === handed.runId)).toMatchObject({ profile: "devchief", hermesSessionId: handed.sessionId });
     expect(store.getDetail(owner.id, task.id).events.some((e) => e.reason === "Handed off to @devchief: Audit preview deployments")).toBe(true);
-    // The chat it had is still the task's, under Other chats.
+    // The chat it had is still the task's, among its other chats.
     expect(store.conversationNodes(owner.id).get(first)?.parentId).toBe(task.id);
     const undone = store.undoOp(owner, handed.undoOpId!, cid);
     expect(undone.kind).toBe("task_handoff");

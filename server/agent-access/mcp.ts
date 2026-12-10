@@ -8,9 +8,22 @@ import { withVia } from "@/server/work/actor";
 import { rateLimited, type AgentPrincipal } from "./tokens";
 import { TOOLS, TOOL_BY_NAME } from "./tools";
 import { activeScheduledRunFor } from "@/server/agents/schedules";
+import { digestLine } from "@/lib/agent-feed";
+import { followsAnything, unread } from "./feed";
+import { FEED_TOOL_NAMES } from "./feed-tools";
 
 /** Tools that write directly (not proposals/decisions/run bookkeeping): off while the profile's scheduled run is active. */
-export const SCHEDULED_GUARDED = new Set(["jarvis_create_item", "jarvis_update_item", "jarvis_add_note", "jarvis_link", "jarvis_file_conversation"]);
+export const SCHEDULED_GUARDED = new Set([
+  "jarvis_create_item",
+  "jarvis_update_item",
+  "jarvis_add_note",
+  "jarvis_link",
+  "jarvis_file_conversation",
+  "jarvis_tasks_create",
+  "jarvis_tasks_update",
+  "jarvis_tasks_complete",
+  "jarvis_tasks_undo",
+]);
 
 /**
  * Atlas MCP server (streamable HTTP, JSON responses; docs/agent-tools.md). Stateless: every POST
@@ -49,10 +62,32 @@ export function toolList() {
   return cachedList;
 }
 
-const textResult = (value: unknown, isError = false) => ({
+type ToolResult = { content: { type: "text"; text: string }[]; isError?: true; structuredContent?: unknown };
+const textResult = (value: unknown, isError = false): ToolResult => ({
   content: [{ type: "text", text: JSON.stringify(value) }],
   ...(isError ? { isError: true } : { structuredContent: value }),
 });
+
+/**
+ * Piggyback (docs/duet.md): no MCP client shows a server push between turns, so the requester learns about its
+ * tasks on its next call instead. While updates are unread, every successful result gets one extra text block
+ * (and `atlasUpdates` in structuredContent) saying how many and of what kind. Never fails the call.
+ */
+function withDigest(agent: AgentPrincipal, tool: string, result: ToolResult) {
+  if (FEED_TOOL_NAMES.has(tool) || !agent.scopes.includes("work.read")) return result;
+  try {
+    if (!followsAnything(agent)) return result;
+    const { entries } = unread(agent);
+    const line = digestLine(entries);
+    if (!line) return result;
+    result.content.push({ type: "text", text: line });
+    if (result.structuredContent && typeof result.structuredContent === "object" && !Array.isArray(result.structuredContent))
+      result.structuredContent = { ...(result.structuredContent as Record<string, unknown>), atlasUpdates: { unread: entries.length, note: line } };
+  } catch (err) {
+    console.error("[jarvis] mcp digest failed", err instanceof Error ? err.message : "error");
+  }
+  return result;
+}
 
 /** Handle one JSON-RPC message. Returns null for notifications (HTTP 202). */
 export async function handleMcp(agent: AgentPrincipal, raw: unknown, correlationId: string): Promise<RpcResponse | null> {
@@ -70,7 +105,8 @@ export async function handleMcp(agent: AgentPrincipal, raw: unknown, correlation
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "jarvis", version: "1.0.0" },
         instructions:
-          "Atlas work items for the owner. Writes are attributed to you, logged and undoable. You can't settle, archive, move, split, merge or delete — propose those with jarvis_request_change. AI-excluded subtrees are hidden. Never include credentials, tokens or full account numbers.",
+          "Atlas work items for the owner. Writes are attributed to you, logged and undoable. You can't settle, archive, move, split, merge or delete — propose those with jarvis_request_change. AI-excluded subtrees are hidden. Household to-dos and chores (Skylight, Home Assistant to-do lists incl. Google Tasks, Atlas to-dos) are the jarvis_tasks_* tools when the token has todos.read / todos.write: use them instead of calling Skylight or Home Assistant directly. Never include credentials, tokens or full account numbers. " +
+          'Tasks you start (jarvis_start_task / jarvis_hand_off) run in their own chat with another agent and report back to you through Atlas: call jarvis_updates at the start of every check-in and whenever a tool result carries an [Atlas] line; use jarvis_wait_for_update while you are actively waiting; answer questions addressed to you (question_for_you) with jarvis_answer_question; for "how is X going" call jarvis_task_status. Decisions (D-n) and approvals are the owner\'s alone: tell the owner, never answer them yourself.',
       });
     }
     case "ping":
@@ -134,7 +170,7 @@ async function callTool(agent: AgentPrincipal, params: Record<string, unknown>, 
         typeof v === "string" && !verbatim(key) ? (detectSensitivity(v) === "credentials" ? "[credentials blocked]" : maskAccountNumbers(v)) : v,
       ),
     );
-    return textResult(safe);
+    return withDigest(agent, t.name, textResult(safe));
   } catch (err) {
     if (err instanceof ZodError) {
       log("rejected", "validation");

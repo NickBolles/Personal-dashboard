@@ -18,6 +18,8 @@ import { ageLabel } from "@/lib/coordinator/needs";
 import type { RunEvent } from "@/lib/cw-runs";
 import { byNeed, cardStatus, runStatus, type RunStatus, eventAgo } from "@/lib/coordinator/run-card";
 import type { CoordinatorRunRow } from "@/lib/coordinator/runs-view";
+import { canHaveChat } from "@/lib/task-chat";
+import { taskChatHref } from "@/lib/task-threads";
 import { relativeTime } from "@/lib/time";
 import type { ItemsResponse, WorkItem } from "@/lib/work";
 import { useCoordinatorDecisions } from "../needs/useCoordinatorDecisions";
@@ -127,7 +129,9 @@ export function ItemCard({ itemId, title, data, changes = [], undo, onRef, onAsk
   const model = item ? itemCardModel({ item, items: data.items, agent, runs: data.runs, decisions: data.decisions, now }) : null;
   const shown = open ? changes : changes.slice(0, CHANGES_SHOWN);
   const hidden = changes.length - shown.length;
-  const href = `/areas?item=${encodeURIComponent(itemId)}`;
+  const overview = `/areas?item=${encodeURIComponent(itemId)}`;
+  // A task opens on its chat (prototype: going straight into the agent chat); a project or area on its page.
+  const href = item && canHaveChat(item) ? taskChatHref(itemId) : overview;
   const name = model?.title ?? title;
   // The run that most needs a look gets the visible chip.
   const runs = model ? [...byNeed(model.attention, data.events), ...model.working] : [];
@@ -153,15 +157,20 @@ export function ItemCard({ itemId, title, data, changes = [], undo, onRef, onAsk
   const meta = model ? [model.path.join(" › "), stage, counted, ...model.tags.slice(0, 3).map((t) => `#${t}`)].filter(Boolean) : [];
   // Closed: one chip of each kind; the rest are one tap in.
   const chips = open ? 2 : 1;
+  // On a task, the agent's chat opens in the task's chat with it picked; elsewhere, on its own.
+  const inTask = !!item && canHaveChat(item);
+  const agentHref = agent?.sessionId ? (inTask ? taskChatHref(itemId, agent.sessionId) : `/chat/${encodeURIComponent(agent.sessionId)}`) : null;
+  const agentLabel = inTask ? "Open in the task chat" : "Agent conversation";
   // Everything this card can do, for a right-click or a long press.
   const router = useRouter();
   const actions = [
     { label: model ? `${model.kind} · ${model.headline.label}` : name, heading: true },
     { label: model ? `Open ${model.container ? model.kind.toLowerCase() : "task"}` : "Try opening it", onSelect: () => router.push(href) },
+    href !== overview ? { label: "Open overview", onSelect: () => router.push(overview) } : null,
     onAsk ? { label: "Ask in chat", onSelect: () => onAsk(name) } : null,
     ...(model?.decisions ?? []).slice(0, 3).map((d) => ({ label: named(`Review ${d.ref}`, d.question), disabled: !onRef, onSelect: () => onRef?.(d.ref) })),
     ...runs.slice(0, 3).map((r) => ({ label: named(`Go to ${r.ref}`, r.title), disabled: !onRef, onSelect: () => onRef?.(r.ref) })),
-    agent?.sessionId ? { label: "Agent conversation", onSelect: () => router.push(`/chat/${encodeURIComponent(agent.sessionId!)}`) } : null,
+    agentHref ? { label: agentLabel, onSelect: () => router.push(agentHref) } : null,
     { label: open ? "Close details" : "Open details", onSelect: () => setOpen((value) => !value) },
     model
       ? { label: "Copy link", onSelect: () => void navigator.clipboard?.writeText(new URL(href, window.location.origin).toString()).catch(() => undefined) }
@@ -364,15 +373,9 @@ export function ItemCard({ itemId, title, data, changes = [], undo, onRef, onAsk
                 Ask in chat
               </Button>
             ) : null}
-            {agent?.sessionId ? (
-              <ButtonLink
-                size="sm"
-                variant="ghost"
-                className="rc-act"
-                href={`/chat/${encodeURIComponent(agent.sessionId)}`}
-                icon={<ExternalIcon className="h-3.5 w-3.5" />}
-              >
-                Agent conversation
+            {agentHref ? (
+              <ButtonLink size="sm" variant="ghost" className="rc-act" href={agentHref} icon={<ChatIcon className="h-3.5 w-3.5" />}>
+                {agentLabel}
               </ButtonLink>
             ) : null}
           </div>

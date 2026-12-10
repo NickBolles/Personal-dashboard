@@ -129,7 +129,7 @@ test("Focus reads the week's calendar, and Up next lists Ready tasks and what is
   expect(r.ok(), await r.text()).toBeTruthy();
   try {
     const ahead = await api<{
-      focus: { byDay: { label: string; hours: number | null }[]; hours: number } | null;
+      focus: { byDay: { label: string; hours: number | null }[]; hours: number; mornings: { clear: number; of: number } } | null;
       upNext: { ready: { items: { title: string }[] } | null; coming: { title: string }[] };
     }>(page, "get", "/api/insights/ahead");
     // The mock calendars have events, so Focus has the working week; days still to come are empty.
@@ -140,7 +140,9 @@ test("Focus reads the week's calendar, and Up next lists Ready tasks and what is
     const focus = page.getByTestId("ins-focus");
     await expect(focus.getByRole("heading", { name: "Focus" })).toBeVisible();
     await expect(focus.getByRole("list", { name: "Unbroken hours each working day this week" }).getByRole("listitem")).toHaveCount(5);
-    await expect(focus.getByText(/between 8 and 6/)).toBeVisible();
+    // On a weekend every working day is past and before the mock calendar starts, so nothing is counted yet: the
+    // summary says so (focusSummary). Assert what the page shows for the week the API reported, any day of the week.
+    await expect(focus.getByText(ahead.focus!.mornings.of ? /between 8 and 6/ : /Nothing to measure yet this week/)).toBeVisible();
     const next = page.getByTestId("ins-next");
     await expect(next.getByRole("heading", { name: "Up next" })).toBeVisible();
     await expect(next.getByRole("link", { name: `Rake the plover path ${nonce}` })).toHaveAttribute("href", `/areas?item=${task.item.id}`);

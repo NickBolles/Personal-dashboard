@@ -5,7 +5,8 @@ import { getDb, schema } from "@/server/db";
 import { HttpError } from "@/server/http/errors";
 import { sessionAccess } from "@/integrations/hermes/service";
 import type { CurrentUser } from "@/server/auth";
-import { agentItems, type ToolDef } from "./tools";
+import { agentItems } from "./visibility";
+import type { ToolDef } from "./tools";
 import { APPROVAL_RESPONSE_TOOLS } from "./approval-response";
 
 const tool = <S extends z.ZodType>(t: ToolDef<S>) => t as unknown as ToolDef;

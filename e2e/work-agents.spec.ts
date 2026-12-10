@@ -56,7 +56,8 @@ test("item Work list: a linked conversation's run is one row in the shared state
   await expect(row.getByTestId("agent-live")).toHaveText("Needs you");
   await expect(row).toContainText("approval");
   await expect(row).toContainText("@devchief");
-  await expect(row.getByRole("link")).toHaveAttribute("href", "/chat/sess_morning");
+  // On a task, the conversation opens in the task's chat with it picked.
+  await expect(row.getByRole("link")).toHaveAttribute("href", `/areas?item=${id}&tab=chat&session=sess_morning`);
   // What waits on the owner leads the page: the Next section points at the row instead of offering a primary action.
   const next = page.getByTestId("item-next");
   await expect(next.getByTestId("now-pointer")).toContainText("Needs you");

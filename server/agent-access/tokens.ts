@@ -117,6 +117,9 @@ export function capabilitiesForScopes(scopes: AgentScope[], ownerCaps: Set<strin
   if (scopes.length) want.add("work.use");
   // Filing a conversation and starting or steering a task both open or write to a chat.
   if (scopes.includes("conversations.file") || scopes.includes("tasks.run")) want.add("hermes.chat");
+  // Household to-dos (server/tasks): read = see to-dos and Skylight; write = change them.
+  if (scopes.includes("todos.read") || scopes.includes("todos.write")) for (const c of ["todos.view", "skylight.view"]) want.add(c);
+  if (scopes.includes("todos.write")) for (const c of ["todos.edit", "skylight.write"]) want.add(c);
   return new Set([...want].filter((c) => ownerCaps.has(c) && !c.startsWith("finance") && c !== "admin"));
 }
 

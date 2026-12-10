@@ -659,3 +659,124 @@ a.ip-linkrow-name:hover {
 .task-tabs.ar-tabs {
   margin-inline: 0;
 }
+
+/* ---- Next as a card tinted by what the task needs (prototype: the state-tinted Next card) ---- */
+.ip-nextsec[data-tone] {
+  --tone: var(--ac);
+  --tone-soft: var(--acs);
+  margin-top: 10px;
+  padding: 4px 12px 12px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--bd));
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--tone-soft), transparent 70%);
+}
+.ip-nextsec[data-tone="needs"] {
+  --tone: var(--wn);
+  --tone-soft: var(--wns);
+}
+.ip-nextsec[data-tone="failed"] {
+  --tone: var(--bad);
+  --tone-soft: var(--bads);
+}
+.ip-nextsec[data-tone="done"] {
+  --tone: var(--ok);
+  --tone-soft: var(--oks);
+}
+.ip-nextsec[data-tone] .ip-next-head,
+.ip-nextsec[data-tone] .ip-next-label {
+  color: var(--tone);
+}
+
+/* ---- the latest report, inline and folded ---- */
+.ip-report {
+  --tone: var(--ac);
+  padding: 10px 12px;
+  border: 1px solid var(--bd);
+  border-left: 3px solid var(--tone);
+  border-radius: 10px;
+  background: var(--s1);
+}
+.ip-report[data-tone="needs"] {
+  --tone: var(--wn);
+}
+.ip-report[data-tone="failed"] {
+  --tone: var(--bad);
+}
+.ip-report[data-tone="done"] {
+  --tone: var(--ok);
+}
+.ip-report-head {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin-bottom: 6px;
+}
+.ip-report-t {
+  min-width: 0;
+  color: var(--t1);
+  font: 600 14px/1.35 var(--sans);
+  overflow-wrap: anywhere;
+}
+.ip-report-meta {
+  flex: none;
+  color: var(--t3);
+  font: 400 12px/1.4 var(--sans);
+}
+.ip-fold {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ip-fold[data-cut] {
+  max-height: 176px;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, black 70%, transparent);
+}
+
+/* ---- What Atlas is doing: the live session's steps ---- */
+.ip-steps {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ip-step {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 8px;
+  font: 400 13.5px/1.4 var(--sans);
+}
+.ip-step-mark {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 19px;
+  align-items: center;
+  justify-content: center;
+}
+.ip-step[data-mark="done"] .ip-step-t {
+  color: var(--t2);
+}
+.ip-step[data-mark="now"] .ip-step-t {
+  color: var(--t1);
+  font-weight: 500;
+}
+.ip-step-ring {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--t3);
+  border-radius: 50%;
+}
+.ip-step-t {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* With nothing running, "Chat about this task" sits at the end of the Overview, in the flow: a bar that stays put
+   over the page would cover the page's own buttons beneath it. */
+.task-status[data-idle] {
+  position: static;
+}
