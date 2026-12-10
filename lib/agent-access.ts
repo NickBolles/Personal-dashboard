@@ -56,6 +56,12 @@ export const RISKY_AGENT_SCOPES: Partial<Record<AgentScope, string>> = {
   "approvals.respond": "Delegates command approval authority, not cryptographic proof of a human click",
 };
 
+/** Short pill shown beside each risky scope in the scope pickers; one per RISKY_AGENT_SCOPES key. */
+export const RISKY_AGENT_SCOPE_PILLS: Partial<Record<AgentScope, string>> = {
+  "tasks.run": "Spends budget",
+  "approvals.respond": "Approves commands",
+};
+
 /** Normalise a scope list: known scopes only, no repeats, in AGENT_SCOPES order. */
 export function normaliseScopes(scopes: readonly string[]): AgentScope[] {
   const set = new Set(scopes);

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Banner, Button, Checkbox, Dialog, Pill } from "@/components/ui";
-import { AGENT_SCOPES, AGENT_SCOPE_LABELS, RISKY_AGENT_SCOPES, normaliseScopes, scopeDiff, type AgentScope, type AgentTokenView } from "@/lib/agent-access";
+import { AGENT_SCOPES, AGENT_SCOPE_LABELS, RISKY_AGENT_SCOPES, RISKY_AGENT_SCOPE_PILLS, normaliseScopes, scopeDiff, type AgentScope, type AgentTokenView } from "@/lib/agent-access";
 
 /**
  * Settings → Agents → Agent access → ⋯ → Edit scopes. Two steps: pick scopes (risky ones flagged), then confirm
@@ -74,7 +74,7 @@ export function EditScopesDialog({ token, onClose, onSave }: { token: AgentToken
                     {RISKY_AGENT_SCOPES[s] ? (
                       <>
                         {" "}
-                        <Pill tone="wn">Spends budget</Pill>
+                        <Pill tone="wn">{RISKY_AGENT_SCOPE_PILLS[s] ?? "High risk"}</Pill>
                       </>
                     ) : null}
                     <span className="block text-sm text-muted">{AGENT_SCOPE_LABELS[s].hint}</span>
