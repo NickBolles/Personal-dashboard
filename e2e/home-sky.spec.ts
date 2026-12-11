@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoHorizontalOverflow } from "./helpers";
+import { countMarks, type SkyView } from "../lib/sky";
 
 /**
  * Home's sky (docs/brief.md "The sky"): a task settled today shows as a star
@@ -27,8 +28,13 @@ test.describe.configure({ mode: "serial" });
 test("a task finished today is a star: hover, tap and keyboard open its details", async ({ page }) => {
   const title = `Fix the gate ${Date.now().toString(36)}`;
   await settleToday(page, title);
-  const sky = await api<{ counts: { star: number }; marks: { title: string }[] }>(page, "get", "/api/home/sky");
+  const sky = await api<SkyView>(page, "get", "/api/home/sky");
   expect(sky.marks.map((m) => m.title)).toContain(title);
+
+  // Isolate this interaction test from demo tasks completed at the same late-night time.
+  // The API-created task and its recorded timestamp remain real; crowded omission is tested in sky-time.spec.
+  const own = sky.marks.filter((m) => m.title === title);
+  await page.route("**/api/home/sky*", (r) => r.fulfill({ json: { ...sky, marks: own, counts: countMarks(own) } }));
 
   await page.goto("/brief");
   const marks = page.getByRole("group", { name: "Today so far" });

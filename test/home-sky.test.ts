@@ -201,14 +201,28 @@ describe("sky marks", () => {
       .values({ id: "sc1", source: "skylight", sourceId: "c1", day: "2026-06-15", title: "Feed the cat", completedAt: "2026-06-15T13:00:00Z" })
       .run();
     snapshot("todos", [
-      { sourceId: "t1", title: "Buy milk", status: "completed", updatedAt: "2026-06-15T15:30:00Z" },
-      { sourceId: "t2", title: "Done last week", status: "completed", updatedAt: "2026-06-08T15:30:00Z" },
+      { sourceId: "t1", title: "Buy milk", status: "completed", completedAt: "2026-06-15T15:30:00Z", updatedAt: "2026-06-15T16:30:00Z" },
+      { sourceId: "t2", title: "Done last week", status: "completed", completedAt: "2026-06-08T15:30:00Z" },
     ]);
     const stars = skyFor(me(), { now: NOW }).marks.filter((m) => m.kind === "star");
     expect(stars.map((s) => [s.id, s.at])).toEqual([
       ["star:skylight:c1", "2026-06-15T13:00:00Z"],
       ["star:todos:t1", "2026-06-15T15:30:00Z"],
     ]);
+    expect(stars.map((s) => s.timeBasis)).toEqual(["observed", "completed"]);
+  });
+
+  it("never uses due, updated or sync timestamps as a completion day", () => {
+    snapshot("skylight", [{ sourceId: "unknown", title: "No observation", status: "completed", updatedAt: NOW.toISOString() }]);
+    snapshot("todos", [
+      { sourceId: "unknown", title: "No completion stamp", status: "completed", updatedAt: NOW.toISOString(), dueAt: NOW.toISOString() },
+      { sourceId: "invalid", title: "Invalid stamp", status: "completed", completedAt: "not-a-time" },
+      { sourceId: "date-only", title: "No completion clock", status: "completed", completedAt: "2026-06-16" },
+      { sourceId: "different", title: "Yesterday, edited today", status: "completed", completedAt: "2026-06-14T17:00:00Z", updatedAt: NOW.toISOString() },
+    ]);
+    item({ title: "No settled time", status: "settled" });
+    item({ title: "Invalid settled time", status: "settled", completedAt: "not-a-time" });
+    expect(skyFor(me(), { now: NOW }).marks).toEqual([]);
   });
 
   it("serves the sky to people with the brief, and checks the date", async () => {

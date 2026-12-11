@@ -11,7 +11,7 @@ import { commitmentReachedAt, listCommitments } from "@/server/values/store";
 import { INSIGHT_KIND_LABEL } from "@/lib/insights";
 import { iso, localDate } from "@/lib/time";
 import type { WorkItem } from "@/lib/work";
-import { countMarks, type SkyMark, type SkyView } from "@/lib/sky";
+import { countMarks, isSkyInstant, type SkyMark, type SkyView } from "@/lib/sky";
 import type { NextAction } from "@/lib/contracts";
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
@@ -39,7 +39,7 @@ function sourceStars(user: CurrentUser, date: string, timezone: string, now: Dat
     const scoped = source === "skylight" ? homeScopedSkylight(r) : r;
     const done = (scoped.data?.actions ?? []).filter((a: NextAction) => a.status === "completed");
     if (!done.length) continue;
-    // Skylight's own timestamps move on every sync: the first sync that saw a chore done is when it was done.
+    // Skylight's timestamps move on sync. This is first OBSERVED done, not exact completion.
     const firstSeen =
       source === "skylight"
         ? new Map(
@@ -62,14 +62,16 @@ function sourceStars(user: CurrentUser, date: string, timezone: string, now: Dat
           )
         : new Map<string, string>();
     for (const a of done) {
-      const at = firstSeen.get(a.sourceId) ?? a.updatedAt;
-      if (localDate(new Date(at), timezone) !== date) continue;
+      const at = source === "skylight" ? firstSeen.get(a.sourceId) : a.completedAt;
+      // No trustworthy completion/observation stamp: do not invent a day from updatedAt or dueAt.
+      if (!isSkyInstant(at) || localDate(new Date(at), timezone) !== date) continue;
       out.push({
         kind: "star",
         id: `star:${source}:${a.sourceId}`,
         title: a.title,
         detail: a.sourceLabel ?? (source === "skylight" ? "Skylight" : "Google Tasks"),
         at,
+        timeBasis: source === "skylight" ? "observed" : "completed",
         href: a.href,
       });
     }
@@ -89,7 +91,7 @@ export function skyFor(user: CurrentUser, opts: { date?: string; now?: Date } = 
   const now = opts.now ?? new Date();
   const timezone = getPreferences().timezone;
   const date = opts.date ?? localDate(now, timezone);
-  const onDay = (at: string | null | undefined) => !!at && localDate(new Date(at), timezone) === date;
+  const onDay = (at: string | null | undefined) => isSkyInstant(at) && localDate(new Date(at), timezone) === date;
   const marks: SkyMark[] = [];
 
   if (can(user, "work.use")) {
@@ -107,6 +109,7 @@ export function skyFor(user: CurrentUser, opts: { date?: string; now?: Date } = 
         detail: area ? `Finished in ${area.title}` : "Finished",
         ...(area ? { area } : {}),
         at: i.completedAt!,
+        timeBasis: "completed",
         href: `/areas?item=${encodeURIComponent(i.id)}`,
       });
     }

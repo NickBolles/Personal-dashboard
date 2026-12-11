@@ -16,6 +16,24 @@ const opts = { until: "2026-10-20", actor: "test", correlationId: "test" };
 beforeEach(() => vi.resetAllMocks());
 afterEach(() => vi.restoreAllMocks());
 
+it("carries only actual completion stamps through normalized todos, never due or fetch time", async () => {
+  vi.mocked(HomeAssistantClient.todoItems).mockResolvedValue([
+    { ...item, uid: "known", status: "completed", completed: "2026-10-20T12:15:00Z", due: "2026-10-19" },
+    { ...item, uid: "unknown", status: "completed", due: "2026-10-20" },
+    { ...item, uid: "open", status: "needs_action" },
+  ]);
+  const now = new Date("2026-10-20T18:00:00Z");
+  const { actions } = await todosAdapter.fetch({
+    now,
+    timezone: "America/Chicago",
+    today: "2026-10-20",
+    endOfToday: startOfLocalDay("2026-10-21", "America/Chicago"),
+  });
+  expect(actions.find((a) => a.sourceId === "known")?.completedAt).toBe("2026-10-20T12:15:00Z");
+  expect(actions.find((a) => a.sourceId === "unknown")?.completedAt).toBeUndefined();
+  expect(actions.find((a) => a.sourceId === "open")?.completedAt).toBeUndefined();
+});
+
 it.each([
   ["2026-03-08T05:30:00Z", "2026-03-08"], // Mar 7 23:30: +24h skips Mar 8
   ["2026-11-01T05:30:00Z", "2026-11-02"], // Nov 1 00:30: +24h remains Nov 1

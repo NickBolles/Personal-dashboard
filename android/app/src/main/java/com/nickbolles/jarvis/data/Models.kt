@@ -39,6 +39,8 @@ data class NextAction(
     val dueIsDate: Boolean = false,
     val availableAt: String? = null,
     val updatedAt: String? = null,
+    /** Source completion stamp; unknown stays null, never inferred from updatedAt. */
+    val completedAt: String? = null,
     val fetchedAt: String? = null,
     val staleAfter: String? = null,
     val href: String = "",

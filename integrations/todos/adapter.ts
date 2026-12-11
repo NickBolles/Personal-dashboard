@@ -52,6 +52,7 @@ function toAction(t: TodoItem, ctx: AdapterContext): NextAction {
     dueAt,
     dueIsDate: Boolean(dateOnly),
     updatedAt: t.completedAt ?? t.updatedAt ?? iso(ctx.now),
+    ...(t.completed && t.completedAt ? { completedAt: t.completedAt } : {}),
     href: `/todos#todo-${encodeURIComponent(t.id)}`,
     sourceLabel: t.sourceLabel,
     ...(t.provenance ? { provenance: t.provenance } : {}),

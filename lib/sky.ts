@@ -1,10 +1,11 @@
 import type { TagColor } from "@/lib/item-tags";
+import { addDays, localDate, startOfLocalDay } from "@/lib/time";
 
 /**
  * Home's sky: one mark per thing that happened today (GET /api/home/sky). The
  * server says what each mark is (title, detail, area, when, where it links), so
  * the page never has to work out what a mark means. Placement is the page's job
- * and is a pure function of the mark ids, so marks never jump between renders.
+ * and is a pure function of the data and geometry, never render-time randomness.
  */
 
 /**
@@ -23,6 +24,8 @@ export type SkyMark = {
   area?: { title: string; color: TagColor | null };
   /** When it happened (ISO); for insights, when the brief was written. */
   at: string;
+  /** Skylight is first observed done; an absent basis on a star is unknown, not exact completion. */
+  timeBasis?: "completed" | "observed";
   href: string;
 };
 
@@ -63,6 +66,24 @@ export function countsLine(counts: Record<SkyMarkKind, number>): string {
 export type SkyRect = { x0: number; y0: number; x1: number; y1: number };
 export type SkyPoint = { x: number; y: number };
 
+/** A date alone or a timezone-less clock cannot honestly place a completion instant. */
+export function isSkyInstant(at: string | null | undefined): at is string {
+  return !!at && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(at) && Number.isFinite(Date.parse(at));
+}
+
+/** Full household day, midnight to midnight. Elapsed time preserves order even in a repeated DST hour. */
+export function completionT(mark: Pick<SkyMark, "at" | "timeBasis">, date: string, timezone: string): number | null {
+  if (!mark.timeBasis || !isSkyInstant(mark.at)) return null;
+  const at = Date.parse(mark.at);
+  if (localDate(at, timezone) !== date) return null;
+  const start = startOfLocalDay(date, timezone).getTime();
+  const end = startOfLocalDay(addDays(date, 1), timezone).getTime();
+  return (at - start) / (end - start);
+}
+
+/** Maximum perpendicular displacement from the calendar curve; horizontal displacement is always zero. */
+export const STAR_SCATTER_PX = 56;
+
 /** 32-bit FNV-1a: the same id always seeds the same sequence. */
 export function hashId(id: string): number {
   let h = 0x811c9dc5;
@@ -88,8 +109,9 @@ export function seeded(seed: number): () => number {
 const inside = (p: SkyPoint, r: SkyRect) => p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1;
 
 /**
- * Where each mark sits, in percent of the layer. Each mark draws candidates from
- * a random seeded by its own id and keeps the first one clear of the text
+ * Where each mark sits, in percent of the layer. Stars use a supplied time anchor
+ * with bounded vertical scatter; other marks draw whole-stage candidates. Each
+ * sequence is seeded by its own id and keeps the first candidate clear of the text
  * (`avoid`, `blocked`) and of the marks placed before it. Marks are placed oldest first, so
  * a new mark later in the day never moves one already showing. Pure: the same
  * ids and areas give the same positions on every render and every device.
@@ -105,6 +127,8 @@ export function placeMarks(
     /** The layer's size in px. With it, marks keep `minPx` apart on screen and one with no room is left out. */
     size?: { w: number; h: number };
     minPx?: number;
+    /** Time anchors for stars. Null means no honest position on this day's arc. */
+    anchors?: Map<string, SkyPoint | null>;
   } = {},
 ): Map<string, SkyPoint> {
   const bounds = opts.bounds ?? { x0: 4, y0: 8, x1: 96, y1: 92 };
@@ -112,25 +136,41 @@ export function placeMarks(
   const size = opts.size && opts.size.w > 0 && opts.size.h > 0 ? opts.size : null;
   const tries = opts.tries ?? (size ? 120 : 40);
   const minPx = opts.minPx ?? 28;
-  const ordered = [...marks].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const ordered = [...marks].sort((a, b) => {
+    // Time-anchored stars get first use of their bounded space, then decorative marks.
+    const priority = Number(opts.anchors?.has(b.id) ?? false) - Number(opts.anchors?.has(a.id) ?? false);
+    return priority || Date.parse(a.at) - Date.parse(b.at) || a.id.localeCompare(b.id);
+  });
   // A fixed gap: a busier sky must not shift the marks already showing.
   const gap = opts.gap ?? 7;
   const out = new Map<string, SkyPoint>();
   const placed: SkyPoint[] = [];
   for (const m of ordered) {
     if (out.has(m.id)) continue;
+    const anchored = opts.anchors?.has(m.id);
+    const anchor = opts.anchors?.get(m.id);
+    if (anchored && !anchor) continue;
     const rand = seeded(hashId(m.id));
     let best: SkyPoint | null = null;
     let bestRoom = -1;
     let roomy = false;
-    for (let i = 0; i < tries; i++) {
-      const p = { x: bounds.x0 + rand() * (bounds.x1 - bounds.x0), y: bounds.y0 + rand() * (bounds.y1 - bounds.y0) };
-      if (avoid.some((r) => inside(p, r)) || opts.blocked?.(p)) continue;
-      // Distance on screen when the size is known (two hit areas never overlap), else in a squashed space: the layer is wider than it is tall.
-      const room = placed.reduce(
+    // Whether any candidate cleared the text, buttons and arc (as opposed to only other marks being in the way).
+    let clearSeen = false;
+    const clear = (p: SkyPoint) =>
+      p.x >= bounds.x0 && p.x <= bounds.x1 && p.y >= bounds.y0 && p.y <= bounds.y1 && !avoid.some((r) => inside(p, r)) && !opts.blocked?.(p);
+    // Distance on screen when the size is known (two hit areas never overlap), else in a squashed space: the layer is wider than it is tall.
+    const roomAt = (p: SkyPoint) =>
+      placed.reduce(
         (d, q) => Math.min(d, size ? Math.hypot(((p.x - q.x) * size.w) / 100, ((p.y - q.y) * size.h) / 100) : Math.hypot((p.x - q.x) * 0.6, p.y - q.y)),
         Infinity,
       );
+    for (let i = 0; i < tries; i++) {
+      const p = anchor
+        ? { x: anchor.x, y: anchor.y + (rand() < 0.5 ? -1 : 1) * (28 + rand() * (STAR_SCATTER_PX - 28)) * (size ? 100 / size.h : 0.5) }
+        : { x: bounds.x0 + rand() * (bounds.x1 - bounds.x0), y: bounds.y0 + rand() * (bounds.y1 - bounds.y0) };
+      if (!clear(p)) continue;
+      clearSeen = true;
+      const room = roomAt(p);
       if (room >= (size ? minPx : gap)) {
         best = p;
         roomy = true;
@@ -141,8 +181,25 @@ export function placeMarks(
         best = p;
       }
     }
+    // The preferred band can be walled off by the page itself (late evening on a phone: the header
+    // buttons above, the stage edge below), which would hide the star just finished. Then walk the
+    // same time column outward and take the nearest clear, roomy spot — still never moving it in time.
+    // Crowding by other marks keeps the old rule: no room of its own, left out.
+    if (anchor && size && !roomy && !clearSeen) {
+      const sign = hashId(m.id) % 2 ? 1 : -1;
+      for (let d = 28; d <= size.h && !roomy; d += 4) {
+        for (const s of [sign, -sign]) {
+          const p = { x: anchor.x, y: anchor.y + (s * d * 100) / size.h };
+          if (clear(p) && roomAt(p) >= minPx) {
+            best = p;
+            roomy = true;
+            break;
+          }
+        }
+      }
+    }
     // On a crowded screen a mark with no room of its own is left out (the counts still include it).
-    if (size && !roomy) continue;
+    if ((size || anchored) && !roomy) continue;
     const p = best ?? { x: bounds.x1, y: bounds.y1 };
     const round = { x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 };
     out.set(m.id, round);
