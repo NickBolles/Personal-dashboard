@@ -154,17 +154,23 @@ export function placeMarks(
     let best: SkyPoint | null = null;
     let bestRoom = -1;
     let roomy = false;
+    // Whether any candidate cleared the text, buttons and arc (as opposed to only other marks being in the way).
+    let clearSeen = false;
+    const clear = (p: SkyPoint) =>
+      p.x >= bounds.x0 && p.x <= bounds.x1 && p.y >= bounds.y0 && p.y <= bounds.y1 && !avoid.some((r) => inside(p, r)) && !opts.blocked?.(p);
+    // Distance on screen when the size is known (two hit areas never overlap), else in a squashed space: the layer is wider than it is tall.
+    const roomAt = (p: SkyPoint) =>
+      placed.reduce(
+        (d, q) => Math.min(d, size ? Math.hypot(((p.x - q.x) * size.w) / 100, ((p.y - q.y) * size.h) / 100) : Math.hypot((p.x - q.x) * 0.6, p.y - q.y)),
+        Infinity,
+      );
     for (let i = 0; i < tries; i++) {
       const p = anchor
         ? { x: anchor.x, y: anchor.y + (rand() < 0.5 ? -1 : 1) * (28 + rand() * (STAR_SCATTER_PX - 28)) * (size ? 100 / size.h : 0.5) }
         : { x: bounds.x0 + rand() * (bounds.x1 - bounds.x0), y: bounds.y0 + rand() * (bounds.y1 - bounds.y0) };
-      if (p.x < bounds.x0 || p.x > bounds.x1 || p.y < bounds.y0 || p.y > bounds.y1) continue;
-      if (avoid.some((r) => inside(p, r)) || opts.blocked?.(p)) continue;
-      // Distance on screen when the size is known (two hit areas never overlap), else in a squashed space: the layer is wider than it is tall.
-      const room = placed.reduce(
-        (d, q) => Math.min(d, size ? Math.hypot(((p.x - q.x) * size.w) / 100, ((p.y - q.y) * size.h) / 100) : Math.hypot((p.x - q.x) * 0.6, p.y - q.y)),
-        Infinity,
-      );
+      if (!clear(p)) continue;
+      clearSeen = true;
+      const room = roomAt(p);
       if (room >= (size ? minPx : gap)) {
         best = p;
         roomy = true;
@@ -173,6 +179,23 @@ export function placeMarks(
       if (room > bestRoom) {
         bestRoom = room;
         best = p;
+      }
+    }
+    // The preferred band can be walled off by the page itself (late evening on a phone: the header
+    // buttons above, the stage edge below), which would hide the star just finished. Then walk the
+    // same time column outward and take the nearest clear, roomy spot — still never moving it in time.
+    // Crowding by other marks keeps the old rule: no room of its own, left out.
+    if (anchor && size && !roomy && !clearSeen) {
+      const sign = hashId(m.id) % 2 ? 1 : -1;
+      for (let d = 28; d <= size.h && !roomy; d += 4) {
+        for (const s of [sign, -sign]) {
+          const p = { x: anchor.x, y: anchor.y + (s * d * 100) / size.h };
+          if (clear(p) && roomAt(p) >= minPx) {
+            best = p;
+            roomy = true;
+            break;
+          }
+        }
       }
     }
     // On a crowded screen a mark with no room of its own is left out (the counts still include it).

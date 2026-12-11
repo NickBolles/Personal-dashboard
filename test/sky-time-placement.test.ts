@@ -75,4 +75,21 @@ describe("completion-time anchors", () => {
     expect(placeMarks(many, { anchors: denseAnchors, size, blocked: () => true }).size).toBe(0);
     expect(placeMarks([many[0]], { anchors: new Map([[many[0].id, null]]), size }).size).toBe(0);
   });
+
+  it("keeps a star whose preferred band is walled off by the page, in its own time column", () => {
+    // Late evening on a phone: header buttons sit above the natural curve and the stage edge below it.
+    const size = { w: 412, h: 150 };
+    const m = { id: "star:late", ...mark("2026-06-16T02:20:00Z") };
+    const anchor = { x: 89, y: 80 };
+    const avoid = [{ x0: 78, y0: 25, x1: 100, y1: 66 }];
+    const placed = placeMarks([m], { anchors: new Map([[m.id, anchor]]), size, avoid });
+    const p = placed.get(m.id)!;
+    expect(p).toBeDefined();
+    expect(p.x).toBe(89);
+    expect(p.y).toBeGreaterThanOrEqual(8);
+    expect(p.y).toBeLessThan(25);
+    expect(placed).toEqual(placeMarks([m], { anchors: new Map([[m.id, anchor]]), size, avoid }));
+    // With no clear spot anywhere in its column it is still left out, never moved in time.
+    expect(placeMarks([m], { anchors: new Map([[m.id, anchor]]), size, avoid: [{ x0: 0, y0: 0, x1: 100, y1: 100 }] }).size).toBe(0);
+  });
 });

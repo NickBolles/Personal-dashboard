@@ -81,16 +81,33 @@ function useArcBand(stage: RefObject<HTMLElement | null>) {
       const w = el.offsetWidth;
       if (!w) return;
       // Header text grows/wraps at text zoom; fixed percentage masks are not reliable obstacles.
+      // Measure the text's own line boxes, not its flex-1 container: the container spans the whole
+      // row on phones, which would wall off every star's band on a short stage.
       const origin = el.getBoundingClientRect();
-      const avoid = Array.from(el.querySelectorAll<HTMLElement>(".brief-sky-top > *")).map((child) => {
-        const r = child.getBoundingClientRect();
-        return {
-          x0: ((r.left - origin.left) / w) * 100,
-          y0: ((r.top - origin.top) / h) * 100,
-          x1: ((r.right - origin.left) / w) * 100,
-          y1: ((r.bottom - origin.top) / h) * 100,
-        };
-      });
+      const rects: DOMRect[] = [];
+      for (const child of Array.from(el.querySelectorAll<HTMLElement>(".brief-sky-top > *"))) {
+        if (child.matches("button, a, [role=button]")) {
+          rects.push(child.getBoundingClientRect());
+          continue;
+        }
+        const walker = document.createTreeWalker(child, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        if (typeof range.getClientRects !== "function") {
+          rects.push(child.getBoundingClientRect());
+          continue;
+        }
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!n.textContent?.trim()) continue;
+          range.selectNodeContents(n);
+          for (const r of Array.from(range.getClientRects())) if (r.width > 0 && r.height > 0) rects.push(r);
+        }
+      }
+      const avoid = rects.map((r) => ({
+        x0: ((r.left - origin.left) / w) * 100,
+        y0: ((r.top - origin.top) / h) * 100,
+        x1: ((r.right - origin.left) / w) * 100,
+        y1: ((r.bottom - origin.top) / h) * 100,
+      }));
       setBand((b) =>
         b &&
         Math.abs(b.top - top) < 0.5 &&
@@ -105,7 +122,14 @@ function useArcBand(stage: RefObject<HTMLElement | null>) {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    // The greeting's text changes after hydration without resizing the stage.
+    const header = el.querySelector(".brief-sky-top");
+    const mo = typeof MutationObserver === "undefined" || !header ? null : new MutationObserver(measure);
+    if (header) mo?.observe(header, { subtree: true, childList: true, characterData: true });
+    return () => {
+      ro.disconnect();
+      mo?.disconnect();
+    };
   }, [stage]);
   return band;
 }

@@ -59,7 +59,23 @@ async function expectNoSkyHeaderOverlap(page: Page) {
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const obstacles = Array.from(document.querySelectorAll(".brief-sky-top > *")).map((el) => el.getBoundingClientRect());
+        // What a reader sees: the header's buttons and the line boxes of its text (not the empty
+        // part of the flex-1 text column, which spans the row on phones).
+        const obstacles: DOMRect[] = [];
+        for (const el of Array.from(document.querySelectorAll(".brief-sky-top > *"))) {
+          if (el.matches("button, a, [role=button]")) {
+            obstacles.push(el.getBoundingClientRect());
+            continue;
+          }
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          const range = document.createRange();
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (!n.textContent?.trim()) continue;
+            range.selectNodeContents(n);
+            obstacles.push(...Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0));
+          }
+        }
+        if (!obstacles.length) return ["no header obstacles measured"];
         return Array.from(document.querySelectorAll(".sky-mark > button"))
           .filter((el) => {
             const r = el.getBoundingClientRect();
