@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -84,7 +85,7 @@ object LiveProgress {
                 u.state == "done" -> nm.notify(tag(u.runId), NOTIF_ID, buildDone(context, u))
                 else -> nm.notify(tag(u.runId), NOTIF_ID, build(context, u))
             }
-        }
+        }.onFailure { Log.w("LiveProgress", "Could not show the live card", it) }
     }
 
     private fun openIntent(context: Context, u: Update) = Notifications.openIntent(context, u.url, tag(u.runId).hashCode())

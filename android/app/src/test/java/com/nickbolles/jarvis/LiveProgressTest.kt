@@ -1,5 +1,6 @@
 package com.nickbolles.jarvis
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.ComponentName
@@ -47,6 +48,7 @@ class LiveProgressTest {
 
     @Before fun setUp() {
         shadowOf(nm).setNotificationsEnabled(true)
+        shadowOf(ctx).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         Notifications.createChannels(ctx)
     }
 
@@ -56,6 +58,13 @@ class LiveProgressTest {
         assertEquals("Step 4 of 4", u.label)
         assertNull(LiveProgress.parse(mapOf("type" to "notification", "runId" to "x")))
         assertEquals("/areas", LiveProgress.parse(data() + ("url" to "https://evil.example/x"))!!.url)
+    }
+
+    @Test fun cardsBuildOnThisAndOlderAndroid() {
+        // Called directly so a build error shows here instead of being swallowed by handle().
+        val u = LiveProgress.parse(data())!!
+        assertNotNull(LiveProgress.build(ctx, u))
+        assertNotNull(LiveProgress.buildDone(ctx, u))
     }
 
     @Test fun runningRunShowsAPromotedProgressCardThatOpensTheTaskChat() {
