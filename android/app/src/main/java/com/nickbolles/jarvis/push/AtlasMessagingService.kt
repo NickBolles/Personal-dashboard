@@ -21,6 +21,11 @@ class AtlasMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val data = message.data
+        if (data["type"] == LiveProgress.TYPE) {
+            LiveProgress.handle(this, data)
+            // Step updates only move the card; refresh app data when the run ends.
+            if (data["state"] != "done" && data["state"] != "failed") return
+        }
         if (data["type"] == "notification") Notifications.show(this, data)
         AppGraph.get(this).onDataChanged()
     }

@@ -2109,6 +2109,8 @@ export const agentRuns = sqliteTable(
     parentRunId: text("parent_run_id"),
     /** CW-2: JSON [{stage: build|ci|review|merge|deploy|live, state: pending|running|ok|failed|skipped, label?, url?}] (lib/cw-runs.ts) */
     pipelineJson: text("pipeline_json"),
+    /** JSON [{title, state: pending|running|done|skipped|failed}] the run's own plan, ≤ 20 (lib/cw-runs.ts runStepsSchema); drives the phone's live card */
+    stepsJson: text("steps_json"),
     /** CW-2: JSON {name, holder?, since?} lock/gate the run holds or waits on (lib/cw-runs.ts) */
     lockJson: text("lock_json"),
     /** CW-2: when the run was marked interrupted (its coordinator session ended); cleared on resume */

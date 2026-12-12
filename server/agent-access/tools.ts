@@ -32,8 +32,9 @@ import { TASK_TOOLS } from "./task-tools";
 import { TODO_TOOLS } from "./todo-tools";
 import { FEED_TOOLS } from "./feed-tools";
 import { APPROVAL_TOOLS } from "./approval-tools";
-import { lockSchema, pipelineSchema, runRef } from "@/lib/cw-runs";
-import { ensureRunSeqs, recordRunTransition, resolveRun, runIdentifier } from "@/server/work/run-events";
+import { lockSchema, pipelineSchema, runRef, runStepsSchema } from "@/lib/cw-runs";
+import { ensureRunSeqs, recordRunTransition, resolveRun, runIdentifier, setRunSteps } from "@/server/work/run-events";
+import { noteRunProgress } from "@/server/notifications/live-progress";
 
 /**
  * Atlas MCP tools (docs/agent-tools.md). Every tool:
@@ -483,7 +484,7 @@ export const TOOLS: ToolDef[] = [
   tool({
     name: "jarvis_run_start",
     description:
-      "Register an agent run on a work item. Pass delegationId (your delegate_task/batch id) for idempotent retries, plus hermesSessionId/transcriptPath when known. Optional parentRunId accepts an owner's run id or R-n reference. Heartbeat at least every 30 min. Returns {runId, ref, existing?}.",
+      "Register an agent run on a work item. Pass delegationId (your delegate_task/batch id) for idempotent retries, plus hermesSessionId/transcriptPath when known. Optional parentRunId accepts an owner's run id or R-n reference. Optional steps = your plan, ≤ 20 short steps [{title, state: pending|running|done|skipped|failed}]: the owner's phone shows it as a live card (Step 2 of 5 + the current step), so keep titles short and in plain words. Heartbeat at least every 30 min. Returns {runId, ref, existing?}.",
     scope: "runs.write",
     input: z
       .object({
@@ -493,9 +494,10 @@ export const TOOLS: ToolDef[] = [
         delegationId: handle.optional(),
         transcriptPath: pathText.optional(),
         parentRunId: runIdentifier.optional(),
+        steps: runStepsSchema.optional(),
       })
       .strict(),
-    run: ({ itemId, title, hermesSessionId, delegationId, transcriptPath, parentRunId }, { agent, correlationId }) => {
+    run: ({ itemId, title, hermesSessionId, delegationId, transcriptPath, parentRunId, steps }, { agent, correlationId }) => {
       const item = visible(agent.user.id, itemId);
       if (item.parentId === null || item.kind === "conversation")
         throw new HttpError(400, "bad_item", "Record runs on a project or item, not an area or conversation");
@@ -503,19 +505,21 @@ export const TOOLS: ToolDef[] = [
         ensureRunSeqs(agent.user.id);
         visible(agent.user.id, resolveRun(agent.user.id, parentRunId).itemId);
       }
-      return registerAgentRun(
+      const started = registerAgentRun(
         agent.user,
         agent.profile,
         { itemId, title, hermesSessionId, delegationId, transcriptPath, parentRunId },
         correlationId,
         agent.tokenId,
       );
+      if (steps !== undefined) setRunSteps(started.runId, steps);
+      return started;
     },
   }),
   tool({
     name: "jarvis_run_update",
     description:
-      "Update your own run (id or R-n): state running | waiting | done | failed | interrupted, summary, PR URL, hermesSessionId/transcriptPath, children, pipeline, lock (null clears). Every update is a heartbeat. Interrupted is not terminal; running resumes it. Lifecycle events are recorded once per transition; done/failed also posts to Activity. Never settles the item. Returns {runId, ref, state}.",
+      "Update your own run (id or R-n): state running | waiting | done | failed | interrupted, summary, PR URL, hermesSessionId/transcriptPath, children, pipeline, lock (null clears), steps (your whole plan again, each step's state; mark the one you are on running: the owner's phone card follows it). Every update is a heartbeat. Interrupted is not terminal; running resumes it. Lifecycle events are recorded once per transition; done/failed also posts to Activity. Never settles the item. Returns {runId, ref, state}.",
     scope: "runs.write",
     input: z
       .object({
@@ -531,9 +535,10 @@ export const TOOLS: ToolDef[] = [
           .array(z.object({ title: text(200).min(1), state: z.enum(AGENT_RUN_STATES), summary: text(1000).optional() }).strict())
           .max(20)
           .optional(),
+        steps: runStepsSchema.optional(),
       })
       .strict(),
-    run: ({ runId: identifier, state, summary, prUrl, hermesSessionId, transcriptPath, children, pipeline, lock }, { agent, correlationId }) => {
+    run: ({ runId: identifier, state, summary, prUrl, hermesSessionId, transcriptPath, children, pipeline, lock, steps }, { agent, correlationId }) => {
       const db = getDb();
       ensureRunSeqs(agent.user.id);
       let pr: string | null | undefined;
@@ -556,6 +561,7 @@ export const TOOLS: ToolDef[] = [
               updatedAt: at,
               interruptedAt: state === "interrupted" ? (run.interruptedAt ?? at) : null,
               ...(pipeline !== undefined ? { pipelineJson: JSON.stringify(pipeline) } : {}),
+              ...(steps !== undefined ? { stepsJson: JSON.stringify(steps) } : {}),
               ...(lock !== undefined ? { lockJson: lock === null ? null : JSON.stringify(lock) } : {}),
               ...(summary !== undefined ? { summary } : {}),
               ...(pr !== undefined ? { prUrl: pr } : {}),
@@ -583,6 +589,7 @@ export const TOOLS: ToolDef[] = [
         },
         { behavior: "immediate" },
       );
+      noteRunProgress(result.runId);
       audit({ actor: agent.via, action: "agent.run_update", source: "agent", sourceRecord: result.runId, result: "ok", correlationId, detail: { state } });
       return result;
     },

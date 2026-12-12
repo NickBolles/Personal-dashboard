@@ -1,7 +1,8 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { AGENT_MOMENTS, MOMENT_MAX, RUN_EVENT_TYPES, SYSTEM_RUN_EVENTS, lockSchema, pipelineSchema, runRef } from "@/lib/cw-runs";
+import { AGENT_MOMENTS, MOMENT_MAX, RUN_EVENT_TYPES, SYSTEM_RUN_EVENTS, lockSchema, pipelineSchema, runRef, runStepsSchema } from "@/lib/cw-runs";
+import { noteRunProgress } from "@/server/notifications/live-progress";
 import { getDb, schema } from "@/server/db";
 import { audit } from "@/server/audit";
 import { HttpError } from "@/server/http/errors";
@@ -17,7 +18,7 @@ export const RUN_TOOLS: ToolDef[] = [
   tool({
     name: "jarvis_run_event",
     description:
-      'Append a structured event to your own run (id or R-n): progress, notice, lock.acquired/lock.released, ci, release.staged/release.live. Every event is a heartbeat. Call this instead of replying in chat when a background notice changes nothing for the owner. Use type "notice" to fold that completion into the run card, without an Activity/chat post. payload.lock sets the acquired lock; release clears it. CI/release payload.pipeline updates pipeline chips. System lifecycle events are reserved for run_start/run_update.',
+      'Append a structured event to your own run (id or R-n): progress, notice, lock.acquired/lock.released, ci, release.staged/release.live. Every event is a heartbeat. Call this instead of replying in chat when a background notice changes nothing for the owner. Use type "notice" to fold that completion into the run card, without an Activity/chat post. payload.lock sets the acquired lock; release clears it. CI/release payload.pipeline updates pipeline chips. On a progress event, payload.steps (your whole plan, [{title, state}], ≤ 20) moves the live card on the owner’s phone to the step marked running. System lifecycle events are reserved for run_start/run_update.',
     scope: "runs.write",
     input: z
       .object({
@@ -47,21 +48,24 @@ export const RUN_TOOLS: ToolDef[] = [
           const lock = type === "lock.acquired" ? lockSchema.parse(payload?.lock ?? payload) : undefined;
           const pipeline =
             (type === "ci" || type.startsWith("release.")) && payload?.pipeline !== undefined ? pipelineSchema.parse(payload.pipeline) : undefined;
+          const steps = type === "progress" && payload?.steps !== undefined ? runStepsSchema.parse(payload.steps) : undefined;
           tx.update(schema.agentRuns)
             .set({
               updatedAt: new Date().toISOString(),
               ...(lock ? { lockJson: JSON.stringify(lock) } : {}),
               ...(type === "lock.released" ? { lockJson: null } : {}),
               ...(pipeline !== undefined ? { pipelineJson: JSON.stringify(pipeline) } : {}),
+              ...(steps !== undefined ? { stepsJson: JSON.stringify(steps) } : {}),
             })
             .where(eq(schema.agentRuns.id, run.id))
             .run();
-          return { eventId, runRef: runRef(run.seq)! };
+          return { eventId, runId: run.id, runRef: runRef(run.seq)! };
         },
         { behavior: "immediate" },
       );
+      noteRunProgress(result.runId);
       audit({ actor: agent.via, action: "agent.run_event", source: "agent", sourceRecord: result.eventId, result: "ok", correlationId, detail: { type } });
-      return result;
+      return { eventId: result.eventId, runRef: result.runRef };
     },
   }),
   tool({

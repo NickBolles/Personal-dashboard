@@ -62,7 +62,16 @@ Android only delivers notifications to a closed app through Firebase Cloud Messa
 4. Atlas on the web → **Settings → Phones → Phone notifications**: paste both files and save. The service-account key is stored encrypted and never sent to phones. Env alternatives: `JARVIS_FCM_GOOGLE_SERVICES(_FILE)`, `JARVIS_FCM_SERVICE_ACCOUNT(_FILE)`.
 5. In the app: **Settings → Send a test**.
 
-Phone notifications follow the same rules as web push: categories, quiet hours (critical alerts bypass them), dedupe and escalation. Channels: Critical home alerts, Hermes needs you, Alerts, Status. Each can be tuned in Android settings. Notifications have **Mark handled** and open the right screen when tapped.
+Phone notifications follow the same rules as web push: categories, quiet hours (critical alerts bypass them), dedupe and escalation. Channels: Critical home alerts, Hermes needs you, Alerts, Status, Running tasks. Each can be tuned in Android settings. Notifications have **Mark handled** and open the right screen when tapped.
+
+### Live task progress
+
+While an agent works on a task, the phone shows one ongoing card for it: the task title, **Step N of M**, the current step, a segmented bar with the Atlas mark on the current step, and **Open task**. Tapping the card or the button opens that task's chat in the web app (`/areas?item=…&tab=chat&session=R-n`); the native app only draws the card. On Android 16 it is a Live Update, so One UI 8 also shows it in the Now Bar and the status bar chip shows `N/M`; older Android versions get a plain ongoing card with a progress bar.
+
+- **Where the steps come from**: the agent's plan (`steps` on `jarvis_run_start`, `jarvis_run_update` or a `progress` event's `payload.steps`), else the run's pipeline (Build, Checks, Review, Merge, Deploy, Live), else no bar and just the latest progress line.
+- **Quiet by design**: the card is on the **Running tasks** channel (low importance) and is sent as a normal-priority silent data message, at most one per run every 10 seconds unless the step or state changes. A run that waits on you is sent at high priority so the card updates promptly; the alert itself still comes through the usual rules.
+- **When it ends**: done swaps the card for a dismissible "Done" card with the summary; failed or stopped removes it, since those already alert. A card you swipe away stays away until that run ends. A card nobody updates disappears after 3 hours.
+- **Settings → Phones → Live task progress**: Tasks (default, top-level task runs), Tasks and sub-agents, or Off. Live Updates can also be turned off per app in Android's notification settings.
 
 ## Security
 

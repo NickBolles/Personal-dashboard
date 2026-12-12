@@ -6,10 +6,11 @@ import { api } from "@/lib/client/api";
 import { relativeTime } from "@/lib/time";
 import { useAccess } from "@/components/access";
 import { CaptureTokens } from "@/components/capture/CaptureTokens";
-import { Button, Card, EmptyState, ErrorNote, Field, PageHeader, Pill, Textarea, useNow, useToast, LoadingState } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorNote, Field, PageHeader, Pill, Segmented, Textarea, useNow, useToast, LoadingState } from "@/components/ui";
 
 type Device = { id: string; name: string; platform: string; appVersion?: string; pushEnabled: boolean; createdAt: string; lastSeenAt: string };
 type Pairing = { code: string; expiresAt: string; server: string; uri: string; qrSvg: string };
+type LiveMode = "tasks" | "all" | "off";
 type PushStatus = { configured: boolean; clientConfig: boolean; serviceAccount: boolean; projectId?: string; projectMismatch: boolean; fromEnv: boolean };
 
 /** Settings → Phones: pair the Android app (QR or code), see and revoke phones, set up Firebase push. */
@@ -50,6 +51,13 @@ export function PhonesView() {
       toast("Firebase settings saved", "ok");
       qc.invalidateQueries({ queryKey: ["push-config"] });
     },
+    onError: (e) => toast((e as Error).message, "danger"),
+  });
+
+  const live = useQuery({ queryKey: ["live-progress"], queryFn: () => api.get<{ mode: LiveMode }>("/api/devices/live-progress") });
+  const setLive = useMutation({
+    mutationFn: (mode: LiveMode) => api.put<{ mode: LiveMode }>("/api/devices/live-progress", { mode }),
+    onSuccess: (d) => qc.setQueryData(["live-progress"], d),
     onError: (e) => toast((e as Error).message, "danger"),
   });
 
@@ -170,6 +178,30 @@ export function PhonesView() {
           </Button>
         </form>
       </Card>
+      {can("work.use") ? (
+        <Card>
+          <h2 className="font-semibold">Live task progress</h2>
+          <p className="mt-1 text-sm text-muted">
+            While an agent works on a task, the app keeps one quiet card on your phone with the step it is on. On Android 16 it shows on the lock screen and in
+            the Now Bar. It never buzzes; tap it to open the task&apos;s chat.
+          </p>
+          {live.error ? <ErrorNote error={live.error} retry={() => live.refetch()} /> : null}
+          {live.data ? (
+            <div className="mt-3">
+              <Segmented<LiveMode>
+                label="Which runs show a live card"
+                value={setLive.isPending && setLive.variables ? setLive.variables : live.data.mode}
+                onChange={(m) => setLive.mutate(m)}
+                options={[
+                  { value: "tasks", label: "Tasks" },
+                  { value: "all", label: "Tasks and sub-agents" },
+                  { value: "off", label: "Off" },
+                ]}
+              />
+            </div>
+          ) : null}
+        </Card>
+      ) : null}
       {can("work.use") ? <CaptureTokens /> : null}
     </div>
   );

@@ -17,6 +17,8 @@ object Notifications {
     const val CH_HERMES = "hermes"
     const val CH_ALERTS = "alerts"
     const val CH_INFO = "info"
+    /** Live task progress cards (LiveProgress). Low importance: they update in place without sound. */
+    const val CH_RUNNING = "running"
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -26,6 +28,7 @@ object Notifications {
                 NotificationChannel(CH_HERMES, "Hermes needs you", NotificationManager.IMPORTANCE_HIGH).apply { description = "Approvals and questions from Hermes" },
                 NotificationChannel(CH_ALERTS, "Alerts", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "Overdue todos, Daily Compass, finished runs" },
                 NotificationChannel(CH_INFO, "Status", NotificationManager.IMPORTANCE_LOW).apply { description = "Integration problems and other info" },
+                NotificationChannel(CH_RUNNING, "Running tasks", NotificationManager.IMPORTANCE_LOW).apply { description = "Live progress of agent tasks" },
             ),
         )
     }

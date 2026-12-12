@@ -1,4 +1,5 @@
 import "server-only";
+import { noteRunProgress } from "@/server/notifications/live-progress";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { audit } from "@/server/audit";
@@ -132,6 +133,7 @@ export async function stopTask(user: CurrentUser, itemId: string, correlationId:
     },
     { behavior: "immediate" },
   );
+  for (const run of open) noteRunProgress(run.id);
   // The assistant's own turn: best effort. The task already reads stopped; a turn that cannot be reached ends by itself.
   let asked = 0;
   for (const turn of turns) {
