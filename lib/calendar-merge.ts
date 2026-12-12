@@ -17,13 +17,20 @@ import type { CalendarEvent } from "./contracts";
 export function mergeCalendarEvents(...lists: ReadonlyArray<readonly CalendarEvent[] | undefined>): CalendarEvent[] {
   const out: CalendarEvent[] = [];
   const byId = new Set<string>();
-  const byIdentity = new Map<string, number>();
+  const byIdentity = new Map<string, number[]>();
+  // Recurrence ids already in each output row: two occurrences of one series moved onto the same interval share the
+  // series uid and interval but keep different recurrence ids, and stay two rows.
+  const recurrences = new Map<number, Set<string>>();
+  const fits = (i: number, e: CalendarEvent) => {
+    const seen = recurrences.get(i);
+    return !e.recurrenceId || !seen?.size || seen.has(e.recurrenceId);
+  };
   for (const list of lists) {
     for (const e of list ?? []) {
       if (byId.has(e.id)) continue;
       byId.add(e.id);
       const keys = identityKeys(e);
-      const hit = keys.map((k) => byIdentity.get(k)).find((i) => i !== undefined);
+      const hit = keys.flatMap((k) => byIdentity.get(k) ?? []).find((i) => fits(i, e));
       if (hit !== undefined) {
         const kept = out[hit]!;
         out[hit] = {
@@ -38,10 +45,12 @@ export function mergeCalendarEvents(...lists: ReadonlyArray<readonly CalendarEve
             },
           ],
         };
+        if (e.recurrenceId) recurrences.set(hit, (recurrences.get(hit) ?? new Set()).add(e.recurrenceId));
         continue;
       }
       const at = out.push(e) - 1;
-      for (const k of keys) if (!byIdentity.has(k)) byIdentity.set(k, at);
+      if (e.recurrenceId) recurrences.set(at, new Set([e.recurrenceId]));
+      for (const k of keys) byIdentity.set(k, [...(byIdentity.get(k) ?? []), at]);
     }
   }
   return out;

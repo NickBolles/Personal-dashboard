@@ -70,6 +70,17 @@ describe("mergeCalendarEvents", () => {
     expect(out[0]!.alsoFrom).toHaveLength(1);
   });
 
+  it("keeps two occurrences of one series moved onto the same interval apart (different recurrence ids)", () => {
+    const a = ha({ id: "ha:cal:a", recurrenceId: "20261204T180000Z" });
+    const b = ha({ id: "ha:cal:b", recurrenceId: "20261211T180000Z" });
+    expect(mergeCalendarEvents([a, b])).toHaveLength(2);
+    // Skylight's copy (no recurrence id) folds into the first; the second occurrence stays its own row.
+    const out = mergeCalendarEvents([sky()], [a, b]);
+    expect(out.map((e) => e.id)).toEqual(["skylight:900745", "ha:cal:b"]);
+    // The same occurrence from two calendars still folds.
+    expect(mergeCalendarEvents([a], [ha({ id: "ha:other:a", recurrenceId: "20261204T180000Z" })])).toHaveLength(1);
+  });
+
   it("compares instants, not strings, and keeps all-day dates by day", () => {
     expect(mergeCalendarEvents([sky()], [ha({ startsAt: "2026-12-11T12:00:00-06:00", endsAt: "2026-12-11T13:00:00-06:00" })])).toHaveLength(1);
     const allDaySky = sky({ allDay: true, startsAt: "2026-12-11", endsAt: "2026-12-12" });
