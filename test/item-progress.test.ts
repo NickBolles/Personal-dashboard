@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { __setTestDatabase } from "@/server/db";
 import { claimInstance, createSession, resolveUser } from "@/server/auth";
 import * as store from "@/server/work/store";
+import { taskList } from "@/server/work/tasks";
 import { decidingRun, progressLabel, projectProgress, taskProgress } from "@/lib/item-progress";
 
 const T = (m: number) => `2026-12-12T10:${String(m).padStart(2, "0")}:00.000Z`;
@@ -116,5 +117,28 @@ describe("a task's plan (real SQLite)", () => {
     store.updateItem(u, task.id, { steps: [] }, cid);
     expect(store.getDetail(owner, task.id).item.steps ?? []).toEqual([]);
     expect(() => store.updateItem(u, area.id, { steps: [{ title: "One", state: "pending" }] }, cid)).toThrow();
+  });
+
+  it("puts the plan on the task's row and the tasks on the project's bar", () => {
+    const u = me();
+    const area = store.createItem(u, { kind: "area", title: "Home" }, cid);
+    const project = store.createItem(u, { kind: "project", title: "Fence", parentId: area.id }, cid);
+    const paint = store.createItem(u, { kind: "thread", title: "Paint", parentId: project.id }, cid);
+    store.createItem(u, { kind: "thread", title: "Gate", parentId: project.id }, cid);
+    store.updateItem(
+      u,
+      paint.id,
+      {
+        steps: [
+          { title: "Sand", state: "done" },
+          { title: "Coat", state: "pending" },
+        ],
+      },
+      cid,
+    );
+    const list = taskList(u, { scope: project.id, view: "all" });
+    const row = list.groups.flatMap((g) => g.rows).find((r) => r.id === paint.id);
+    expect(row?.progress).toMatchObject({ source: "plan", step: 2, total: 2, text: "Coat" });
+    expect(list.project?.progress).toMatchObject({ source: "tasks", total: 2, done: 0 });
   });
 });
