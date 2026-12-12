@@ -32,6 +32,8 @@ import { itemAgentChip } from "@/components/work/AgentChip";
 import { ItemWorkList, useItemWork, workRowId } from "@/components/work/ItemWork";
 import { TaskChat, draftFromUrl, type TaskDraft } from "@/components/work/TaskChat";
 import { TaskIdentity } from "@/components/work/TaskIdentity";
+import { TaskSteps } from "@/components/work/StepProgress";
+import { taskProgress } from "@/lib/item-progress";
 import { ProjectTasks } from "@/components/tasks/ProjectTasks";
 import { TaskHeaderActions, TaskStatePill, TaskTimelineSection } from "@/components/tasks/TaskList";
 import {
@@ -891,7 +893,7 @@ function ItemDetail({
   const wide = useWide();
   const [renaming, setRenaming] = useState<string | null>(null);
   // An add chip opens the field's own inline editor: nothing is edited in two places.
-  const [editing, setEditing] = useState<"summary" | "next" | null>(null);
+  const [editing, setEditing] = useState<"summary" | "next" | "steps" | null>(null);
   // A3: area settings and the archive confirmation open from the area header's ⋯.
   const [areaSheet, setAreaSheet] = useState<"settings" | "archive" | null>(null);
   // Conversations are Hermes/Claude chats: only offered to people who can chat (the API checks too).
@@ -1174,6 +1176,9 @@ function ItemDetail({
         !item.summary && !item.builtIn && editing !== "summary" ? (
           <AddChip key="summary" label="Summary" name="Add a summary" onClick={() => setEditing("summary")} />
         ) : null,
+        !item.steps?.length && !item.builtIn && editing !== "steps" ? (
+          <AddChip key="steps" label="Steps" name="Add steps" onClick={() => setEditing("steps")} />
+        ) : null,
         !kidCount && item.kind !== "note" ? <AddChip key="sub" label="Sub-task" name="Add sub-task" onClick={() => onAdd("thread", item)} /> : null,
         !d.links.length ? (
           <AddMenuChip
@@ -1360,6 +1365,14 @@ function ItemDetail({
           {headFields}
         </div>
         <div className="wk-panel ip-body px-3 py-3 sm:px-5 lg:px-6 lg:py-4">
+          <TaskSteps
+            steps={item.steps ?? []}
+            progress={item.steps?.length ? taskProgress(item, []) : editing === "steps" ? null : (d.progress ?? null)}
+            onChange={item.builtIn ? undefined : (steps) => inline.mutate({ steps })}
+            busy={inline.isPending}
+            adding={editing === "steps"}
+            onAddingDone={() => setEditing((e) => (e === "steps" ? null : e))}
+          />
           <TaskReportCard report={latestReport} onOpen={setOpenReport} />
           <TaskDoing taskId={item.id} />
           <TaskDecisions itemId={item.id} decisions={taskDecisions.data ?? []} />

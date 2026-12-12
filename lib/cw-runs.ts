@@ -68,25 +68,48 @@ export function runProgress(
   run: { state: string; stepsJson?: string | null; pipelineJson?: string | null; summary?: string | null },
   latest?: string | null,
 ): RunProgress {
-  const finished = run.state === "done";
-  const steps = parseSteps(run.stepsJson);
-  const items: { title: string; seg: ProgressSegment }[] = steps.length
-    ? steps.map((s) => ({
-        title: s.title,
-        seg: s.state === "done" || s.state === "skipped" ? "d" : s.state === "failed" ? "f" : s.state === "running" ? "r" : "p",
-      }))
-    : parsePipeline(run.pipelineJson).map((p) => ({
+  const items = runStepItems(run);
+  const fallback = (latest ?? run.summary ?? "").replace(/\s+/g, " ").trim();
+  const { steps: _steps, ...p } = progressOfSteps(items, run.state === "done", fallback);
+  return p;
+}
+
+/** One step (or pipeline stage) as drawn: its words and its segment state. */
+export type ProgressStep = { title: string; seg: ProgressSegment };
+
+export const segOfStep = (state: RunStepState): ProgressSegment =>
+  state === "done" || state === "skipped" ? "d" : state === "failed" ? "f" : state === "running" ? "r" : "p";
+
+/** A run's steps, else its pipeline stages (build → live). */
+export function runStepItems(run: { stepsJson?: string | null; pipelineJson?: string | null }): ProgressStep[] {
+  return stepItems(parseSteps(run.stepsJson), parsePipeline(run.pipelineJson));
+}
+
+/** Steps when there are any, else pipeline stages. */
+export function stepItems(steps: RunSteps, pipeline: Pipeline): ProgressStep[] {
+  return steps.length
+    ? steps.map((s) => ({ title: s.title, seg: segOfStep(s.state) }))
+    : pipeline.map((p) => ({
         title: p.label ?? STAGE_LABEL[p.stage],
         seg: p.state === "ok" || p.state === "skipped" ? "d" : p.state === "failed" ? "f" : p.state === "running" ? "r" : "p",
       }));
-  const fallback = (latest ?? run.summary ?? "").replace(/\s+/g, " ").trim();
-  if (!items.length) return { step: 0, total: 0, text: fallback, segments: [] };
-  if (finished) return { step: items.length, total: items.length, text: fallback || items[items.length - 1]!.title, segments: items.map(() => "d") };
+}
+
+/**
+ * Where a list of steps stands: the current step is the first running one, else the first pending or failed one,
+ * else the last; a pending current step is drawn as current. `finished` reads every step as done.
+ */
+export function progressOfSteps(items: ProgressStep[], finished: boolean, fallback = ""): RunProgress & { steps: ProgressStep[] } {
+  if (!items.length) return { step: 0, total: 0, text: fallback, segments: [], steps: [] };
+  if (finished) {
+    const steps = items.map((i) => ({ ...i, seg: "d" as const }));
+    return { step: items.length, total: items.length, text: fallback || items[items.length - 1]!.title, segments: steps.map(() => "d"), steps };
+  }
   let cur = items.findIndex((i) => i.seg === "r");
   if (cur < 0) cur = items.findIndex((i) => i.seg === "p" || i.seg === "f");
   if (cur < 0) cur = items.length - 1;
-  const segments = items.map((i, n) => (n === cur && i.seg === "p" ? "r" : i.seg));
-  return { step: cur + 1, total: items.length, text: items[cur]!.title, segments };
+  const steps = items.map((i, n) => (n === cur && i.seg === "p" ? { ...i, seg: "r" as const } : i));
+  return { step: cur + 1, total: items.length, text: items[cur]!.title, segments: steps.map((i) => i.seg), steps };
 }
 
 const STAGE_LABEL: Record<(typeof PIPELINE_STAGES)[number], string> = {

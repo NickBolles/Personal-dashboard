@@ -1071,6 +1071,11 @@ export const workItems = sqliteTable(
     assignee: text("assignee"),
     /** Decisions inbox: JSON {question, choices[], askedAt} (lib/decisions.ts) while the item needs an owner decision; null otherwise */
     decision: text("decision"),
+    /**
+     * Tasks: the task's own step plan, JSON [{title, state}] (lib/cw-runs.ts runStepsSchema, ≤20); null = none.
+     * Drawn as step progress on the task page, the project page and the phone's live card (lib/item-progress.ts).
+     */
+    stepsJson: text("steps_json"),
     /** #180: "agent:<profile>" when an agent token created it (MCP); null = the person */
     createdVia: text("created_via"),
     /** #180: "agent:<profile>" when the latest field update came from an agent token; an owner edit clears it */

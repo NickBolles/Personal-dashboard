@@ -5,7 +5,7 @@ import { getSetting, setSetting } from "@/server/settings";
 import { processSingleton } from "@/server/singleton";
 import { detectSensitivity } from "@/server/ai/rules";
 import { maskAccountNumbers } from "@/lib/ai-redact";
-import { runProgress, runRef } from "@/lib/cw-runs";
+import { parseSteps, runProgress, runRef } from "@/lib/cw-runs";
 import { taskChatHref } from "@/lib/task-threads";
 import { sendFcmToUser } from "./fcm";
 
@@ -52,9 +52,25 @@ function safe(text: string, fallback: string, n: number) {
 
 type RunRow = typeof schema.agentRuns.$inferSelect;
 
+/** The card's steps: the run's own, else the task's plan, else the run's pipeline stages. */
+function withTaskPlan<R extends { stepsJson?: string | null; pipelineJson?: string | null }>(run: R, taskSteps: string | null): R {
+  return !parseSteps(run.stepsJson).length && parseSteps(taskSteps).length ? { ...run, stepsJson: taskSteps, pipelineJson: null } : run;
+}
+
+function taskPlanOf(itemId: string): string | null {
+  return getDb().select({ s: schema.workItems.stepsJson }).from(schema.workItems).where(eq(schema.workItems.id, itemId)).get()?.s ?? null;
+}
+
 /** The data message the app understands (all values strings, as FCM requires). Exported for tests. */
-export function liveProgressData(run: RunRow, taskTitle: string | null, latest: string | null, seq: number): Record<string, string> {
-  const p = runProgress(run, latest);
+export function liveProgressData(
+  run: RunRow,
+  taskTitle: string | null,
+  latest: string | null,
+  seq: number,
+  /** the task's own step plan (work_items.steps_json), used when the run has no steps of its own */
+  taskSteps: string | null = null,
+): Record<string, string> {
+  const p = runProgress(withTaskPlan(run, taskSteps), latest);
   const ref = runRef(run.seq);
   const state = run.state === "interrupted" ? "failed" : run.state;
   const fallbackText = state === "waiting" ? "Needs you" : state === "done" ? "Done" : "Working";
@@ -95,9 +111,13 @@ async function sendNow(runId: string, p: Pending) {
   const db = getDb();
   const run = db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, runId)).get();
   if (!run || !wantsLiveCard(run)) return;
-  const item = db.select({ title: schema.workItems.title }).from(schema.workItems).where(eq(schema.workItems.id, run.itemId)).get();
+  const item = db
+    .select({ title: schema.workItems.title, stepsJson: schema.workItems.stepsJson })
+    .from(schema.workItems)
+    .where(eq(schema.workItems.id, run.itemId))
+    .get();
   p.seq = Math.max(p.seq + 1, Date.now());
-  const data = liveProgressData(run, item?.title ?? null, latestProgress(run.id), p.seq);
+  const data = liveProgressData(run, item?.title ?? null, latestProgress(run.id), p.seq, item?.stepsJson ?? null);
   p.lastKey = `${data.state}:${data.step}:${data.steps}`;
   p.lastSentAt = Date.now();
   // A card that changes state (needs you, done) goes high so it isn't held back by Doze; step ticks go normal.
@@ -116,6 +136,7 @@ export function noteRunProgress(runId: string, now = Date.now()) {
     const run = db
       .select({
         state: schema.agentRuns.state,
+        itemId: schema.agentRuns.itemId,
         stepsJson: schema.agentRuns.stepsJson,
         pipelineJson: schema.agentRuns.pipelineJson,
         summary: schema.agentRuns.summary,
@@ -127,7 +148,7 @@ export function noteRunProgress(runId: string, now = Date.now()) {
     const map = runs();
     const p = map.get(runId) ?? { lastSentAt: 0, lastKey: null, timer: null, seq: 0 };
     map.set(runId, p);
-    const pr = runProgress(run);
+    const pr = runProgress(withTaskPlan(run, taskPlanOf(run.itemId)));
     const state = run.state === "interrupted" ? "failed" : run.state;
     const key = `${state}:${pr.step}:${pr.total}`;
     const wait = key !== p.lastKey ? 0 : Math.max(0, p.lastSentAt + MIN_GAP_MS - now);
@@ -142,5 +163,21 @@ export function noteRunProgress(runId: string, now = Date.now()) {
     p.timer.unref?.();
   } catch (e) {
     console.warn("[jarvis] live progress failed", (e as Error).message.slice(0, 200));
+  }
+}
+
+/** A task's plan changed: move the live card of every open top-level run on it. Never throws. */
+export function noteItemProgress(itemId: string) {
+  try {
+    const R = schema.agentRuns;
+    const open = getDb()
+      .select({ id: R.id, state: R.state, parentRunId: R.parentRunId })
+      .from(R)
+      .where(eq(R.itemId, itemId))
+      .all()
+      .filter((r) => !r.parentRunId && (r.state === "running" || r.state === "waiting"));
+    for (const r of open) noteRunProgress(r.id);
+  } catch {
+    // best effort: the next run update sends the card anyway
   }
 }

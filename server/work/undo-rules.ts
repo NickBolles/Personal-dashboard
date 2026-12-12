@@ -73,7 +73,7 @@ export const TAG_OPS_ITEM = "tags";
 export const IMPORT_OPS_ITEM = "portfolio-import";
 
 /** Fields an "edit" op can restore. */
-export const EDIT_UNDO_FIELDS = ["title", "summary", "nextAction", "targetDate", "status", "tags", "assignee", "decision"] as const;
+export const EDIT_UNDO_FIELDS = ["title", "summary", "nextAction", "targetDate", "status", "tags", "assignee", "decision", "stepsJson"] as const;
 
 /** `seq` = SQLite rowid (insertion order) when the caller loaded it: breaks same-millisecond ties. */
 export type OpLike = { id: string; createdAt: string; undoneAt: string | null; seq?: number };

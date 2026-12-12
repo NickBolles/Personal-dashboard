@@ -69,6 +69,9 @@ import { planPlacement } from "./tree-rules";
 import { assigneeChangeText, normaliseTags, parseTags, serialiseTags, tagsChangeText, validateAssignee } from "@/lib/item-tags";
 import { ensureTags, knownAgents, knownPeople, undoTagRename, type TagRenamePayload } from "./tags";
 import { undoPortfolioImport, type PortfolioImportPayload } from "./portfolio-undo";
+import { parsePipeline, parseSteps, runRef, type RunSteps } from "@/lib/cw-runs";
+import { taskProgress, type ItemProgress } from "@/lib/item-progress";
+import { noteItemProgress } from "@/server/notifications/live-progress";
 import { EDIT_UNDO_FIELDS, isUntouched, latestOp, TAG_OPS_ITEM, UNDO_LABELS, undoCheck, undoWindowFor, type UndoKind } from "./undo-rules";
 import { AUTO_SETTLE_UNDO_MS, settleDecision, settleSignals } from "./settle-rules";
 import { boundedAll } from "@/server/http/fetch";
@@ -100,6 +103,13 @@ function lifecycle<T>(fn: () => T): T {
   }
 }
 
+/** The work-event line for a new step plan: "Steps: 3 of 7 done" or "Cleared the steps". */
+export function stepsChangeText(steps: RunSteps): string {
+  if (!steps.length) return "Cleared the steps";
+  const done = steps.filter((s) => s.state === "done" || s.state === "skipped").length;
+  return `Steps: ${done} of ${steps.length} done`;
+}
+
 export function toItem(r: ItemRow): WorkItem {
   return {
     id: r.id,
@@ -124,6 +134,7 @@ export function toItem(r: ItemRow): WorkItem {
     tags: parseTags(r.tags),
     assignee: r.assignee ?? null,
     decision: parseDecision(r.decision),
+    steps: parseSteps(r.stepsJson),
     createdVia: r.createdVia ?? null,
     updatedVia: r.updatedVia ?? null,
     createdAt: r.createdAt,
@@ -352,6 +363,34 @@ function validationDefaultFor(row: ItemRow, byId: Map<string, ItemRow>): WorkDet
   };
 }
 
+/** A task's step progress: its own plan, else the run that decides it. Projects show theirs from their tasks. */
+function progressOfItem(row: ItemRow, db: Db): ItemProgress | null {
+  if (row.kind === "area" || row.kind === "conversation") return null;
+  const runs = row.stepsJson
+    ? []
+    : db
+        .select({
+          seq: schema.agentRuns.seq,
+          state: schema.agentRuns.state,
+          parentRunId: schema.agentRuns.parentRunId,
+          updatedAt: schema.agentRuns.updatedAt,
+          stepsJson: schema.agentRuns.stepsJson,
+          pipelineJson: schema.agentRuns.pipelineJson,
+        })
+        .from(schema.agentRuns)
+        .where(eq(schema.agentRuns.itemId, row.id))
+        .all()
+        .map((r) => ({
+          ref: runRef(r.seq),
+          state: r.state,
+          parentRunId: r.parentRunId,
+          updatedAt: r.updatedAt,
+          steps: parseSteps(r.stepsJson),
+          pipeline: parsePipeline(r.pipelineJson),
+        }));
+  return taskProgress({ status: row.status, steps: parseSteps(row.stepsJson) }, runs);
+}
+
 export function getDetail(userId: string, id: string): WorkDetail {
   const db = getDb();
   const row = ownedItem(userId, id, db);
@@ -392,6 +431,7 @@ export function getDetail(userId: string, id: string): WorkDetail {
       return a ? { id: a.id, title: a.title, builtIn: !!a.systemKey, settings: parseAreaSettings(a.settings) } : null;
     })(),
     githubRefresh: githubRefreshEnabled(),
+    progress: progressOfItem(row, db),
     ...dependencyRefs(userId, id, db, byId),
   };
 }
@@ -527,8 +567,9 @@ export function updateItem(
   /** server-built decision action and risk flags (never from a request body) */
   internal?: { decisionAction?: DecisionAction; decisionRisk?: RiskFlag[] },
 ): WorkItem {
-  const { status, reason, settings, tags: rawTags, assignee: rawAssignee, decision: rawDecision, ...rest } = body;
-  const fields: typeof rest & { tags?: string; assignee?: string | null; decision?: string | null } = { ...rest };
+  const { status, reason, settings, tags: rawTags, assignee: rawAssignee, decision: rawDecision, steps: rawSteps, ...rest } = body;
+  const fields: typeof rest & { tags?: string; assignee?: string | null; decision?: string | null; stepsJson?: string | null } = { ...rest };
+  if (rawSteps !== undefined) fields.stepsJson = rawSteps.length ? JSON.stringify(rawSteps) : null;
   if (rawDecision !== undefined)
     fields.decision = rawDecision === null ? null : serialiseDecision({ ...rawDecision, action: internal?.decisionAction }, nowIso());
   if (rawTags !== undefined) {
@@ -559,6 +600,11 @@ export function updateItem(
       const next = parseTags(fields.tags);
       ensureTags(tx, user.id, next);
       event(tx, id, user.id, { kind: "edit", reason: tagsChangeText(parseTags(row.tags), next) });
+    }
+    if (fields.stepsJson !== undefined && (fields.stepsJson ?? null) !== (row.stepsJson ?? null)) {
+      if (row.kind === "area" || row.kind === "conversation")
+        throw new HttpError(400, "steps_kind", "Steps belong to a task or project, not an area or a conversation");
+      event(tx, id, user.id, { kind: "edit", reason: stepsChangeText(parseSteps(fields.stepsJson)) });
     }
     if (row.systemKey && (fields.archived || (fields.kind && fields.kind !== "area"))) throw new HttpError(409, "built_in", "Miscellaneous is built in");
     if (fields.validationDefault !== undefined && row.parentId !== null)
@@ -616,7 +662,9 @@ export function updateItem(
         prev[f] = (row as Record<string, unknown>)[f];
         next[f] = after[f];
       }
-      const text = Object.keys(next).filter((f) => f !== "status" && f !== "targetDate" && f !== "tags" && f !== "assignee" && f !== "decision");
+      const text = Object.keys(next).filter(
+        (f) => f !== "status" && f !== "targetDate" && f !== "tags" && f !== "assignee" && f !== "decision" && f !== "stepsJson",
+      );
       if (text.length) event(tx, id, user.id, { kind: "edit", reason: `Edited ${text.map((f) => (f === "nextAction" ? "next action" : f)).join(", ")}` });
       // A status edit also moves the lifecycle fields (planTransition); keep them so undo restores
       // the settlement reason/kind and completedAt, not just the status.
@@ -643,6 +691,7 @@ export function updateItem(
     });
   else if (fields.archived !== undefined)
     audit({ actor: user.id, action: fields.archived ? "work.archive" : "work.unarchive", source: "work", sourceRecord: id, result: "ok", correlationId });
+  if (rawSteps !== undefined) noteItemProgress(id);
   if (settings !== undefined)
     audit({
       actor: user.id,

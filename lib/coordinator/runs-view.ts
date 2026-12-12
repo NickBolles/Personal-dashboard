@@ -1,6 +1,6 @@
 import type { AgentRunState } from "@/lib/agent-runs";
 import { AGEING_MS, sortByUrgency, type Decision } from "@/lib/cw-decisions";
-import type { LookSurface, Pipeline, RunEvent, RunLock } from "@/lib/cw-runs";
+import type { LookSurface, Pipeline, RunEvent, RunLock, RunSteps } from "@/lib/cw-runs";
 
 /** Client mirror of runTree's wire row; never import its server implementation. */
 export type CoordinatorRunRow = {
@@ -18,6 +18,8 @@ export type CoordinatorRunRow = {
   parentRunId: string | null;
   parentRef: string | null;
   pipeline: Pipeline;
+  /** the run's step plan (live progress); absent on older servers */
+  steps?: RunSteps;
   lock: RunLock | null;
   interruptedAt: string | null;
   startedAt: string;

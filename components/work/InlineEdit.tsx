@@ -6,9 +6,10 @@ import { api } from "@/lib/client/api";
 import { cx, useToast } from "@/components/ui";
 import { INLINE_LABELS, validateInline, type InlineField } from "@/lib/inline-edit";
 import type { WorkStatus } from "@/lib/work";
+import type { RunSteps } from "@/lib/cw-runs";
 import type { UndoOp } from "./UndoBar";
 
-type Patch = Partial<Record<InlineField, string | null>> & { tags?: string[]; assignee?: string | null };
+type Patch = Partial<Record<InlineField, string | null>> & { tags?: string[]; assignee?: string | null; steps?: RunSteps };
 
 /** Rows without their own undo plumbing announce the server's edit op on window; the Areas view shows it. */
 export const INLINE_OP_EVENT = "jarvis:inline-op";

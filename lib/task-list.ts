@@ -14,6 +14,7 @@ import type { CoordinatorRunRow } from "@/lib/coordinator/runs-view";
 import type { Decision } from "@/lib/cw-decisions";
 import { momentOfPayload, type AgentMoment, type RunEvent } from "@/lib/cw-runs";
 import { rowChoices, viewOfDecision, type DecisionView } from "@/lib/decision-view";
+import { projectProgress, taskProgress, type ItemProgress } from "@/lib/item-progress";
 import { primarySessionOf } from "@/lib/task-chat";
 import { isInFlight, taskState, TASK_RANK, type TaskRunFact, type TaskStatus } from "@/lib/task-state";
 import { isClosed, type WorkItem } from "@/lib/work";
@@ -58,6 +59,8 @@ export type TaskRow = TaskStatus & {
   can: { steer: boolean; stop: boolean; retry: boolean; checkIn: boolean };
   /** Projects: what is inside. */
   rollup?: TaskRollup;
+  /** Tasks: step progress from its plan, else its deciding run (lib/item-progress.ts), when it has steps. */
+  progress?: ItemProgress;
   /** Projects in the All view: the rows inside, two levels at most. */
   children?: TaskRow[];
   /** Rows inside that this list does not carry (deeper levels): open the project to see them. */
@@ -90,6 +93,8 @@ export type TaskListResponse = {
   /** One project's page (`scope` is a project): what is inside it by state, who is working in it, what happened last. */
   project?: {
     rollup: TaskRollup;
+    /** Its tasks as steps, done first (lib/item-progress.ts projectProgress); null while it has none. */
+    progress: ItemProgress | null;
     /** Every task being worked on anywhere inside the project. */
     atWork: { id: string; title: string; who: string | null; since: string | null }[];
     /** The newest things that happened on any task inside it. */
@@ -305,6 +310,11 @@ export function buildTaskList(src: TaskSource, opts: { scope: string; view: Task
       pr: pr ? { label: /^\d+$/.test(pr.ref) ? `PR ${pr.ref}` : pr.ref.replace(/^.*#(\d+)$/, "PR $1"), url: pr.url, state: pr.state, checks: pr.checks } : null,
       chat,
       sessions: open.filter((r) => !r.parentRunId).length,
+      ...(() => {
+        if (item.kind === "project" || children.length) return {};
+        const progress = taskProgress(item, runs);
+        return progress ? { progress } : {};
+      })(),
       can: {
         steer: status.state === "working" || status.state === "stalled" || (status.state === "needs" && !asks.length),
         stop: open.length > 0 || (status.state === "working" && !!chat),
@@ -329,6 +339,17 @@ export function buildTaskList(src: TaskSource, opts: { scope: string; view: Task
       stack.push(...(kids.get(i.id) ?? []));
     }
     return out;
+  };
+  const isLeaf = (i: WorkItem) => !(i.kind === "project" || i.kind === "area" || (kids.get(i.id) ?? []).length);
+  const SEG_RANK = { d: 0, f: 1, r: 2, p: 3 } as const;
+  const progressOfProject = (id: string): ItemProgress | null => {
+    const tasks = descendants(id)
+      .filter(isLeaf)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((i) => ({ title: i.title, state: rowOf(i).state }));
+    const p = projectProgress(tasks);
+    // Done first, then failed and current, then to do: the bar fills from the left.
+    return p ? { ...p, steps: [...p.steps].sort((a, b) => SEG_RANK[a.seg] - SEG_RANK[b.seg]) } : null;
   };
   const rollupOf = (id: string): TaskRollup => {
     const r = emptyRollup();
@@ -420,6 +441,7 @@ export function buildTaskList(src: TaskSource, opts: { scope: string; view: Task
   const project: TaskListResponse["project"] = inProject
     ? {
         rollup: rollupOf(scopeItem.id),
+        progress: progressOfProject(scopeItem.id),
         atWork: open
           .filter((r) => r.state === "working" && !r.project)
           .sort(recent)

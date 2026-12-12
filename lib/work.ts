@@ -4,6 +4,8 @@
  */
 import { z } from "zod";
 import type { CaptureTriageView } from "@/lib/capture-triage";
+import { runStepsSchema, type RunSteps } from "@/lib/cw-runs";
+import type { ItemProgress } from "@/lib/item-progress";
 import type { MapGraph } from "./work-map";
 import { decisionInputSchema, type ItemDecision } from "./decisions";
 import { TAG_COLORS, type TagColor } from "./item-tags";
@@ -233,6 +235,8 @@ export type WorkItem = {
   assignee: string | null;
   /** set while the item needs an owner decision (Decisions inbox, lib/decisions.ts) */
   decision: ItemDecision | null;
+  /** tasks: the task's own step plan (lib/item-progress.ts); [] = none */
+  steps?: RunSteps;
   /** #180: "agent:<profile>" when an agent token created it / made the latest update (null = the person) */
   createdVia?: string | null;
   updatedVia?: string | null;
@@ -490,6 +494,8 @@ export type WorkDetail = {
   /** the item's area settings (its own for an area) */
   area: { id: string; title: string; builtIn: boolean; settings: AreaSettings } | null;
   githubRefresh: boolean;
+  /** tasks: step progress from the task's plan, else its deciding run (lib/item-progress.ts); null = none */
+  progress?: ItemProgress | null;
   /** what this item waits on, and what waits on it */
   blockedBy: DependencyRef[];
   blocking: DependencyRef[];
@@ -616,6 +622,8 @@ export const updateItemSchema = z
     assignee: z.string().max(120).nullable().optional(),
     /** flag the item as needing an owner decision (question + optional one-tap choices); null clears it */
     decision: decisionInputSchema.nullable().optional(),
+    /** tasks: replaces the task's step plan (≤20 steps of {title, state}); [] clears it */
+    steps: runStepsSchema.optional(),
   })
   .strict();
 
