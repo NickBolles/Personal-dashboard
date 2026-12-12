@@ -6,6 +6,7 @@ import { listDevices } from "@/integrations/home-assistant/devices";
 import { listPeople } from "@/server/people";
 import type { CurrentUser } from "@/server/auth";
 import type { NextAction } from "@/lib/contracts";
+import { mergeCalendarEvents } from "@/lib/calendar-merge";
 import { matchScore, type SearchResponse, type SearchResult } from "@/lib/search";
 import { MODULES, ROLE_LABELS } from "@/lib/modules";
 import { listAccounts as financeAccounts } from "@/server/finance/accounts";
@@ -102,25 +103,24 @@ const providers: SearchProvider[] = [
     label: "Calendar",
     visible: (u) => can(u, "skylight.view") || can(u, "home_assistant.calendar"),
     search: (q, user) =>
-      (["skylight", "home_assistant"] as const)
-        .filter((s) => sourceVisible(user, s))
-        .flatMap((s) => scopeResult(user, cachedSource(s))?.data?.events ?? [])
-        .map((e) => ({
-          id: `event:${e.source}:${e.id}`,
-          kind: "event" as const,
-          module: e.source,
-          title: e.title,
-          subtitle: [
-            e.allDay
-              ? e.startsAt
-              : new Date(e.startsAt).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
-            e.location,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          href: e.source === "skylight" ? "/skylight" : "/home-control",
-          _s: matchScore(q, e.title, e.location, e.calendar),
-        })),
+      mergeCalendarEvents(
+        ...(["skylight", "home_assistant"] as const).filter((s) => sourceVisible(user, s)).map((s) => scopeResult(user, cachedSource(s))?.data?.events),
+      ).map((e) => ({
+        id: `event:${e.source}:${e.id}`,
+        kind: "event" as const,
+        module: e.source,
+        title: e.title,
+        subtitle: [
+          e.allDay
+            ? e.startsAt
+            : new Date(e.startsAt).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
+          e.location,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        href: e.source === "skylight" ? "/skylight" : "/home-control",
+        _s: matchScore(q, e.title, e.location, e.calendar),
+      })),
   },
   {
     id: "conversations",

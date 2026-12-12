@@ -76,6 +76,20 @@ function stub() {
               calendar_id: "work@example.com",
               source_calendar_id: 42,
               calendar_account_id: 7,
+              source: "google",
+              uid: "65i30abcdef",
+            },
+          },
+          {
+            id: "e2",
+            type: "calendar_event",
+            attributes: {
+              summary: "Made on the frame",
+              starts_at: "2026-11-06T15:00:00-06:00",
+              ends_at: "2026-11-06T16:00:00-06:00",
+              all_day: false,
+              source: "skylight",
+              uid: "from-app-123",
             },
           },
         ],
@@ -199,6 +213,14 @@ describe("Skylight full read (direct)", () => {
       endsAt: "2026-11-05T22:00:00.000Z",
       skylight: { eventId: "e1", description: "Bring forms", editable: true, calendarId: "work@example.com", sourceCalendarId: "42", calendarAccountId: "7" },
     });
+  });
+
+  it("keeps a synced event's provider uid for dedupe, never a Skylight-made one", async () => {
+    const data = await fetchNow();
+    const [synced, own] = [data.events!.find((e) => e.id === "skylight:e1")!, data.events!.find((e) => e.id === "skylight:e2")!];
+    expect(synced).toMatchObject({ externalUid: "65i30abcdef", skylight: { uid: "65i30abcdef", provider: "google" } });
+    expect(own.externalUid).toBeUndefined();
+    expect(own.skylight).toMatchObject({ uid: "from-app-123", provider: "skylight" });
   });
 
   it("a failed chores read fails the sync instead of reporting 0 chores (after retries)", async () => {

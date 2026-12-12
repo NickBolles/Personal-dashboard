@@ -163,6 +163,19 @@ export type CalendarEvent = {
   href?: string;
   /** Skylight events: the upstream id + fields an edit form needs (Phase 0 calendar write). */
   skylight?: SkylightEventRef;
+  /**
+   * The calendar provider's own id for this event, when the source passes it on: Home Assistant's `uid`
+   * (Google iCalUID, `…@google.com`) or the `uid` Skylight copies from a synced Google/CalDAV calendar.
+   * Only used to recognise the same event arriving from two sources (lib/calendar-merge.ts).
+   */
+  externalUid?: string;
+  /** Home Assistant `recurrence_id` of a recurring occurrence. */
+  recurrenceId?: string;
+  /**
+   * Other sources that supplied this very event (same provider uid and the same interval) and were folded
+   * into this row, so where it came from is never lost.
+   */
+  alsoFrom?: { source: ActionSource; id: string; calendar?: string; externalUid?: string }[];
 };
 
 /** Skylight write targets (Phase 0, integrations/skylight/write.ts). */
@@ -198,6 +211,9 @@ export type SkylightEventRef = {
   calendarId?: string;
   sourceCalendarId?: string;
   calendarAccountId?: string;
+  /** Upstream `uid` (for a synced calendar, the provider's event id) and `source` (`google`, `caldav`, `skylight`). */
+  uid?: string;
+  provider?: string;
 };
 
 export type HouseholdGlance = {

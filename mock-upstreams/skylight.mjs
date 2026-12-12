@@ -168,6 +168,9 @@ export function createSkylight({ refreshToken }) {
         calendar_id: familyCalendar,
         calendar_account_id: 1344358,
         source_calendar_id: 4005307,
+        // Synced Google events carry Google's own event id (live-verified in chrischall/skylight-mcp).
+        source: "google",
+        uid: `mock${id.replace(/\W/g, "")}`,
         editable: true,
       },
     });
@@ -381,5 +384,29 @@ export function createSkylight({ refreshToken }) {
     state.chores.set(c.id, { status: "pending", start_time: null, ...c });
     return true;
   }
-  return { handle, reset: seed, state, addChore, writeTimes };
+  /** Test control: a synced Google event on the family calendar ({id, summary, starts_at, ends_at, uid}). Cleared by reset. */
+  function addEvent(e) {
+    if (!e || typeof e.id !== "string" || typeof e.starts_at !== "string" || typeof e.ends_at !== "string") return false;
+    state.events.set(e.id, {
+      id: e.id,
+      type: "calendar_event",
+      attributes: {
+        summary: e.summary ?? "(untitled)",
+        description: null,
+        location: null,
+        starts_at: e.starts_at,
+        ends_at: e.ends_at,
+        all_day: false,
+        timezone: FRAME_TZ,
+        calendar_id: familyCalendar,
+        calendar_account_id: 1344358,
+        source_calendar_id: 4005307,
+        source: e.source ?? "google",
+        uid: e.uid ?? null,
+        editable: true,
+      },
+    });
+    return true;
+  }
+  return { handle, reset: seed, state, addChore, addEvent, writeTimes };
 }

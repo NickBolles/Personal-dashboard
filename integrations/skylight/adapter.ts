@@ -515,6 +515,11 @@ async function fetchDirect(ctx: AdapterContext): Promise<SourceData> {
       if (!startsAt) return null;
       const allDay = Boolean(a.all_day);
       const endsAt = a.ends_at ? (allDay ? String(a.ends_at).slice(0, 10) : new Date(String(a.ends_at)).toISOString()) : undefined;
+      // Synced calendars carry the provider's own event id (`uid`, with `source: "google"`/`"caldav"`); events made in
+      // Skylight itself carry a `from-app-…` uid that no other source can have, so only external ones are kept for dedupe.
+      const uid = typeof a.uid === "string" && a.uid.trim() ? a.uid.trim() : undefined;
+      const provider = typeof a.source === "string" && a.source ? a.source : undefined;
+      const externalUid = uid && provider !== "skylight" && !uid.startsWith("from-app-") ? uid : undefined;
       return {
         id: `skylight:${e.id}`,
         title: String(a.summary ?? "(untitled)"),
@@ -524,6 +529,7 @@ async function fetchDirect(ctx: AdapterContext): Promise<SourceData> {
         location: a.location ? String(a.location) : undefined,
         source: "skylight" as const,
         href: "https://app.ourskylight.com/",
+        ...(externalUid ? { externalUid } : {}),
         skylight: {
           eventId: e.id,
           description: a.description ? String(a.description) : undefined,
@@ -531,6 +537,8 @@ async function fetchDirect(ctx: AdapterContext): Promise<SourceData> {
           calendarId: a.calendar_id ? String(a.calendar_id) : undefined,
           sourceCalendarId: a.source_calendar_id != null ? String(a.source_calendar_id) : undefined,
           calendarAccountId: a.calendar_account_id != null ? String(a.calendar_account_id) : undefined,
+          ...(uid ? { uid } : {}),
+          ...(provider ? { provider } : {}),
         },
       };
     })

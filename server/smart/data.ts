@@ -18,6 +18,7 @@ import { METRICS, PR_REF, type MetricId } from "@/lib/jarvis-ui/catalog";
 import { weekDays } from "@/lib/jarvis-ui/intents";
 import type { HydratedRef } from "@/lib/jarvis-ui/types";
 import type { CalendarEvent, NextAction } from "@/lib/contracts";
+import { mergeCalendarEvents } from "@/lib/calendar-merge";
 import type { WorkItem } from "@/lib/work";
 import { itemExcluded, getSmartSettings } from "./store";
 
@@ -142,9 +143,9 @@ export function usesSkylightCalendar() {
   return r.enabled && r.config.mode === "direct" && r.config.writes !== "false";
 }
 
-/** Household calendar events this person may see, from the cached Skylight + Home Assistant snapshots. */
+/** Household calendar events this person may see, from the cached Skylight + Home Assistant snapshots (one row per event). */
 export function visibleEvents(user: CurrentUser, now = new Date()): CalendarEvent[] {
-  return (["skylight", "home_assistant"] as const).flatMap((s) => scopeResult(user, cachedSource(s, now))?.data?.events ?? []);
+  return mergeCalendarEvents(...(["skylight", "home_assistant"] as const).map((s) => scopeResult(user, cachedSource(s, now))?.data?.events));
 }
 
 export function calendarWeek(user: CurrentUser, ref: string, now = new Date()): Out {
