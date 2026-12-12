@@ -35,5 +35,7 @@ createServer((req, res) => {
     return res.end(JSON.stringify({ error: "Not found", code: "not_found" }));
   }
   res.writeHead(200, { "content-type": "text/html" });
-  res.end(`<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>Atlas smoke</title></head><body><h1 id="ok">Atlas smoke page ${path}</h1></body></html>`);
+  res.end(
+    `<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>Atlas smoke</title></head><body><h1 id="ok">Atlas smoke page ${path}</h1></body></html>`,
+  );
 }).listen(port, "0.0.0.0", () => console.log(`fake Atlas on :${port}`));
