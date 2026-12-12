@@ -58,6 +58,16 @@
         </activity>
 
         <!--
+          androidbrowserhelper's "Site settings" screen. LauncherActivity enables it and adds its
+          long-press shortcut on every launch; undeclared, that call threw and crashed the app.
+        -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:exported="false">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="${jarvisDefaultUrl}" />
+        </activity>
+
+        <!--
           Classic native screens, kept for one release behind the hidden "Classic app" shortcut
           (long-press the icon) as a fallback. Also handles pairing links and shared text.
           Own task so it never stacks on the web app.
@@ -93,6 +103,8 @@
             </intent-filter>
         </activity>
 
+        <!-- FirebaseMessaging.register() / onRegistered (installation-ID registration) are off without this. -->
+        <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
         <service android:name=".push.AtlasMessagingService" android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

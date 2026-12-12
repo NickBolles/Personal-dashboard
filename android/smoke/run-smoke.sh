@@ -8,6 +8,7 @@ APK=$1; OUT=$2; MAPPING=${3:-}
 PKG=com.nickbolles.jarvis
 LAUNCHER=$PKG/.web.TwaLauncherActivity
 mkdir -p "$OUT"
+FAILURES=()
 
 step() {
   local name=$1
@@ -16,6 +17,10 @@ step() {
   adb shell dumpsys activity activities | grep -E "Hist #|ResumedActivity" | head -20 || true
   echo "app process: $(adb shell pidof $PKG || echo 'not running')"
   echo "::endgroup::"
+  if [ -n "${2:-}" ]; then
+    focus=$(adb shell dumpsys window | grep -m1 mCurrentFocus)
+    echo "$focus" | grep -q "$2" || FAILURES+=("$name: expected $2 in front, got: $focus")
+  fi
   adb exec-out screencap -p > "$OUT/$(echo "$name" | tr ' ,()' '____').png" || true
 }
 
@@ -24,24 +29,26 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $LAUNCHER
-sleep 10; step "1 first launch, unpaired"
+sleep 10; step "1 first launch, unpaired" com.nickbolles.jarvis/com.nickbolles.jarvis.MainActivity
 
 # What the pairing screen does after a scan, with the first-run hand-off flag MainActivity got from the launcher.
 adb shell am force-stop $PKG; sleep 1
 adb shell "am start -n $PKG/.MainActivity -a android.intent.action.VIEW -d 'jarvis://pair?server=http://10.0.2.2:8787&code=123456' --ez com.nickbolles.jarvis.extra.SETUP true"
-sleep 30; step "2 after pairing and hand-off"
+sleep 30; step "2 after pairing and hand-off" com.android.chrome
 
 adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $LAUNCHER
-sleep 15; step "3 open again from the icon"
+sleep 15; step "3 open again from the icon" com.android.chrome
 
 adb shell am force-stop $PKG; sleep 1
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $LAUNCHER
-sleep 20; step "4 cold start, paired"
+sleep 20; step "4 cold start, paired" com.android.chrome
 
 adb logcat -d -v threadtime > "$OUT/logcat.txt"
 grep -E "AndroidRuntime|$PKG|androidbrowserhelper|TwaLauncher|LauncherActivity|AtlasPush|chromium|cr_" "$OUT/logcat.txt" | grep -vE "GoogleApiManager|Finsky" | tail -300 > "$OUT/logcat-app.txt"
 echo "::group::app log"; cat "$OUT/logcat-app.txt"; echo "::endgroup::"
+
+if grep -q "API disabled" "$OUT/logcat.txt"; then FAILURES+=("Push registration: Firebase refused the call (API disabled)"); fi
 
 crash=""
 if grep -q "Process: $PKG" "$OUT/logcat.txt"; then crash=$(grep " AndroidRuntime" "$OUT/logcat.txt" | sed -E 's/^.* AndroidRuntime: //'); fi
@@ -57,3 +64,8 @@ if [ -n "$crash" ]; then
   exit 1
 fi
 echo "No crash of $PKG."
+if [ ${#FAILURES[@]} -gt 0 ]; then
+  for f in "${FAILURES[@]}"; do echo "::error::$f"; done
+  exit 1
+fi
+echo "Smoke test passed."

@@ -99,6 +99,7 @@ How it's tested:
 - **Screenshots** (Roborazzi, like the Playwright visual tests): every screen in light and dark, 200% text on a small phone, and all four widgets rendered through RemoteViews. They use the recorded server responses and a pinned clock.
 - **Interaction**: Compose UI tests for card actions, confirm-before-control, chat attach chips and pairing input.
 - **Network**: SSE parsing of a recorded run stream, reconnect with `Last-Event-ID`, never inferring completion from a closed stream, error mapping.
+- **Emulator smoke** (`.github/workflows/android-smoke.yml`, `android/smoke/`): the release (minified) APK on Android 15 and 16 emulators with Chrome. It opens the app from the icon, pairs through a QR link against a fake Atlas that serves the contract fixtures, checks the hand-off to the web app in Chrome, reopens warm and cold, and fails on any app crash (stack trace retraced in the log) or a refused push registration. Robolectric tests never launch Chrome or run the minified build, so this is where launcher crashes show up.
 - **Live**: `scripts/android-live-check.sh` pairs, asks about Skylight + Home, streams a run, completes a todo, closes the garage with readback, handles an alert, signs out.
 
 CI (`.github/workflows/android.yml`) runs all but the live check on every change under `android/` or `contracts/api/`, uploads screenshot diffs when one changes, and builds the signed APK. Run it manually with **record screenshots** to commit new baselines.
