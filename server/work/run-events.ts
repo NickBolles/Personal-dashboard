@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema, type DB } from "@/server/db";
 import { pushRunTransition } from "./cw-push";
+import { noteRunProgress } from "@/server/notifications/live-progress";
 import { newId } from "@/server/crypto";
 import type { CurrentUser } from "@/server/auth";
 import { HttpError } from "@/server/http/errors";
@@ -15,7 +16,9 @@ import {
   parsePipeline,
   parseRunRef,
   runRef,
+  runStepsSchema,
   type LookSurface,
+  type RunSteps,
   type RunEvent,
   type RunEventType,
 } from "@/lib/cw-runs";
@@ -274,4 +277,15 @@ export function recordRunTransition(db: RunDb, run: typeof T.$inferSelect, state
   if (type) recordRunEvent(db, { userId: run.userId, runId: run.id, type, summary: (summary ?? run.summary ?? run.title).slice(0, 300), via });
   // CW-5: a failed run or an ended session (interrupted) interrupts the owner; done/resumed never push.
   if (state === "failed" || state === "interrupted") pushRunTransition(run, state);
+  // The phone's live card follows every transition (sent after this transaction, on the next tick).
+  noteRunProgress(run.id);
+}
+
+/** Replace a run's plan (lib/cw-runs.ts runStepsSchema) and refresh the phone's live card. */
+export function setRunSteps(runId: string, steps: RunSteps, db: RunDb = getDb()) {
+  db.update(T)
+    .set({ stepsJson: JSON.stringify(runStepsSchema.parse(steps)), updatedAt: new Date().toISOString() })
+    .where(eq(T.id, runId))
+    .run();
+  noteRunProgress(runId);
 }

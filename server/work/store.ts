@@ -1,4 +1,5 @@
 import "server-only";
+import { noteRunProgress } from "@/server/notifications/live-progress";
 import { and, asc, desc, eq, getTableColumns, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { newId } from "@/server/crypto";
@@ -991,6 +992,8 @@ export function undoOp(user: CurrentUser, opId: string, correlationId: string, n
             and(eq(schema.agentRuns.id, p.runId), eq(schema.agentRuns.userId, user.id), inArray(schema.agentRuns.state, ["running", "waiting", "interrupted"])),
           )
           .run();
+      // The phone's live card for it closes (read and sent after this transaction).
+      if (p.runId) noteRunProgress(p.runId);
       const back: Partial<typeof T.$inferInsert> = {};
       // A hand-off: the assignee and the chat go back, unless they were changed again since.
       if (kind === "task_handoff" && row.assignee === `agent:${p.toProfile}`) back.assignee = p.prevAssignee ?? null;

@@ -27,6 +27,77 @@ export const pipelineSchema = z
   .max(PIPELINE_STAGES.length);
 export type Pipeline = z.infer<typeof pipelineSchema>;
 
+/**
+ * A run's plan as the agent sees it (live progress on the phone, docs/android.md "Live task progress"):
+ * up to 20 short steps, each pending | running | done | skipped | failed. The current step is the first
+ * running one, else the first pending one. Set with jarvis_run_start / jarvis_run_update `steps`, or
+ * `payload.steps` on a progress event.
+ */
+export const RUN_STEP_STATES = ["pending", "running", "done", "skipped", "failed"] as const;
+export type RunStepState = (typeof RUN_STEP_STATES)[number];
+export const RUN_STEPS_MAX = 20;
+export const runStepsSchema = z.array(z.object({ title: z.string().trim().min(1).max(120), state: z.enum(RUN_STEP_STATES) }).strict()).max(RUN_STEPS_MAX);
+export type RunSteps = z.infer<typeof runStepsSchema>;
+
+export function parseSteps(raw: string | null | undefined): RunSteps {
+  if (!raw) return [];
+  try {
+    const r = runStepsSchema.safeParse(JSON.parse(raw));
+    return r.success ? r.data : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Segment states the phone draws, one per step (or pipeline stage): d = done/skipped, r = current, p = pending, f = failed. */
+export type ProgressSegment = "d" | "r" | "p" | "f";
+export type RunProgress = {
+  /** 1-based current step; 0 with `total` 0 = no plan (the phone shows a moving bar) */
+  step: number;
+  total: number;
+  /** the current step's words, else the latest progress line */
+  text: string;
+  segments: ProgressSegment[];
+};
+
+/**
+ * Where a run stands, for the live card: its own steps, else its pipeline stages (build → live), else no
+ * plan and the latest progress line. A finished run reads as every step done.
+ */
+export function runProgress(
+  run: { state: string; stepsJson?: string | null; pipelineJson?: string | null; summary?: string | null },
+  latest?: string | null,
+): RunProgress {
+  const finished = run.state === "done";
+  const steps = parseSteps(run.stepsJson);
+  const items: { title: string; seg: ProgressSegment }[] = steps.length
+    ? steps.map((s) => ({
+        title: s.title,
+        seg: s.state === "done" || s.state === "skipped" ? "d" : s.state === "failed" ? "f" : s.state === "running" ? "r" : "p",
+      }))
+    : parsePipeline(run.pipelineJson).map((p) => ({
+        title: p.label ?? STAGE_LABEL[p.stage],
+        seg: p.state === "ok" || p.state === "skipped" ? "d" : p.state === "failed" ? "f" : p.state === "running" ? "r" : "p",
+      }));
+  const fallback = (latest ?? run.summary ?? "").replace(/\s+/g, " ").trim();
+  if (!items.length) return { step: 0, total: 0, text: fallback, segments: [] };
+  if (finished) return { step: items.length, total: items.length, text: fallback || items[items.length - 1]!.title, segments: items.map(() => "d") };
+  let cur = items.findIndex((i) => i.seg === "r");
+  if (cur < 0) cur = items.findIndex((i) => i.seg === "p" || i.seg === "f");
+  if (cur < 0) cur = items.length - 1;
+  const segments = items.map((i, n) => (n === cur && i.seg === "p" ? "r" : i.seg));
+  return { step: cur + 1, total: items.length, text: items[cur]!.title, segments };
+}
+
+const STAGE_LABEL: Record<(typeof PIPELINE_STAGES)[number], string> = {
+  build: "Build",
+  ci: "Checks",
+  review: "Review",
+  merge: "Merge",
+  deploy: "Deploy",
+  live: "Live",
+};
+
 export const lockSchema = z
   .object({
     name: z.string().trim().min(1).max(80),

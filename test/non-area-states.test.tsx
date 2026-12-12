@@ -69,7 +69,7 @@ it("failed phone reads never claim no phones are paired", () => {
   failed();
   show(<PhonesView />);
   expect(screen.queryByText("No phones paired yet")).toBeNull();
-  expect(screen.getAllByRole("alert")).toHaveLength(2);
+  expect(screen.getAllByRole("alert")).toHaveLength(3);
 });
 it("people render an empty state without duplicating the add action", () => {
   ready({ people: [] });

@@ -1,4 +1,5 @@
 import "server-only";
+import { noteRunProgress } from "@/server/notifications/live-progress";
 import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { newId } from "@/server/crypto";
@@ -72,6 +73,7 @@ export function registerAgentRun(
     { behavior: "immediate" },
   );
   if ("existing" in result) return result;
+  noteRunProgress(result.runId);
   audit({
     actor: `agent:${profile}`,
     action: "agent.run_start",
