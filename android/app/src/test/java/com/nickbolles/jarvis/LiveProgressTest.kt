@@ -63,7 +63,7 @@ class LiveProgressTest {
     @Test fun cardsBuildOnThisAndOlderAndroid() {
         // Called directly so a build error shows here instead of being swallowed by handle().
         val u = LiveProgress.parse(data())!!
-        assertNotNull(LiveProgress.build(ctx, u))
+        assertNotNull(LiveProgress.buildLive(ctx, u))
         assertNotNull(LiveProgress.buildDone(ctx, u))
     }
 

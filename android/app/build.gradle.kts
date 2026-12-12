@@ -84,6 +84,8 @@ android {
             all {
                 // Contract tests parse the API fixtures the server tests record.
                 it.systemProperty("jarvis.contracts", rootProject.file("../contracts/api").absolutePath)
+                // Print the message and stack of a failing test in the CI log.
+                it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.maxHeapSize = "3g"
                 // Robolectric (SDK 36 shared memory) reaches into JDK internals on Java 21.

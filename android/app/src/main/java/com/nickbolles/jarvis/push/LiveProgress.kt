@@ -97,8 +97,17 @@ object LiveProgress {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    fun build(context: Context, u: Update): Notification =
-        if (Build.VERSION.SDK_INT >= 36) buildLive(context, u) else buildCompat(context, u)
+    fun build(context: Context, u: Update): Notification {
+        if (Build.VERSION.SDK_INT >= 36) {
+            // A device build missing part of the Live Update API still gets the plain ongoing card.
+            try {
+                return buildLive(context, u)
+            } catch (e: LinkageError) {
+                Log.w("LiveProgress", "Live Update unavailable, using the plain card", e)
+            }
+        }
+        return buildCompat(context, u)
+    }
 
     /** Android 16+: a promotable Live Update (ongoing, titled, not colorized, no custom views, not a group summary). */
     @RequiresApi(36)
