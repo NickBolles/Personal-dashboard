@@ -49,6 +49,12 @@ describe("mergeCalendarEvents", () => {
     expect(out.map((e) => e.id)).toEqual(["skylight:900745", "ha:x"]);
   });
 
+  it("keeps occurrences that share a row id but not an interval (HA series without recurrence ids)", () => {
+    const week1 = ha({ id: "ha:cal:uid:", externalUid: undefined });
+    const week2 = ha({ id: "ha:cal:uid:", externalUid: undefined, startsAt: "2026-12-18T18:00:00.000Z", endsAt: "2026-12-18T19:00:00.000Z" });
+    expect(mergeCalendarEvents([week1, week2, week1])).toHaveLength(2);
+  });
+
   it("never merges on title and time alone", () => {
     // Same title and interval, no uid on one side: two rows.
     expect(mergeCalendarEvents([sky({ externalUid: undefined })], [ha()])).toHaveLength(2);

@@ -6,7 +6,7 @@ import type { CalendarEvent } from "./contracts";
  * The same Google event can reach Atlas twice: Skylight syncs the family Google calendar and Home Assistant's
  * Google integration reads it too. Two rows are treated as one event only when identity proves it:
  *
- * 1. the same row id (an exact repeat of one occurrence), or
+ * 1. the same row id for the same interval (an exact repeat of one occurrence), or
  * 2. both carry the provider's event uid (`externalUid`) and the uids name the same event, AND the occurrence
  *    interval is identical (same all-day flag, start and end).
  *
@@ -27,8 +27,11 @@ export function mergeCalendarEvents(...lists: ReadonlyArray<readonly CalendarEve
   };
   for (const list of lists) {
     for (const e of list ?? []) {
-      if (byId.has(e.id)) continue;
-      byId.add(e.id);
+      // Row ids are not occurrence ids everywhere (HA builds `ha:<calendar>:<uid>:` for every occurrence of a series
+      // without a recurrence id), so an exact repeat is the same id AND the same interval.
+      const repeat = `${e.id}|${interval(e)}`;
+      if (byId.has(repeat)) continue;
+      byId.add(repeat);
       const keys = identityKeys(e);
       const hit = keys.flatMap((k) => byIdentity.get(k) ?? []).find((i) => fits(i, e));
       if (hit !== undefined) {
@@ -81,9 +84,14 @@ function instant(v: string | undefined, allDay: boolean): string {
   return Number.isFinite(t) ? new Date(t).toISOString() : v;
 }
 
+/** The occurrence interval: all-day flag, start and end (instants for timed events, days for all-day ones). */
+function interval(e: CalendarEvent): string {
+  const allDay = Boolean(e.allDay);
+  return `${allDay ? "d" : "t"}|${instant(e.startsAt, allDay)}|${instant(e.endsAt, allDay)}`;
+}
+
 /** Keys that prove identity: provider uid form + exact occurrence interval. No uid, no key. */
 function identityKeys(e: CalendarEvent): string[] {
-  const allDay = Boolean(e.allDay);
-  const interval = `${allDay ? "d" : "t"}|${instant(e.startsAt, allDay)}|${instant(e.endsAt, allDay)}`;
-  return uidForms(e.externalUid).map((u) => `${u}|${interval}`);
+  const at = interval(e);
+  return uidForms(e.externalUid).map((u) => `${u}|${at}`);
 }
