@@ -13,6 +13,7 @@ import com.nickbolles.jarvis.data.PushConfig
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Firebase is configured at runtime from the Atlas server (Settings → Phones
@@ -59,7 +60,8 @@ object PushRegistrar {
             val token = freshToken ?: graph.store.fcmToken()
             if (token == null) {
                 // Firebase answers through AtlasMessagingService.onRegistered, which calls back here.
-                FirebaseMessaging.getInstance().register().await()
+                // Bounded: with no network Firebase can take a long time, and callers may wait on this.
+                withTimeoutOrNull(30_000) { FirebaseMessaging.getInstance().register().await() }
                 return
             }
             if (token != graph.store.sentPushToken() || me.device?.pushEnabled != true) {

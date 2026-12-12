@@ -55,6 +55,22 @@ class TwaWiringTest {
         assertTrue(i.getBooleanExtra(TwaLauncherActivity.EXTRA_SETUP, false))
     }
 
+    // LauncherActivity enables this activity on every launch; undeclared, that threw and crashed 1.0.163.
+    @Test fun siteSettingsActivityIsDeclared() {
+        val info = pm.getActivityInfo(
+            ComponentName(ctx, com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity::class.java),
+            android.content.pm.PackageManager.GET_META_DATA,
+        )
+        assertFalse(info.exported)
+        assertEquals("https://jarvis.nickbolles.com/home?source=android", info.metaData.getString("android.support.customtabs.trusted.MANAGE_SPACE_URL"))
+    }
+
+    // FirebaseMessaging.register() fails with "API disabled" without this flag, so phones never got a push token.
+    @Test fun firebaseInstallationRegistrationIsOn() {
+        val app = pm.getApplicationInfo(ctx.packageName, android.content.pm.PackageManager.GET_META_DATA)
+        assertTrue(app.metaData.getBoolean("firebase_messaging_installation_id_enabled"))
+    }
+
     @Test fun assetStatementsNameTheSite() {
         val id = ctx.resources.getIdentifier("asset_statements", "string", ctx.packageName)
         val json = ctx.getString(id)

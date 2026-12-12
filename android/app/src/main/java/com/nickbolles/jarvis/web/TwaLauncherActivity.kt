@@ -4,9 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
+import android.widget.Toast
 import com.google.androidbrowserhelper.trusted.LauncherActivity
 import com.nickbolles.jarvis.BuildConfig
 import com.nickbolles.jarvis.MainActivity
+import com.nickbolles.jarvis.R
 import com.nickbolles.jarvis.data.AppGraph
 import com.nickbolles.jarvis.widgets.WidgetUpdater
 import com.nickbolles.jarvis.push.PushRegistrar
@@ -15,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -34,6 +38,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 class TwaLauncherActivity : LauncherActivity() {
     private val scope = MainScope()
     private var target: Uri? = null
+    /** The browser covered this activity, so the web app is up (or the user left). */
+    private var stopped = false
 
     // The paired server is read from DataStore first (async), then the TWA launches.
     override fun shouldLaunchImmediately() = false
@@ -55,8 +61,27 @@ class TwaLauncherActivity : LauncherActivity() {
             // start (e.g. Firebase configured on the server after pairing): do it here, off the UI path.
             if (read?.getOrNull() != null) refreshPush(applicationContext)
             target = Uri.parse(resolve(raw, read?.getOrNull()))
-            if (!isFinishing) launchTwa()
+            if (isFinishing) return@launch
+            try {
+                launchTwa()
+            } catch (t: Throwable) {
+                Log.e(TAG, "Opening the web app failed", t)
+            }
+            // This activity has no window of its own: if the browser never comes up, the user would see
+            // nothing at all, and every later tap on the icon would bring back the same empty task.
+            delay(BROWSER_TIMEOUT_MS)
+            if (!stopped && !isFinishing) {
+                Log.w(TAG, "The browser didn't open the web app; opening the classic app")
+                Toast.makeText(this@TwaLauncherActivity, R.string.web_app_failed, Toast.LENGTH_LONG).show()
+                startActivity(classicIntent(this@TwaLauncherActivity))
+                finish()
+            }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        stopped = true
     }
 
     override fun getLaunchingUrl(): Uri = target ?: Uri.parse(resolve(intent?.data?.toString(), null))
@@ -70,6 +95,12 @@ class TwaLauncherActivity : LauncherActivity() {
     }
 
     companion object {
+        private const val TAG = "AtlasLauncher"
+        const val BROWSER_TIMEOUT_MS = 10_000L
+
+        /** The native screens, in their own task: the fallback when the web app can't open. */
+        fun classicIntent(context: Context): Intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
         fun resolve(raw: String?, pairedServer: String?): String =
             WebLinks.launchUrl(raw, WebLinks.origin(pairedServer, BuildConfig.JARVIS_ORIGIN), BuildConfig.JARVIS_ORIGIN)
 

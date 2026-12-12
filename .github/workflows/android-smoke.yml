@@ -1,0 +1,95 @@
+name: Android smoke test
+
+# Installs the release (minified) APK on an emulator with Chrome and walks the first-run path:
+# open from the icon, pair through a QR link against a fake Atlas, hand off to the web app,
+# reopen warm and cold. Fails on any app crash and prints the retraced stack trace.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-smoke.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-smoke.yml"
+
+concurrency:
+  group: android-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Emulator smoke (API ${{ matrix.api }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 36]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Android SDK 37.2 (compile) + build tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+
+      - name: Throwaway signing key
+        run: |
+          ks="$RUNNER_TEMP/smoke.jks"; pass=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore "$ks" -alias smoke -keyalg RSA -keysize 2048 -validity 1000 \
+            -storepass "$pass" -keypass "$pass" -dname "CN=Atlas smoke" -noprompt
+          echo "::add-mask::$pass"
+          { echo "JARVIS_KEYSTORE=$ks"; echo "JARVIS_KEYSTORE_PASSWORD=$pass"; echo "JARVIS_KEY_ALIAS=smoke"; echo "JARVIS_KEY_PASSWORD=$pass"; } >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}-smoke
+
+      - name: Fake Atlas server
+        run: |
+          nohup node android/smoke/fake-atlas.mjs 8787 > "$RUNNER_TEMP/fake-atlas.log" 2>&1 &
+          sleep 1; curl -fsS -X POST localhost:8787/api/devices/pair > /dev/null
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis_playstore
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash android/smoke/run-smoke.sh android/app/build/outputs/apk/release/app-release.apk smoke-out android/app/build/outputs/mapping/release/mapping.txt
+
+      - name: Fake server requests
+        if: always()
+        run: cat "$RUNNER_TEMP/fake-atlas.log" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-smoke-${{ matrix.api }}
+          path: smoke-out/
+          if-no-files-found: ignore
