@@ -32,7 +32,7 @@ import { TASK_TOOLS } from "./task-tools";
 import { TODO_TOOLS } from "./todo-tools";
 import { FEED_TOOLS } from "./feed-tools";
 import { APPROVAL_TOOLS } from "./approval-tools";
-import { lockSchema, pipelineSchema, runRef, runStepsSchema } from "@/lib/cw-runs";
+import { lockSchema, parseSteps, pipelineSchema, runRef, runStepsSchema } from "@/lib/cw-runs";
 import { ensureRunSeqs, recordRunTransition, resolveRun, runIdentifier, setRunSteps } from "@/server/work/run-events";
 import { noteRunProgress } from "@/server/notifications/live-progress";
 
@@ -242,6 +242,7 @@ export const TOOLS: ToolDef[] = [
           delegationId: r.delegationId,
           transcriptPath: r.transcriptPath,
           children: parseRunChildren(r.childrenJson),
+          steps: parseSteps(r.stepsJson),
           updatedAt: r.updatedAt,
         }));
       const activity = listActivity(agent.user, { item: i.id, limit: 10 }).items.map((a) => ({
@@ -259,6 +260,7 @@ export const TOOLS: ToolDef[] = [
           targetDate: i.targetDate,
           updatedAt: i.updatedAt,
           statusLabel: STATUS_LABELS[i.status],
+          steps: i.steps?.length ? i.steps : undefined,
         },
         decision: i.decision,
         children: items.filter((c) => c.parentId === i.id && c.kind !== "conversation").map(brief),
@@ -301,7 +303,7 @@ export const TOOLS: ToolDef[] = [
   tool({
     name: "jarvis_update_item",
     description:
-      'Update an item: title, summary, nextAction, status, reason (for the status change), assignee ("agent:<profile>" | null), tags, startDate/targetDate (YYYY-MM-DD). Partial. Settling, abandoning or superseding is refused — use jarvis_request_change.',
+      'Update an item: title, summary, nextAction, status, reason (for the status change), assignee ("agent:<profile>" | null), tags, startDate/targetDate (YYYY-MM-DD), steps (a task\'s plan: the whole list, up to 20 of {title, state: pending|running|done|skipped|failed}; [] clears it). Partial. The steps show on the task page and the owner\'s phone as "Step 3 of 7". Settling, abandoning or superseding is refused — use jarvis_request_change.',
     scope: "work.write",
     input: z
       .object({
@@ -323,6 +325,7 @@ export const TOOLS: ToolDef[] = [
           .regex(/^\d{4}-\d{2}-\d{2}$/)
           .nullable()
           .optional(),
+        steps: runStepsSchema.optional(),
       })
       .strict(),
     run: ({ id: itemId, ...patch }, { agent, correlationId }) => {

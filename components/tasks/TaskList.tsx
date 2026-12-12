@@ -24,6 +24,7 @@ import {
 } from "@/components/ui";
 import { api } from "@/lib/client/api";
 import { filterGroups, type TaskFilter } from "@/lib/task-filter";
+import { progressLabel } from "@/lib/item-progress";
 import { rollupLine, rowAnswers, type TaskListResponse, type TaskMoment, type TaskRow, type TaskView } from "@/lib/task-list";
 import { PLAN_WORD, TASK_MARK, TASK_WORD, planState, shortAge, shortWhen, taskDetail, type TaskState } from "@/lib/task-state";
 import type { WorkStatus } from "@/lib/work";
@@ -311,6 +312,12 @@ export function TaskRowView({ row, depth = 0, ...hooks }: { row: TaskRow; depth?
               <span className="tl-detail" data-assignee={row.assignee ?? undefined}>
                 {" "}
                 · {who}
+              </span>
+            ) : null}
+            {!row.project && row.progress && row.progress.done < row.progress.total ? (
+              <span className="tl-detail" data-testid="row-progress">
+                {" "}
+                · {progressLabel(row.progress)}
               </span>
             ) : null}
             {!row.project && row.sessions > 1 ? (

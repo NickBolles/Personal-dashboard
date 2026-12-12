@@ -247,6 +247,12 @@ A task marked In progress that no agent has touched reads "Not started · in pro
 - **Words.** The interface says "task", and "project" for a task with tasks inside ("+ Task", "Add sub-task", "Open task", "New task in …"; the palette still understands "new item in"). A run's number (R-n) is not shown on lists or pages: where several runs worked on one task, a timeline line names the run by its title. R-n still appears where an agent wrote it in a chat reply, and on the run rows drawn under that reply. Nothing is renamed in data, routes or prompts.
 - **A project** (a task with tasks inside) uses the task page: Overview and Chat, the chat being with the bot that answers for it. Its Overview adds the roll-up, the tasks that need you (answered there), Tasks in three views switched in place (List, Board, Graph; each opens full screen), the agents working anywhere inside it and a timeline across its tasks. Board, Activity and Graph are views, not swipe tabs: the bar names one only while it is open.
 
+### Steps (step progress on tasks and projects)
+
+A task can carry its own **plan**: up to 20 steps, each `{title ≤120, state pending|running|done|skipped|failed}` (`work_items.steps_json`, migration 0057). The owner adds, ticks and removes steps on the task's Overview ("Steps" add chip, then the Steps section); an agent sets the whole list with `jarvis_update_item(steps)` (`[]` clears it). Each change is one undoable edit, reads "Steps: 3 of 7 done" in the log, and is refused on areas and conversations.
+
+What a task shows (`lib/item-progress.ts`, pure and unit tested): its own plan first (a closed task reads every step done), else the steps or pipeline stages of the run that decides it (waiting, then running or interrupted, then the newest). The Overview draws "Step 3 of 7", the current step's words and one segment per step (green done, accent current, grey to do, red failed); a run's steps are read-only there. A task row adds "· Step 3 of 7" while steps are left. A project's roll-up is one segment per task inside it, done first (`GET /api/work/tasks` returns it as `project.progress`; each task row as `progress`). The phone's live card (docs/android.md, "Live task progress") uses the run's steps, else the task's plan, and a change to the plan updates an open card.
+
 ### Navigation
 
 - The app rail and phone bar show **Areas** (`/areas`) instead of Work + Hermes for people with `work.use`; people who only chat keep **Hermes** (`/chat`). `/home-control` is labelled **House** (no second "Home"); Workouts has its own dumbbell icon.

@@ -10,6 +10,7 @@ import { Button, Pill, ProgressBar, Segmented, useNow } from "@/components/ui";
 import { ItemFilterBar, NO_FILTER, filterItems, type ItemFilter } from "@/components/work/ItemMeta";
 import { InlineAdd } from "@/components/work/QuickAdd";
 import { ItemRows } from "@/components/work/Rollup";
+import { StepBar } from "@/components/work/StepProgress";
 import type { RollupItemRow } from "@/lib/item-page";
 import { rollupLine } from "@/lib/task-list";
 import { shortAge, shortWhen } from "@/lib/task-state";
@@ -67,7 +68,11 @@ export function ProjectTasks({
     <>
       {project?.rollup.total ? (
         <section className="ip-sec" aria-label="Progress" data-testid="project-rollup">
-          <ProgressBar value={pct} tone="ok" label={`${project.rollup.done} of ${project.rollup.total} tasks done`} />
+          {project.progress ? (
+            <StepBar progress={project.progress} />
+          ) : (
+            <ProgressBar value={pct} tone="ok" label={`${project.rollup.done} of ${project.rollup.total} tasks done`} />
+          )}
           <p className="tl-quiet">{rollupLine(project.rollup)}</p>
         </section>
       ) : null}

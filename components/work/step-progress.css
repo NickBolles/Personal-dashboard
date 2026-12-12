@@ -1,0 +1,58 @@
+/* Step progress (components/work/StepProgress.tsx): one segment per step, like the phone's live card. */
+.sp-bar {
+  display: flex;
+  gap: 3px;
+}
+.ip-label + .sp-bar {
+  margin-top: 6px;
+}
+.sp-seg {
+  flex: 1 1 0;
+  min-width: 4px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--s4);
+}
+.sp-seg[data-seg="d"] {
+  background: var(--ok);
+}
+/* The current step, or a task under way: a tint, so a bar with nothing done never reads as full. */
+.sp-seg[data-seg="r"] {
+  background: color-mix(in oklab, var(--ac) 45%, var(--s4));
+}
+.sp-seg[data-seg="f"] {
+  background: var(--bad);
+}
+.sp-now {
+  margin-top: 6px;
+  color: var(--t1);
+  font: 500 13.5px/1.4 var(--sans);
+  overflow-wrap: anywhere;
+}
+.sp-list {
+  gap: 2px;
+}
+.sp-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sp-item .k-check {
+  min-width: 0;
+}
+.sp-remove {
+  flex: none;
+  opacity: 0.7;
+}
+.sp-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.sp-add .k-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
