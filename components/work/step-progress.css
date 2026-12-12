@@ -2,6 +2,8 @@
 .sp-bar {
   display: flex;
   gap: 3px;
+}
+.ip-label + .sp-bar {
   margin-top: 6px;
 }
 .sp-seg {
@@ -14,8 +16,9 @@
 .sp-seg[data-seg="d"] {
   background: var(--ok);
 }
+/* The current step, or a task under way: a tint, so a bar with nothing done never reads as full. */
 .sp-seg[data-seg="r"] {
-  background: var(--ac);
+  background: color-mix(in oklab, var(--ac) 45%, var(--s4));
 }
 .sp-seg[data-seg="f"] {
   background: var(--bad);
