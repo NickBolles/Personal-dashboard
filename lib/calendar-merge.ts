@@ -23,6 +23,10 @@ export function mergeCalendarEvents(...lists: ReadonlyArray<readonly CalendarEve
   const recurrences = new Map<number, Set<string>>();
   const fits = (i: number, e: CalendarEvent) => {
     const seen = recurrences.get(i);
+    // Within one source the uid must match exactly: Skylight's per-occurrence ids (`<series>_<date>`) of two
+    // occurrences moved onto one interval share a series form but are two events.
+    const kept = out[i]!;
+    if (kept.source === e.source && kept.externalUid !== e.externalUid) return false;
     return !e.recurrenceId || !seen?.size || seen.has(e.recurrenceId);
   };
   for (const list of lists) {

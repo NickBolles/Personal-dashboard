@@ -85,6 +85,10 @@ describe("mergeCalendarEvents", () => {
     expect(out.map((e) => e.id)).toEqual(["skylight:900745", "ha:cal:b"]);
     // The same occurrence from two calendars still folds.
     expect(mergeCalendarEvents([a], [ha({ id: "ha:other:a", recurrenceId: "20261204T180000Z" })])).toHaveLength(1);
+    // Two Skylight occurrences of one series moved onto one interval stay two.
+    const s1 = sky({ id: "skylight:s1", externalUid: "series_20261204T180000Z" });
+    const s2 = sky({ id: "skylight:s2", externalUid: "series_20261211T180000Z" });
+    expect(mergeCalendarEvents([s1, s2])).toHaveLength(2);
   });
 
   it("compares instants, not strings, and keeps all-day dates by day", () => {
