@@ -101,6 +101,14 @@ export function startMockServer({ port = Number(process.env.MOCK_PORT ?? 4010), 
           const ok = services.skylight.addChore(await readBody(req));
           return json(res, ok ? 200 : 400, { ok });
         }
+        // One Google event that both Skylight (synced family calendar) and Home Assistant (Google integration) report.
+        if (path === "/calendar/shared" && req.method === "POST") {
+          const b = await readBody(req);
+          const ok =
+            services.skylight.addEvent({ id: b.skylightId, summary: b.summary, starts_at: b.start, ends_at: b.end, uid: b.skylightUid }) &&
+            services.ha.addCalendarEvent({ summary: b.summary, start: b.start, end: b.end, uid: b.haUid });
+          return json(res, ok ? 200 : 400, { ok });
+        }
         if (path === "/drive")
           return json(res, 200, {
             files: services.drive.state.files.map(({ id, name, mimeType, parents, content }) => ({ id, name, mimeType, parents, bytes: content?.length ?? 0 })),

@@ -11,6 +11,7 @@ import {
   type SourceStatus,
 } from "@/lib/contracts";
 import { ATTENTION_VERSION } from "@/lib/attention";
+import { mergeCalendarEvents } from "@/lib/calendar-merge";
 import { iso, localDate, startOfLocalDay, addDays } from "@/lib/time";
 import { getDb, schema } from "@/server/db";
 import { getPreferences } from "@/server/settings";
@@ -286,7 +287,7 @@ export async function homeSelection(user: Viewer, opts: { live: boolean }): Prom
   // Work is Atlas' own per-person data: computed here (local, no fetch) for people with work.use.
   const all = [...results.flatMap((r) => r.data?.actions ?? []), ...(can(user, "work.use") ? workHomeActionsFor(user.id, ctx) : [])];
   const byKey = Object.fromEntries(results.map((r) => [r.status.source, r])) as Record<ActionSource, SourceResult>;
-  const events = [...(byKey.skylight?.data?.events ?? []), ...(byKey.home_assistant?.data?.events ?? [])];
+  const events = mergeCalendarEvents(byKey.skylight?.data?.events, byKey.home_assistant?.data?.events);
   const compass = byKey.daily_compass?.data?.compass;
   const focus = compassFocus(byKey.daily_compass, ctx);
 

@@ -117,6 +117,8 @@ function eventFromHa(e: import("zod").infer<typeof import("./client").haCalendar
     location: e.location ?? undefined,
     calendar,
     source: "home_assistant",
+    ...(e.uid ? { externalUid: e.uid } : {}),
+    ...(e.recurrence_id ? { recurrenceId: e.recurrence_id } : {}),
   };
 }
 

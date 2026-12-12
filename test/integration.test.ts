@@ -24,6 +24,7 @@ import { alertIntegrationFailures, tick } from "@/server/worker";
 import { updatePreferences } from "@/server/settings";
 import { clearSnapshot, extractJson, parseStructured, saveSnapshot } from "@/integrations/hermes/structured";
 import { mapHermesAnswer, skylightHermesRequest } from "@/integrations/skylight/adapter";
+import { mergeCalendarEvents } from "@/lib/calendar-merge";
 import { z } from "zod";
 
 let server: Server;
@@ -279,6 +280,28 @@ describe("adapters against the mock upstreams", () => {
     expect(resolveIntegration("skylight").secrets.refreshToken).not.toBe(before);
     const data = await ADAPTERS.skylight.fetch(adapterContext());
     expect(data.events!.length).toBeGreaterThan(0);
+  });
+
+  it("calendar: one Google event from both Skylight and Home Assistant is one row, with both provenances", async () => {
+    const start = new Date(Date.now() + 3 * 3600_000);
+    start.setUTCMinutes(0, 0, 0);
+    const end = new Date(start.getTime() + 45 * 60_000);
+    const at = { summary: "Piano recital", start: start.toISOString(), end: end.toISOString() };
+    await mock("/calendar/shared", { ...at, skylightId: "dup1", skylightUid: "65i30dup1", haUid: "65i30dup1@google.com" });
+    // Same title and time, but a different event: stays two rows.
+    await mock("/calendar/shared", { ...at, skylightId: "dup2", skylightUid: "otherdup2", haUid: "different@google.com" });
+    const ctx = adapterContext();
+    const sky = await ADAPTERS.skylight.fetch(ctx);
+    const ha = await ADAPTERS.home_assistant.fetch(ctx);
+    expect(ha.events!.find((e) => e.externalUid === "65i30dup1@google.com")).toBeTruthy();
+    const merged = mergeCalendarEvents(sky.events, ha.events).filter((e) => e.title === "Piano recital");
+    expect(merged).toHaveLength(3);
+    expect(merged.find((e) => e.externalUid === "65i30dup1")).toMatchObject({
+      id: "skylight:dup1",
+      source: "skylight",
+      skylight: { uid: "65i30dup1", provider: "google", calendarId: "family-mock@group.calendar.google.com" },
+      alsoFrom: [{ source: "home_assistant", calendar: "calendar.family_calendar", externalUid: "65i30dup1@google.com" }],
+    });
   });
 
   it("skylight: reads every member's chores over the window, labels them, scopes Home", async () => {

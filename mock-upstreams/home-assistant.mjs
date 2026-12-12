@@ -294,5 +294,21 @@ export function createHomeAssistant({ token }) {
     }
     return notFound(res);
   }
-  return { handle, reset: seed, state };
+  /** Test control: one more event on a calendar entity ({entity_id, summary, start, end, uid}). Cleared by reset. */
+  function addCalendarEvent(e) {
+    if (!e || typeof e.start !== "string" || typeof e.end !== "string") return false;
+    (state.createdEvents ??= []).push({
+      entity_id: e.entity_id ?? "calendar.family_calendar",
+      start: { dateTime: new Date(e.start).toISOString() },
+      end: { dateTime: new Date(e.end).toISOString() },
+      summary: e.summary ?? null,
+      description: null,
+      location: null,
+      uid: e.uid ?? null,
+      recurrence_id: e.recurrence_id ?? null,
+      rrule: null,
+    });
+    return true;
+  }
+  return { handle, reset: seed, state, addCalendarEvent };
 }
