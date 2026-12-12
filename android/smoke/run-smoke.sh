@@ -19,6 +19,7 @@ step() {
     for _ in $(seq 30); do
       focus=$(adb shell dumpsys window | grep -m1 mCurrentFocus)
       echo "$focus" | grep -q "$2" && break
+      echo "$focus" | grep -q "Not Responding" && adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
       sleep 2
     done
     echo "in front: $focus"
@@ -30,6 +31,9 @@ step() {
   adb exec-out screencap -p > "$OUT/$(echo "$name" | tr ' ,()' '____').png" || true
 }
 
+# A fresh emulator's own launcher sometimes stops responding while it settles; its dialog would
+# take focus from the app. Crashes are read from logcat, so error dialogs aren't needed.
+adb shell settings put global hide_error_dialogs 1 || true
 adb install -r "$APK" || exit 1
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
