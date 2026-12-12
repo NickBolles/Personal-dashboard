@@ -72,6 +72,8 @@ class LiveProgressTest {
         val n = card()!!
         assertEquals(Notifications.CH_RUNNING, n.channelId)
         assertTrue(n.flags and Notification.FLAG_ONGOING_EVENT != 0)
+        assertTrue(n.extras.getBoolean(LiveProgress.EXTRA_REQUEST_PROMOTED_ONGOING))
+        assertEquals("2/4", n.extras.getString(LiveProgress.EXTRA_SHORT_CRITICAL_TEXT))
         assertTrue(n.extras.getString(Notification.EXTRA_TEMPLATE).orEmpty().endsWith("ProgressStyle"))
         assertEquals("Fix the bottom bar", n.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
         assertEquals("Open task", n.actions.single().title.toString())

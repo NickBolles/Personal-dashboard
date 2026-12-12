@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.Bundle
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
@@ -34,6 +35,8 @@ object LiveProgress {
     const val STALE_AFTER_MS = 3 * 60 * 60_000L
     private const val PREFS = "live_progress"
     private const val SEG = 100
+    const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
+    const val EXTRA_SHORT_CRITICAL_TEXT = "android.shortCriticalText"
 
     data class Update(
         val runId: String,
@@ -121,13 +124,16 @@ object LiveProgress {
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setRequestPromotedOngoing(true)
             .setContentIntent(openIntent(context, u))
             .setDeleteIntent(dismissIntent(context, u))
             .setTimeoutAfter(STALE_AFTER_MS)
             .addAction(Notification.Action.Builder(null as Icon?, "Open task", openIntent(context, u)).build())
+        // Set as extras, as NotificationCompat does: Builder.setRequestPromotedOngoing / setShortCriticalText are missing
+        // from the first Android 16 builds (Robolectric's SDK 36 throws NoSuchMethodError), and the extras work on both.
+        val extras = Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) }
+        if (u.steps > 0) extras.putString(EXTRA_SHORT_CRITICAL_TEXT, "${u.step}/${u.steps}")
+        b.addExtras(extras)
         if (u.steps > 0) {
-            b.setShortCriticalText("${u.step}/${u.steps}")
             b.setStyle(progressStyle(context, u))
         } else {
             b.setStyle(Notification.BigTextStyle().bigText(listOf(u.label, u.text).filter { it.isNotBlank() }.joinToString("\n")))
