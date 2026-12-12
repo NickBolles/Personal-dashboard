@@ -38,8 +38,11 @@ class MainActivity : ComponentActivity() {
             graph.pairingState.filterIsInstance<PairingState.Paired>().first()
             val ask = Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             if (ask) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-            PushRegistrar.register(graph)
-            graph.prefs.refresh()
+            // In the background: a slow or failing push registration must never hold up the hand-off.
+            graph.launch {
+                PushRegistrar.register(graph)
+                graph.prefs.refresh()
+            }
             WidgetUpdater.requestRefresh(this@MainActivity)
             // Launched for first-run setup: with no permission prompt open, go on to the web app now.
             if (!ask) handOffAfterSetup()
