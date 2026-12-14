@@ -128,6 +128,7 @@ export function briefFooter(item: Pick<WorkItem, "id" | "title">, ref: string, r
     `Atlas task: ${item.title} (item ${item.id}), run ${ref}. This conversation is the task's chat: do the work here.`,
     `Report each key moment with jarvis_run_event (runId ${ref}, type "progress", moment "found" | "made" | "blocked" | "handed_off"): one line of at most 140 characters each. Report at least one before you finish.`,
     `When you finish or fail, call jarvis_run_update (runId ${ref}) with state done or failed and a one-line summary.`,
+    `If the work is verifiably complete (merged or live, and you checked it) and no decision is open, settle the task in the same call: jarvis_run_update (runId ${ref}, state done, settle {summary, evidence {prUrl | verification | note}}). Otherwise leave it for the owner.`,
     ...(requester
       ? [
           `@${requester} started this task for the owner and follows it through Atlas. To ask @${requester} something (a detail of the request, which option it meant), call jarvis_ask_requester (runId ${ref}); its answer arrives in this chat.`,
@@ -150,7 +151,7 @@ export function taskInstructions(mode: EffectiveAutonomy, requester: string | nu
     mode === "low_risk"
       ? "This area lets you make low-risk, reversible changes that the brief needs. Ask before anything else."
       : "Ask before any change the brief does not clearly ask for (raise a decision or ask the requester).",
-    "Never settle, abandon, supersede, merge, deploy, spend money or message anyone outside Atlas. Device changes are proposals (jarvis_propose_device_change). Never include credentials, tokens or full account numbers.",
+    "Settle the task only when your work is verifiably complete, with a summary and evidence (jarvis_run_update settle, or jarvis_settle); never while a decision is open, never another agent's item. Never abandon, supersede, merge, deploy, spend money or message anyone outside Atlas. Device changes are proposals (jarvis_propose_device_change). Never include credentials, tokens or full account numbers.",
   ].join("\n");
 }
 

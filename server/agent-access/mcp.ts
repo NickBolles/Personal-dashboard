@@ -16,6 +16,7 @@ import { FEED_TOOL_NAMES } from "./feed-tools";
 export const SCHEDULED_GUARDED = new Set([
   "jarvis_create_item",
   "jarvis_update_item",
+  "jarvis_settle",
   "jarvis_add_note",
   "jarvis_link",
   "jarvis_file_conversation",
@@ -105,7 +106,7 @@ export async function handleMcp(agent: AgentPrincipal, raw: unknown, correlation
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "jarvis", version: "1.0.0" },
         instructions:
-          "Atlas work items for the owner. Writes are attributed to you, logged and undoable. You can't settle, archive, move, split, merge or delete — propose those with jarvis_request_change. AI-excluded subtrees are hidden. Household to-dos and chores (Skylight, Home Assistant to-do lists incl. Google Tasks, Atlas to-dos) are the jarvis_tasks_* tools when the token has todos.read / todos.write: use them instead of calling Skylight or Home Assistant directly. Never include credentials, tokens or full account numbers. " +
+          "Atlas work items for the owner. Writes are attributed to you, logged and undoable. When work you did is verifiably complete (PR merged or change live, and you checked it), settle its item yourself with jarvis_settle (or jarvis_run_update state done + settle): a one-line summary plus evidence, only on items your run is on, never with an open decision; the owner can undo it. You can't archive, move, split, merge, delete, abandon or answer decisions — propose those (and any settle you're refused) with jarvis_request_change. AI-excluded subtrees are hidden. Household to-dos and chores (Skylight, Home Assistant to-do lists incl. Google Tasks, Atlas to-dos) are the jarvis_tasks_* tools when the token has todos.read / todos.write: use them instead of calling Skylight or Home Assistant directly. Never include credentials, tokens or full account numbers. " +
           'Tasks you start (jarvis_start_task / jarvis_hand_off) run in their own chat with another agent and report back to you through Atlas: call jarvis_updates at the start of every check-in and whenever a tool result carries an [Atlas] line; use jarvis_wait_for_update while you are actively waiting; answer questions addressed to you (question_for_you) with jarvis_answer_question; for "how is X going" call jarvis_task_status. Decisions (D-n) and approvals are the owner\'s alone: tell the owner, never answer them yourself.',
       });
     }

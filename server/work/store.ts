@@ -331,7 +331,7 @@ export function listItems(userId: string, opts: { includeArchived?: boolean } = 
 export function latestPacket(itemId: string, db: Db = getDb()) {
   return db.select().from(schema.workPackets).where(eq(schema.workPackets.itemId, itemId)).orderBy(desc(schema.workPackets.version)).get() ?? null;
 }
-function validationsOf(itemId: string, db: Db = getDb()) {
+export function validationsOf(itemId: string, db: Db = getDb()) {
   return db.select().from(schema.workValidations).where(eq(schema.workValidations.itemId, itemId)).orderBy(asc(schema.workValidations.createdAt)).all();
 }
 
@@ -946,6 +946,8 @@ export function undoOp(user: CurrentUser, opId: string, correlationId: string, n
       archived?: boolean;
       copiedLinks?: number;
       fromStatus?: string;
+      /** D-66: the agent profile that settled it (agent self-settle) */
+      by?: string;
     };
     const row = ownedItem(user.id, op.itemId, tx);
     tx.update(schema.workOps).set({ undoneAt: now.toISOString() }).where(eq(schema.workOps.id, op.id)).run();
@@ -1018,7 +1020,9 @@ export function undoOp(user: CurrentUser, opId: string, correlationId: string, n
       if (row.status !== "settled") throw new HttpError(409, "superseded", "Something else changed this item since, so undo isn't safe");
       const back = (payload.fromStatus ?? "ready_to_settle") as WorkStatus;
       tx.update(T).set({ status: back, settledKind: null, settledReason: null, completedAt: null, updatedAt: nowIso() }).where(eq(T.id, row.id)).run();
-      event(tx, row.id, user.id, { kind: "status", from: "settled", to: back, reason: "Undid automatic settle" });
+      // D-66: an agent's own settle (payload.by = its profile) reopens the same way.
+      const by = payload.by ?? null;
+      event(tx, row.id, user.id, { kind: "status", from: "settled", to: back, reason: by ? `Undid settle by @${by}` : "Undid automatic settle" });
     } else if (kind === "ai_plan_create") {
       const ids = ((payload as { childIds?: string[] }).childIds ?? []).filter((x) => typeof x === "string");
       // Dependencies among the new children were created by the same op.
@@ -1907,10 +1911,12 @@ export function settleReview(userId: string, now = new Date()) {
   return { suggest, settled };
 }
 
-/** Auto-settled items of the last 7 days with the undo op that can still reopen them. */
+/** Auto-settled and agent-settled (D-66) items of the last 7 days with the undo op that can still reopen them. */
 export function recentAutoSettled(userId: string, now = new Date()) {
   const since = new Date(now.getTime() - AUTO_SETTLE_UNDO_MS).toISOString();
-  const rows = allRows(userId).filter((r) => r.status === "settled" && r.settledKind === "auto" && (r.completedAt ?? "") >= since);
+  const rows = allRows(userId).filter(
+    (r) => r.status === "settled" && (r.settledKind === "auto" || r.settledKind === "agent") && (r.completedAt ?? "") >= since,
+  );
   return rows.map((r) => {
     const latest = latestOp(
       getDb()

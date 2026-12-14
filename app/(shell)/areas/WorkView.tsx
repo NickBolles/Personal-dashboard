@@ -1162,6 +1162,7 @@ function ItemDetail({
         }}
       />
       {item.settledKind === "auto" && item.status === "settled" ? <Badge tone="neutral">Auto-settled</Badge> : null}
+      {item.settledKind === "agent" && item.status === "settled" ? <Badge tone="neutral">Settled by agent</Badge> : null}
       {container ? null : <DuePicker value={item.targetDate} onSave={(targetDate) => inline.mutate({ targetDate })} />}
     </span>
   );

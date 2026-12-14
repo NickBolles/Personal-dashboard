@@ -110,6 +110,20 @@ export function AgentsSettingsView() {
               </span>
             }
           />
+          <Checkbox
+            checked={pending.agentSelfSettle ?? s.agentSelfSettle !== false}
+            disabled={busy}
+            onChange={(checked) => void save({ agentSelfSettle: checked })}
+            label={
+              <span>
+                <span className="font-semibold">Agents may settle their own finished work</span>
+                <span className="block text-sm text-muted">
+                  With a summary and evidence, on items their own run is on, never while a decision is open. Shown in Activity and Today as settled by the
+                  agent, with Undo for 7 days. Areas can keep settling for you in Area settings.
+                </span>
+              </span>
+            }
+          />
           {!q.data.hermesConfigured ? <p className="text-sm text-danger">Hermes isn&apos;t configured yet (Settings → Connections).</p> : null}
         </div>
       </Card>

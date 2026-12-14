@@ -384,7 +384,7 @@ function WidgetBody({ w }: { w: DashboardWidget }) {
               </Link>
               <span className="flex min-w-0 flex-wrap items-center gap-2">
                 {i.targetDate && w.kind === "priorities" ? <span className="text-xs text-muted tabular-nums">Target {fmtDate(i.targetDate)}</span> : null}
-                <StatusBadge status={i.status} auto={i.settledKind === "auto"} />
+                <StatusBadge status={i.status} auto={i.settledKind === "auto"} agent={i.settledKind === "agent"} />
               </span>
             </div>
             {w.kind === "next_actions" || w.kind === "priorities" ? (

@@ -329,7 +329,7 @@ export function TodayView({ onOpen, onInbox }: { onOpen: (id: string, action?: s
   );
 }
 
-/** Settled by an area's "settle automatically after a quiet period" policy: always undoable for a week. */
+/** Settled by an area's "settle automatically after a quiet period" policy, or by an agent finishing its own work (D-66): undoable for a week. */
 function AutoSettled({ cards, onOpen }: { cards: TodayResponse["autoSettled"]; onOpen: (id: string) => void }) {
   const undo = useWorkMutation((opId: string) => api.post(`/api/work/ops/${encodeURIComponent(opId)}/undo`, {}), { ok: "Reopened" });
   return (
@@ -359,7 +359,7 @@ function AutoSettled({ cards, onOpen }: { cards: TodayResponse["autoSettled"]; o
                 size="sm"
                 onClick={() => undo.mutate(c.opId!)}
                 loading={undo.isPending && undo.variables === c.opId}
-                aria-label={`Undo automatic settle: ${c.title}`}
+                aria-label={`Undo settle: ${c.title}`}
               >
                 Undo
               </Button>

@@ -29,7 +29,10 @@ export const AGENT_SCOPE_LABELS: Record<AgentScope, { label: string; hint: strin
     hint: "Inspect cached metadata and live bounded approval details; no approval or execution authority",
   },
   "work.read": { label: "Read work", hint: "Areas, projects and items (never AI-excluded areas or credentials)" },
-  "work.write": { label: "Write work", hint: "Create items, update status / next action / fields, add notes and links (undoable)" },
+  "work.write": {
+    label: "Write work",
+    hint: "Create items, update status / next action / fields, add notes and links, settle their own finished work (undoable)",
+  },
   "decisions.write": { label: "Ask you", hint: "Raise a Needs-you decision; destructive changes become a proposal for you" },
   "runs.write": { label: "Record runs", hint: "Register agent runs and their progress on items" },
   "conversations.file": { label: "File conversations", hint: "File the agent's own conversations into an area or item" },
