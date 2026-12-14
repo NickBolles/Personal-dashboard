@@ -9,7 +9,7 @@ import type { CoordinatorsResponse } from "@/lib/coordinator-settings";
 import { Card, ErrorNote, EmptyState, ProgressBar, SectionHeader, Skeleton } from "@/components/ui";
 import { AgentMark } from "@/components/brand/AgentMark";
 
-const LOCKED = ["Settle / archive / move", "Merges", "External writes", "AI-excluded areas", "Credentials"];
+const LOCKED = ["Archive / move / abandon", "Merges", "External writes", "AI-excluded areas", "Credentials"];
 function Lock() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5 shrink-0">

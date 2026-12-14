@@ -79,8 +79,15 @@ test("agent settle: MCP settle shows as settled by the agent, Activity names it,
 
   await page.goto(`/areas?item=${itemId}`);
   await expect(page.getByText("Settled by agent")).toBeVisible();
-  await page.getByRole("tab", { name: "Activity" }).click();
-  await expect(page.getByText(`Settled by @${profile}: Inlay glued and sanded ${nonce}`).first()).toBeVisible();
+  // Activity: the status row is by @profile, carries the evidence and is the one-tap Undo target.
+  const act = (await (await page.request.get(`/api/work/activity?item=${itemId}`)).json()) as {
+    items: { detail: string | null; via?: string; undoOpId: string | null }[];
+  };
+  const row = act.items.find((a) => a.detail?.includes(`Settled by @${profile}: Inlay glued and sanded ${nonce}`));
+  expect(row, JSON.stringify(act.items.map((a) => a.detail))).toBeTruthy();
+  expect(row!.via).toBe(profile);
+  expect(row!.detail).toContain("verified: Flush to 0.1 mm");
+  expect(row!.undoOpId).toBe(settled.value.undoOpId);
 
   // One tap on Today reopens it.
   await page.goto("/areas/today");
