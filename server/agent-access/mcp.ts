@@ -16,6 +16,7 @@ import { FEED_TOOL_NAMES } from "./feed-tools";
 export const SCHEDULED_GUARDED = new Set([
   "jarvis_create_item",
   "jarvis_update_item",
+  "jarvis_settle",
   "jarvis_add_note",
   "jarvis_link",
   "jarvis_file_conversation",

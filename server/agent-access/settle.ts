@@ -4,12 +4,15 @@ import { getDb, schema } from "@/server/db";
 import { HttpError } from "@/server/http/errors";
 import { audit } from "@/server/audit";
 import { notify } from "@/server/notifications";
+import { detectSensitivity } from "@/server/ai/rules";
+import { maskAccountNumbers } from "@/lib/ai-redact";
 import { withVia } from "@/server/work/actor";
 import { event, latestPacket, ownedItem, recordOp, validationsOf, type OpOut } from "@/server/work/store";
 import { settleGate } from "@/server/work/lifecycle";
 import { recordRunEvent, resolveRun } from "@/server/work/run-events";
 import { noteRunProgress } from "@/server/notifications/live-progress";
 import { getAgentSettings } from "@/server/agents/routing";
+import { activeScheduledRunFor } from "@/server/agents/schedules";
 import { agentSelfSettleOn } from "@/lib/agents";
 import { agentSettleCheck, agentSettleReason, effectiveAgentSettle } from "@/lib/agent-settle";
 import { PENDING_STATES } from "@/lib/cw-decisions";
@@ -38,6 +41,9 @@ export type AgentSettleResult = {
 
 const ACTIVE_RUN_STATES = new Set(["running", "waiting"]);
 const one = (s: string) => s.replace(/\s+/g, " ").trim();
+/** Push bodies leave Atlas (push services): credential-like text is never sent, account numbers are masked (as cw-push). */
+const pushSafe = (text: string, fallback: string, max: number) =>
+  detectSensitivity(text) === "credentials" ? fallback : maskAccountNumbers(one(text)).slice(0, max);
 
 function normaliseEvidence(e: SettleEvidence | undefined): { prUrl: string | null; verification: string | null; note: string | null } {
   let prUrl: string | null = null;
@@ -62,6 +68,15 @@ export function agentSettle(agent: AgentPrincipal, input: AgentSettleInput, corr
 
 function settleInner(agent: AgentPrincipal, input: AgentSettleInput, correlationId: string, now: Date): AgentSettleResult {
   const userId = agent.user.id;
+  // Both entry points (jarvis_settle, jarvis_run_update settle) need what a direct settle needs: the work.write
+  // scope, and no scheduled run of this profile in flight (its writes go through the area's autonomy policy).
+  if (!agent.scopes.includes("work.write")) throw new HttpError(403, "forbidden", "Settling needs the work.write scope");
+  if (activeScheduledRunFor(userId, agent.profile))
+    throw new HttpError(
+      409,
+      "scheduled_run",
+      "A scheduled run for this agent is active, so direct writes are off. List it in the jarvis-proposals block instead.",
+    );
   const { items, byId } = agentItems(userId);
   const item = byId.get(input.itemId);
   // Hidden (AI-excluded, archived) and unknown ids answer the same.
@@ -164,8 +179,8 @@ function settleInner(agent: AgentPrincipal, input: AgentSettleInput, correlation
       type: "work.agent_settled",
       category: "hermes_complete",
       severity: "info",
-      title: `@${agent.profile} settled “${result.title}”`.slice(0, 200),
-      body: `${summary.slice(0, 160)} · Undo from Activity or Today within 7 days.`,
+      title: `@${agent.profile} settled “${pushSafe(result.title, "an item", 160)}”`,
+      body: `${pushSafe(summary, "Open Atlas to see the summary.", 160)} · Undo from Activity or Today within 7 days.`,
       source: "jarvis",
       deepLink: `/areas?item=${encodeURIComponent(item.id)}`,
       dedupeKey: `work:agent-settled:${result.opId ?? item.id}`,

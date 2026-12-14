@@ -1,5 +1,5 @@
 /** D-66: agents settle their own finished work (docs/agent-tools.md "Settling your own work"). Policy, scope, decision block, undo, activity. */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { __setTestDatabase, getDb, schema } from "@/server/db";
@@ -11,6 +11,12 @@ import { saveAgentSettings, getAgentSettings } from "@/server/agents/routing";
 import { agentSettleCheck, effectiveAgentSettle, type AgentSettleFacts } from "@/lib/agent-settle";
 import * as mcpRoute from "@/app/api/mcp/route";
 import type { AgentScope } from "@/lib/agent-access";
+
+const sched = vi.hoisted(() => ({ active: false }));
+vi.mock("@/server/agents/schedules", async (orig) => ({
+  ...(await orig<typeof import("@/server/agents/schedules")>()),
+  activeScheduledRunFor: () => (sched.active ? { id: "sjr_test", jobId: "sj_test", startedAt: new Date().toISOString() } : null),
+}));
 
 const cid = "test";
 const ALL: AgentScope[] = ["work.read", "work.write", "decisions.write", "runs.write"];
@@ -226,6 +232,29 @@ describe("jarvis_settle (MCP)", () => {
     expect((await call(token, "jarvis_settle", { itemId: t.id, summary: "Jig built and used", evidence: { note: "ok" } })).isError).toBe(false);
     // Already settled.
     expect((await call(token, "jarvis_settle", { itemId: t.id, summary: "Jig built and used", evidence: { note: "ok" } })).value.error).toBe("already_settled");
+  });
+
+  it("both entry points need work.write and are off while the profile's scheduled run is active", async () => {
+    const t = await started("Glue the drawer");
+    const settle = { summary: "Drawer glued and clamped", evidence: { note: "Square" } };
+    // A runs.write-only token of the same profile can finish the run, but not settle through it.
+    const runsOnly = mintAgentToken(owner, { name: "Runs", profile: "chiefofstaff", scopes: ["runs.write"] }, cid).token;
+    const r = await call(runsOnly, "jarvis_run_update", { runId: t.ref, state: "done", settle });
+    expect(r.value).toMatchObject({ state: "done", settle: { ok: false, code: "forbidden" } });
+    expect((await call(runsOnly, "jarvis_settle", { itemId: t.id, ...settle })).value.error).toBe("forbidden");
+    expect(item(t.id).status).toBe("in_progress");
+    sched.active = true;
+    try {
+      expect((await call(token, "jarvis_settle", { itemId: t.id, ...settle })).value.error).toBe("scheduled_run");
+      expect((await call(token, "jarvis_run_update", { runId: t.ref, state: "done", settle })).value.settle).toMatchObject({
+        ok: false,
+        code: "scheduled_run",
+      });
+      expect(item(t.id).status).toBe("in_progress");
+    } finally {
+      sched.active = false;
+    }
+    expect((await call(token, "jarvis_settle", { itemId: t.id, ...settle })).isError).toBe(false);
   });
 
   it("jarvis_run_update state done + settle finishes the run and settles its item (the run's PR counts as evidence)", async () => {
