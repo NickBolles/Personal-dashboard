@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { effectiveAutonomy } from "@/lib/away";
-import { Segmented, Dialog, Field, Select } from "@/components/ui";
+import { Segmented, Dialog, Field, SelectPicker } from "@/components/ui";
 import { Button, inputCls } from "@/components/ui/legacy";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/client/api";
@@ -207,18 +207,18 @@ export function AreaSettingsDialog({ area, open, onClose }: { area: WorkItem; op
             label="Agent settling"
             hint="When Settings → Agents allows it, an agent may settle work its own run finished, with a summary and evidence. You can undo it for 7 days."
           >
-            <Select
+            <SelectPicker
               id="as-agent-settle"
+              label="Agent settling"
+              className="w-full"
+              active={false}
               value={f.agentSettle ?? ""}
-              onChange={(e) => set("agentSettle", (e.target.value || null) as AreaSettings["agentSettle"])}
-            >
-              <option value="">By rule (agents may; Finance and triage-only areas: only me)</option>
-              {AGENT_SETTLE_MODES.map((m) => (
-                <option key={m} value={m}>
-                  {AGENT_SETTLE_LABELS[m]}
-                </option>
-              ))}
-            </Select>
+              onChange={(v) => set("agentSettle", (v || null) as AreaSettings["agentSettle"])}
+              options={[
+                { value: "", label: "By rule (agents may; Finance and triage-only areas: only me)" },
+                ...AGENT_SETTLE_MODES.map((m) => ({ value: m, label: AGENT_SETTLE_LABELS[m] })),
+              ]}
+            />
           </Field>
         </form>
       </div>
