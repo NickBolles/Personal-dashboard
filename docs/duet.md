@@ -54,7 +54,8 @@ Duet made 90 MCP calls: 32 `jarvis_get_item`, 25 `jarvis_search`, 4 `jarvis_star
 - reporting tools are always allowed and expected;
 - doing what the brief asks is in scope;
 - ask before anything beyond the brief;
-- never settle / merge / deploy / spend / message people;
+- settle the task only when the work is verifiably complete, with a summary and evidence (`jarvis_run_update` `settle`, D-66; [agent-tools.md](agent-tools.md#settling-your-own-work)), never with an open decision or on another agent's item;
+- never merge / deploy / spend / message people;
 - device changes stay proposals.
 
 The scheduled-run text is unchanged and still used by the away scheduler. The area's autonomy still bounds changes

@@ -34,8 +34,8 @@ export const UNDO_LABELS: Record<UndoKind, string> = {
   unarchive: "Unarchived",
   split: "Split into a child",
   fork: "Forked",
-  /** an area's auto_after_quiet policy settled it (undo reopens it to its previous status) */
-  settle: "Settled automatically",
+  /** an area's auto_after_quiet policy, or an agent finishing its own work (D-66), settled it (undo reopens it to its previous status) */
+  settle: "Settled",
   /** "Create N child items" from an AI plan report (undo deletes untouched children, archives the rest) */
   ai_plan_create: "Created plan children",
   /** an inline field edit (title, next action, summary, status, due date, tags, assignee); undo restores the previous values */

@@ -214,8 +214,11 @@ export type WorkItem = {
   startDate: string | null;
   targetDate: string | null;
   completedAt: string | null;
-  /** "auto" = settled by the area's auto_after_quiet settle policy (undoable for 7 days), or before phase 3 */
-  settledKind: "manual" | "auto" | null;
+  /**
+   * "auto" = settled by the area's auto_after_quiet settle policy (undoable for 7 days), or before phase 3;
+   * "agent" = an agent settled its own finished work (D-66, server/work/agent-settle.ts; undoable for 7 days)
+   */
+  settledKind: "manual" | "auto" | "agent" | null;
   settledReason: string | null;
   archived: boolean;
   builtIn: boolean;
@@ -300,6 +303,18 @@ export type AreaSettings = {
   color: TagColor | null;
   /** #217: what unattended (scheduled) agent runs may do here; AI-excluded areas are always off (lib/away.ts effectiveAutonomy) */
   autonomy: AutonomyMode;
+  /**
+   * D-66: may an agent settle its own finished work here (when Settings → Agents allows it)? null = by rule
+   * (allowed, except Finance-like and triage-only areas, which stay with the owner); see lib/agent-settle.ts
+   */
+  agentSettle: AgentSettleMode | null;
+};
+
+export const AGENT_SETTLE_MODES = ["allowed", "owner_only"] as const;
+export type AgentSettleMode = (typeof AGENT_SETTLE_MODES)[number];
+export const AGENT_SETTLE_LABELS: Record<AgentSettleMode, string> = {
+  allowed: "Agents may settle their finished work",
+  owner_only: "Only I settle work here",
 };
 
 export const AUTONOMY_MODES = ["propose", "low_risk"] as const;
@@ -321,6 +336,7 @@ export const DEFAULT_AREA_SETTINGS: AreaSettings = {
   aiPolicy: "allowed",
   color: null,
   autonomy: "propose",
+  agentSettle: null,
 };
 
 const repoRe = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
@@ -345,6 +361,7 @@ export const areaSettingsSchema = z
     aiPolicy: z.enum(AI_POLICIES),
     color: z.enum(TAG_COLORS).nullable(),
     autonomy: z.enum(AUTONOMY_MODES),
+    agentSettle: z.enum(AGENT_SETTLE_MODES).nullable(),
   })
   .partial()
   .strict();
@@ -1115,7 +1132,7 @@ export type TodayResponse = {
   overdue: TodayCard[];
   /** deterministic "ready to settle?" suggestions (area settle policy `suggest`) */
   settleSuggestions: TodayCard[];
-  /** settled automatically by an area's `auto_after_quiet` policy in the last 7 days, with the undo op */
+  /** settled automatically by an area's `auto_after_quiet` policy or by an agent (D-66) in the last 7 days, with the undo op */
   autoSettled: (TodayCard & { opId: string | null })[];
   /** #155: tags/assignee of every row the sections could show (untruncated), for the filter options */
   facets?: { tags: string[]; assignee: string | null }[];

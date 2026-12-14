@@ -35,6 +35,7 @@ import { APPROVAL_TOOLS } from "./approval-tools";
 import { lockSchema, pipelineSchema, runRef, runStepsSchema } from "@/lib/cw-runs";
 import { ensureRunSeqs, recordRunTransition, resolveRun, runIdentifier, setRunSteps } from "@/server/work/run-events";
 import { noteRunProgress } from "@/server/notifications/live-progress";
+import { agentSettle } from "./settle";
 
 /**
  * Atlas MCP tools (docs/agent-tools.md). Every tool:
@@ -43,7 +44,9 @@ import { noteRunProgress } from "@/server/notifications/live-progress";
  * - validates its input with zod (strict, size-capped);
  * - writes through the normal store functions inside withVia("agent:<profile>") (mcp.ts), so
  *   every change is in Activity "by @profile", audit_log, and undoable from Activity;
- * - never settles, archives, moves, splits, merges or deletes: those become a Needs-you proposal.
+ * - never archives, moves, splits, merges or deletes: those become a Needs-you proposal;
+ * - settles only through jarvis_settle / jarvis_run_update settle:true (D-66, ./settle.ts): the agent's own,
+ *   verifiably finished work, with a summary and evidence, no open decisions, undoable by the owner.
  */
 
 const id = z.string().trim().min(1).max(64);
@@ -63,7 +66,7 @@ const pathText = z
   .max(500)
   .regex(/^[^\u0000-\u001f\u007f]+$/, "no control characters");
 
-/** Statuses an agent may set. Settling / abandoning / superseding is the owner's call. */
+/** Statuses jarvis_update_item may set. Abandoning / superseding is the owner's call; settling has its own tool (jarvis_settle). */
 export const AGENT_STATUSES = WORK_STATUSES.filter((s) => s !== "settled" && s !== "abandoned" && s !== "superseded");
 const REFUSED_STATUSES = new Set(["settled", "abandoned", "superseded"]);
 
@@ -301,7 +304,7 @@ export const TOOLS: ToolDef[] = [
   tool({
     name: "jarvis_update_item",
     description:
-      'Update an item: title, summary, nextAction, status, reason (for the status change), assignee ("agent:<profile>" | null), tags, startDate/targetDate (YYYY-MM-DD). Partial. Settling, abandoning or superseding is refused — use jarvis_request_change.',
+      'Update an item: title, summary, nextAction, status, reason (for the status change), assignee ("agent:<profile>" | null), tags, startDate/targetDate (YYYY-MM-DD). Partial. Status settled is refused here: settle your own finished work with jarvis_settle. Abandoning or superseding is the owner\'s — use jarvis_request_change.',
     scope: "work.write",
     input: z
       .object({
@@ -326,6 +329,12 @@ export const TOOLS: ToolDef[] = [
       })
       .strict(),
     run: ({ id: itemId, ...patch }, { agent, correlationId }) => {
+      if (patch.status === "settled")
+        throw new HttpError(
+          403,
+          "use_settle",
+          "Settle your own finished work with jarvis_settle (summary + evidence); otherwise propose it with jarvis_request_change.",
+        );
       if (patch.status && REFUSED_STATUSES.has(patch.status))
         throw new HttpError(403, "owner_only", `Only the owner can mark work ${STATUS_LABELS[patch.status]}. Use jarvis_request_change to propose it.`);
       const cur = visible(agent.user.id, itemId);
@@ -411,9 +420,27 @@ export const TOOLS: ToolDef[] = [
     },
   }),
   tool({
+    name: "jarvis_settle",
+    description:
+      'Settle an item YOUR work finished (owner decision D-66). Only when the work is verifiably complete: the PR is merged or the change is live, and you checked it. Needs a one-line completion summary and evidence (prUrl, verification result and/or note). Works only on an item your run is on (jarvis_run_start, or a task you started), never on another agent\'s item, an area where only the owner settles, or an item with an open decision, open child items or failing validations. Pass your runId when you have one. The owner sees it in Activity and Today ("Settled by @you") and can undo it in one tap for 7 days. Refused (403 self_settle_off) when the owner turned agent settling off: then propose it with jarvis_request_change. Returns {itemId, status, from, runRef, undoOpId}.',
+    scope: "work.write",
+    input: z
+      .object({
+        itemId: id,
+        runId: runIdentifier.optional(),
+        summary: text(500).min(1),
+        evidence: z.object({ prUrl: z.string().trim().max(500).optional(), verification: text(1000).optional(), note: text(1000).optional() }).strict(),
+      })
+      .strict(),
+    run: ({ itemId, runId, summary, evidence }, { agent, correlationId }) => {
+      ensureRunSeqs(agent.user.id);
+      return agentSettle(agent, { itemId, runId, summary, evidence }, correlationId);
+    },
+  }),
+  tool({
     name: "jarvis_request_change",
     description:
-      "Propose a change only the owner may make (settle, archive, move, split, merge, delete, abandon). Nothing changes: it becomes a Needs-you decision the owner acts on.",
+      "Propose a change only the owner may make (archive, move, split, merge, delete, abandon, supersede), or a settle you may not do yourself (another agent's item, an area where only the owner settles, agent settling turned off). Nothing changes: it becomes a Needs-you decision the owner acts on.",
     scope: "decisions.write",
     input: z.object({ itemId: id, op: z.enum(DESTRUCTIVE_OPS), reason: text(500).min(1), targetId: id.optional() }).strict(),
     run: ({ itemId, op, reason, targetId }, { agent, correlationId }) => {
@@ -519,7 +546,7 @@ export const TOOLS: ToolDef[] = [
   tool({
     name: "jarvis_run_update",
     description:
-      "Update your own run (id or R-n): state running | waiting | done | failed | interrupted, summary, PR URL, hermesSessionId/transcriptPath, children, pipeline, lock (null clears), steps (your whole plan again, each step's state; mark the one you are on running: the owner's phone card follows it). Every update is a heartbeat. Interrupted is not terminal; running resumes it. Lifecycle events are recorded once per transition; done/failed also posts to Activity. Never settles the item. Returns {runId, ref, state}.",
+      "Update your own run (id or R-n): state running | waiting | done | failed | interrupted, summary, PR URL, hermesSessionId/transcriptPath, children, pipeline, lock (null clears), steps (your whole plan again, each step's state; mark the one you are on running: the owner's phone card follows it). Every update is a heartbeat. Interrupted is not terminal; running resumes it. Lifecycle events are recorded once per transition; done/failed also posts to Activity. With state done and settle {summary, evidence} it also settles the run's item when the work is verifiably complete (same rules as jarvis_settle); a refused settle leaves the run done and returns settle.ok false with the reason. Returns {runId, ref, state, settle?}.",
     scope: "runs.write",
     input: z
       .object({
@@ -536,9 +563,17 @@ export const TOOLS: ToolDef[] = [
           .max(20)
           .optional(),
         steps: runStepsSchema.optional(),
+        settle: z
+          .object({
+            summary: text(500).min(1),
+            evidence: z.object({ prUrl: z.string().trim().max(500).optional(), verification: text(1000).optional(), note: text(1000).optional() }).strict(),
+          })
+          .strict()
+          .optional(),
       })
       .strict(),
-    run: ({ runId: identifier, state, summary, prUrl, hermesSessionId, transcriptPath, children, pipeline, lock, steps }, { agent, correlationId }) => {
+    run: ({ runId: identifier, state, summary, prUrl, hermesSessionId, transcriptPath, children, pipeline, lock, steps, settle }, { agent, correlationId }) => {
+      if (settle && state !== "done") throw new HttpError(400, "settle_state", "settle only goes with state done");
       const db = getDb();
       ensureRunSeqs(agent.user.id);
       let pr: string | null | undefined;
@@ -591,7 +626,21 @@ export const TOOLS: ToolDef[] = [
       );
       noteRunProgress(result.runId);
       audit({ actor: agent.via, action: "agent.run_update", source: "agent", sourceRecord: result.runId, result: "ok", correlationId, detail: { state } });
-      return result;
+      if (!settle) return result;
+      const finished = resolveRun(agent.user.id, result.runId);
+      // The run's PR (this update's or an earlier one) counts as evidence too.
+      const runPr = pr ?? finished.prUrl ?? undefined;
+      try {
+        const settled = agentSettle(
+          agent,
+          { itemId: finished.itemId, runId: result.runId, summary: settle.summary, evidence: { ...(runPr ? { prUrl: runPr } : {}), ...settle.evidence } },
+          correlationId,
+        );
+        return { ...result, settle: { ok: true, ...settled } };
+      } catch (e) {
+        if (!(e instanceof HttpError)) throw e;
+        return { ...result, settle: { ok: false, code: e.code, message: e.message } };
+      }
     },
   }),
   tool({

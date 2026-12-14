@@ -47,6 +47,12 @@ export const agentSettingsSchema = z.object({
   routing: z.boolean(),
   /** stream chat runs to the browser as AG-UI events (server/agui) instead of Atlas RunEvents */
   aguiStream: z.boolean(),
+  /**
+   * D-66: an agent may settle work it finished on an item its own run is on (jarvis_settle / jarvis_run_update
+   * settle:true), with a summary and evidence; logged "by @profile" and undoable by the owner. Off: settling is the
+   * owner's again and agents propose it with jarvis_request_change. Areas can opt out (area setting agentSettle).
+   */
+  agentSelfSettle: z.boolean().optional(),
   routes: z
     .array(agentRouteSchema)
     .max(20)
@@ -54,8 +60,10 @@ export const agentSettingsSchema = z.object({
 });
 export type AgentSettings = z.infer<typeof agentSettingsSchema>;
 export const agentSettingsPatchSchema = agentSettingsSchema.partial();
+/** D-66 default ON: only an explicit `false` (Settings → Agents) turns agent self-settle off. */
+export const agentSelfSettleOn = (s: Pick<AgentSettings, "agentSelfSettle">) => s.agentSelfSettle !== false;
 
-export const DEFAULT_AGENT_SETTINGS: AgentSettings = { routing: false, aguiStream: false, routes: [] };
+export const DEFAULT_AGENT_SETTINGS: AgentSettings = { routing: false, aguiStream: false, agentSelfSettle: true, routes: [] };
 
 /** Why a requested profile is (not) answering. */
 export type AgentReason = "routed" | "default" | "routing_off" | "not_configured" | "missing_key" | "started_on_default";

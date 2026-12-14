@@ -169,7 +169,7 @@ export function StatusDot({ status }: { status: WorkStatus }) {
 }
 
 /** Status pill with a dot (artifact `.pill.s-*`). `data-status` is the stable hook for tests. */
-export function StatusBadge({ status, auto }: { status: WorkStatus; auto?: boolean }) {
+export function StatusBadge({ status, auto, agent }: { status: WorkStatus; auto?: boolean; agent?: boolean }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-1" data-status={status}>
       <span className="status-pill" data-s={status}>
@@ -177,6 +177,8 @@ export function StatusBadge({ status, auto }: { status: WorkStatus; auto?: boole
       </span>
       {/* Settled by an area's auto_after_quiet policy (or before phase 3). */}
       {auto && status === "settled" ? <Pill tone="neutral">Auto-settled</Pill> : null}
+      {/* D-66: an agent settled its own finished work. */}
+      {agent && status === "settled" ? <Pill tone="neutral">Settled by agent</Pill> : null}
     </span>
   );
 }

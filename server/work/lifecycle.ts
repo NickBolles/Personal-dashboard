@@ -20,7 +20,7 @@ type ValidationLike = { status: ValidationStatus };
 export type SettledPatch = {
   status: WorkStatus;
   /** new settlements are always "manual"; "auto" only exists on legacy rows */
-  settledKind: "manual" | "auto" | null;
+  settledKind: "manual" | "auto" | "agent" | null;
   settledReason: string | null;
   completedAt: string | null;
 };

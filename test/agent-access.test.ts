@@ -212,14 +212,19 @@ describe("Atlas MCP", () => {
     expect(store.listItems(owner.id).find((i) => i.id === item.id)!.updatedVia).toBeNull();
   });
 
-  it("never settles: settled/abandoned/superseded refused; destructive ops become a decision", async () => {
+  it("update_item never closes work: settled points at jarvis_settle, abandoned/superseded are the owner's; destructive ops become a decision", async () => {
     const item = store.createItem(owner, { kind: "thread", title: "Oil the hinges", parentId: area.id }, cid);
-    for (const status of ["settled", "abandoned", "superseded"]) {
+    expect(await call(token, "jarvis_update_item", { id: item.id, status: "settled" })).toMatchObject({ isError: true, value: { error: "use_settle" } });
+    for (const status of ["abandoned", "superseded"]) {
       const r = await call(token, "jarvis_update_item", { id: item.id, status });
       expect(r).toMatchObject({ isError: true, value: { error: "owner_only" } });
     }
     expect((await call(token, "jarvis_update_item", { id: item.id, archived: true })).value.error).toBe("validation");
-    expect((await call(token, "jarvis_settle", { id: item.id })).value.error).toBe("unknown_tool");
+    // D-66: jarvis_settle exists, but needs this agent's own run on the item (and a summary + evidence).
+    expect((await call(token, "jarvis_settle", { id: item.id })).value.error).toBe("validation");
+    expect((await call(token, "jarvis_settle", { itemId: item.id, summary: "Hinges oiled and checked", evidence: { note: "No squeak" } })).value.error).toBe(
+      "not_your_run",
+    );
     const p = await call(token, "jarvis_request_change", { itemId: item.id, op: "archive", reason: "Duplicate of the door item" });
     expect(p.isError).toBe(false);
     const cur = store.listItems(owner.id).find((i) => i.id === item.id)!;
